@@ -6,6 +6,7 @@
 <title>Guide d'accueil – Techniciens</title>
 <meta name="theme-color" content="#0b6e4f">
 <link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,7 +23,7 @@
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:18px;line-height:1.45}
-  header{background:var(--brand);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+  header{z-index:6 !important;background:var(--brand);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
   header h1{font-size:20px;margin:0;flex:1}
   header button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:8px 14px;font-size:16px;cursor:pointer}
   .legend{background:#fff;border-bottom:1px solid var(--border);padding:8px 20px;font-size:14px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
@@ -88,19 +89,32 @@
   .empty{color:var(--muted);padding:8px 2px}
   .version{display:inline-block;margin-top:6px;font-weight:600}
   /* Hot-dog mascotte */
-  #hotdog{position:fixed;left:0;bottom:6px;width:100%;height:76px;pointer-events:none;z-index:20;overflow:hidden}
+  #hotdog{position:fixed;left:0;bottom:6px;width:100%;height:92px;pointer-events:none;z-index:20;overflow:hidden}
   #hotdog.cache{display:none}
-  .hd-marche{position:absolute;bottom:0;animation:hd-traverse 22s linear infinite}
+  .hd-marche{position:absolute;bottom:0;display:flex;align-items:flex-end;gap:6px;animation:hd-traverse 26s linear infinite}
+  .ch-corps{animation:hd-rebond .6s ease-in-out infinite;animation-delay:.15s}
+  .ch-patte{transform-box:fill-box;transform-origin:50% 0;animation:hd-pas .6s ease-in-out infinite alternate}
+  .ch-patte.p2{animation-direction:alternate-reverse}
+  .ch-queue{transform-box:fill-box;transform-origin:50% 0;animation:hd-salut .8s ease-in-out infinite alternate}
+  /* Hiéroglyphes sur les côtés */
+  .hiero{position:fixed;top:0;bottom:0;width:46px;z-index:0;pointer-events:none;overflow:hidden;
+    font-family:"Noto Sans Egyptian Hieroglyphs","Segoe UI Historic",sans-serif;font-size:30px;line-height:1.35;
+    color:#b8862b;opacity:.55;text-align:center;word-break:break-all;padding-top:8px;
+    background:linear-gradient(90deg,#f6e7c1,#efd9a2);border-color:#c9a14a;border-style:double;border-width:0}
+  .hiero.gauche{left:0;border-right-width:4px}
+  .hiero.droite{right:0;border-left-width:4px}
+  main{position:relative;z-index:1}
+  @media (max-width:860px){.hiero{width:14px;font-size:11px;opacity:.6}}
   .hd-corps{animation:hd-rebond .5s ease-in-out infinite;transform-origin:60px 80px}
   .hd-jambe{transform-box:fill-box;transform-origin:50% 0;animation:hd-pas .5s ease-in-out infinite alternate}
   .hd-jambe.j2{animation-direction:alternate-reverse}
   .hd-bras{transform-box:fill-box;transform-origin:0 100%;animation:hd-salut 1s ease-in-out infinite alternate}
-  @keyframes hd-traverse{0%{left:-110px;transform:scaleX(1)}49.99%{left:calc(100% + 10px);transform:scaleX(1)}
-    50%{left:calc(100% + 10px);transform:scaleX(-1)}100%{left:-110px;transform:scaleX(-1)}}
+  @keyframes hd-traverse{0%{left:-240px;transform:scaleX(1)}49.99%{left:calc(100% + 10px);transform:scaleX(1)}
+    50%{left:calc(100% + 10px);transform:scaleX(-1)}100%{left:-240px;transform:scaleX(-1)}}
   @keyframes hd-rebond{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
   @keyframes hd-pas{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
   @keyframes hd-salut{from{transform:rotate(-10deg)}to{transform:rotate(25deg)}}
-  @media (prefers-reduced-motion:reduce){.hd-marche{left:10px;animation:none}.hd-corps,.hd-jambe,.hd-bras{animation:none}}
+  @media (prefers-reduced-motion:reduce){.hd-marche{left:10px;animation:none}.hd-corps,.hd-jambe,.hd-bras,.ch-corps,.ch-patte,.ch-queue{animation:none}}
   .hotdog-btn{margin-top:8px;background:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted);cursor:pointer}
   .disclaimer{margin-bottom:90px !important;}
   .disclaimer{color:var(--muted);font-size:14px;margin:10px 14px 30px;text-align:center}
@@ -116,12 +130,37 @@
   <span><span class="pbadge P2">P2</span> 1 à 2 jours</span>
   <span><span class="pbadge P3">P3</span> 3 à 5 jours</span>
 </div>
+<div class="hiero gauche" aria-hidden="true"></div>
+<div class="hiero droite" aria-hidden="true"></div>
 <main id="app"></main>
 <p class="disclaimer">Outil de triage interne (PL67). Il ne remplace pas le jugement du pharmacien.<br><span class="version">Version du <span id="version"></span></span>
   <br><button type="button" id="hotdogBtn" class="hotdog-btn"></button></p>
 <!-- Mascotte : hot-dog qui se promène (ne bloque jamais les clics) -->
 <div id="hotdog" aria-hidden="true">
   <div class="hd-marche">
+    <svg class="chameau" viewBox="0 0 140 110" width="112" height="88">
+      <g class="ch-corps">
+        <!-- pattes -->
+        <g class="ch-patte p1"><rect x="34" y="62" width="7" height="38" rx="3" fill="#b9874a"/></g>
+        <g class="ch-patte p2"><rect x="46" y="62" width="7" height="38" rx="3" fill="#a87a40"/></g>
+        <g class="ch-patte p1"><rect x="84" y="62" width="7" height="38" rx="3" fill="#b9874a"/></g>
+        <g class="ch-patte p2"><rect x="96" y="62" width="7" height="38" rx="3" fill="#a87a40"/></g>
+        <!-- queue -->
+        <path class="ch-queue" d="M24 50 q-10 6 -8 20" stroke="#8a5f2c" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <!-- corps + bosses -->
+        <ellipse cx="68" cy="56" rx="46" ry="16" fill="#d4a15c"/>
+        <path d="M36 50 Q48 18 62 46 Q74 16 92 48 Z" fill="#d4a15c"/>
+        <!-- selle -->
+        <path d="M52 44 q10 -6 20 0 l-2 10 q-8 3 -16 0 z" fill="#c0392b"/>
+        <path d="M54 50 h14" stroke="#f4d03f" stroke-width="2"/>
+        <!-- cou + tête -->
+        <path d="M104 52 Q116 40 112 18" stroke="#d4a15c" stroke-width="13" fill="none" stroke-linecap="round"/>
+        <ellipse cx="121" cy="16" rx="14" ry="8" fill="#d4a15c"/>
+        <ellipse cx="111" cy="9" rx="3" ry="5" fill="#b9874a"/>
+        <circle cx="122" cy="13" r="2.6" fill="#222"/>
+        <path d="M128 21 q4 2 6 -1" stroke="#6b4420" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>
     <svg viewBox="0 0 120 90" width="96" height="72">
       <g class="hd-corps">
         <!-- jambes -->
@@ -723,12 +762,21 @@ function afficher(){
 
 document.getElementById("version").textContent = VERSION;
 
+// Hiéroglyphes décoratifs sur les côtés
+(() => {
+  const signes = "𓀀𓁐𓂀𓃒𓃠𓅓𓆣𓇋𓇳𓈖𓉐𓊃𓋹𓌳𓍯𓎛𓏏𓐍𓃭𓆓𓅱𓄿𓂋𓆑𓊪𓇯";
+  const liste = [...signes];
+  const colonne = n => Array.from({ length: n }, (_, i) => liste[(i * 7 + n) % liste.length]).join("");
+  document.querySelector(".hiero.gauche").textContent = colonne(80);
+  document.querySelector(".hiero.droite").textContent = colonne(81);
+})();
+
 // Hot-dog : afficher / cacher (choix gardé sur ce poste)
 (() => {
   const hd = document.getElementById("hotdog"), btn = document.getElementById("hotdogBtn");
   let cache = false;
   try { cache = localStorage.getItem("hotdogCache") === "1"; } catch (e) {}
-  const maj = () => { hd.classList.toggle("cache", cache); btn.textContent = cache ? "🌭 Afficher le hot-dog" : "🌭 Cacher le hot-dog"; };
+  const maj = () => { hd.classList.toggle("cache", cache); btn.textContent = cache ? "🌭🐪 Afficher le hot-dog et le chameau" : "🌭🐪 Cacher le hot-dog et le chameau"; };
   btn.onclick = () => { cache = !cache; try { localStorage.setItem("hotdogCache", cache ? "1" : "0"); } catch (e) {} maj(); };
   maj();
 })();
