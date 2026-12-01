@@ -87,6 +87,22 @@
   .recap ol{margin:0;padding-left:20px}
   .empty{color:var(--muted);padding:8px 2px}
   .version{display:inline-block;margin-top:6px;font-weight:600}
+  /* Hot-dog mascotte */
+  #hotdog{position:fixed;left:0;bottom:6px;width:100%;height:76px;pointer-events:none;z-index:20;overflow:hidden}
+  #hotdog.cache{display:none}
+  .hd-marche{position:absolute;bottom:0;animation:hd-traverse 22s linear infinite}
+  .hd-corps{animation:hd-rebond .5s ease-in-out infinite;transform-origin:60px 80px}
+  .hd-jambe{transform-box:fill-box;transform-origin:50% 0;animation:hd-pas .5s ease-in-out infinite alternate}
+  .hd-jambe.j2{animation-direction:alternate-reverse}
+  .hd-bras{transform-box:fill-box;transform-origin:0 100%;animation:hd-salut 1s ease-in-out infinite alternate}
+  @keyframes hd-traverse{0%{left:-110px;transform:scaleX(1)}49.99%{left:calc(100% + 10px);transform:scaleX(1)}
+    50%{left:calc(100% + 10px);transform:scaleX(-1)}100%{left:-110px;transform:scaleX(-1)}}
+  @keyframes hd-rebond{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  @keyframes hd-pas{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+  @keyframes hd-salut{from{transform:rotate(-10deg)}to{transform:rotate(25deg)}}
+  @media (prefers-reduced-motion:reduce){.hd-marche{left:10px;animation:none}.hd-corps,.hd-jambe,.hd-bras{animation:none}}
+  .hotdog-btn{margin-top:8px;background:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted);cursor:pointer}
+  .disclaimer{margin-bottom:90px !important;}
   .disclaimer{color:var(--muted);font-size:14px;margin:10px 14px 30px;text-align:center}
 </style>
 </head>
@@ -101,7 +117,33 @@
   <span><span class="pbadge P3">P3</span> 3 à 5 jours</span>
 </div>
 <main id="app"></main>
-<p class="disclaimer">Outil de triage interne (PL67). Il ne remplace pas le jugement du pharmacien.<br><span class="version">Version du <span id="version"></span></span></p>
+<p class="disclaimer">Outil de triage interne (PL67). Il ne remplace pas le jugement du pharmacien.<br><span class="version">Version du <span id="version"></span></span>
+  <br><button type="button" id="hotdogBtn" class="hotdog-btn"></button></p>
+<!-- Mascotte : hot-dog qui se promène (ne bloque jamais les clics) -->
+<div id="hotdog" aria-hidden="true">
+  <div class="hd-marche">
+    <svg viewBox="0 0 120 90" width="96" height="72">
+      <g class="hd-corps">
+        <!-- jambes -->
+        <g class="hd-jambe j1"><rect x="38" y="58" width="6" height="22" rx="3" fill="#7a4a1e"/><ellipse cx="44" cy="81" rx="8" ry="4" fill="#3b2410"/></g>
+        <g class="hd-jambe j2"><rect x="74" y="58" width="6" height="22" rx="3" fill="#7a4a1e"/><ellipse cx="80" cy="81" rx="8" ry="4" fill="#3b2410"/></g>
+        <!-- pain arrière -->
+        <path d="M10 42 Q60 22 110 42 L110 52 Q60 40 10 52 Z" fill="#e3a857"/>
+        <!-- saucisse -->
+        <rect x="4" y="36" width="112" height="20" rx="10" fill="#c0392b"/>
+        <path d="M14 42 q8 -6 16 0 t16 0 t16 0 t16 0 t16 0 t12 0" stroke="#f4d03f" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <!-- pain avant -->
+        <path d="M8 50 Q60 74 112 50 L112 56 Q60 80 8 56 Z" fill="#f0c27b"/>
+        <!-- visage -->
+        <circle cx="94" cy="45" r="5" fill="#fff"/><circle cx="95.5" cy="45" r="2.5" fill="#222"/>
+        <circle cx="82" cy="45" r="5" fill="#fff"/><circle cx="83.5" cy="45" r="2.5" fill="#222"/>
+        <path d="M84 53 q5 5 10 0" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- bras qui salue -->
+        <path class="hd-bras" d="M100 52 q10 -2 14 -12" stroke="#7a4a1e" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+</div>
 
 <script>
 /* =====================================================================
@@ -680,6 +722,16 @@ function afficher(){
 }
 
 document.getElementById("version").textContent = VERSION;
+
+// Hot-dog : afficher / cacher (choix gardé sur ce poste)
+(() => {
+  const hd = document.getElementById("hotdog"), btn = document.getElementById("hotdogBtn");
+  let cache = false;
+  try { cache = localStorage.getItem("hotdogCache") === "1"; } catch (e) {}
+  const maj = () => { hd.classList.toggle("cache", cache); btn.textContent = cache ? "🌭 Afficher le hot-dog" : "🌭 Cacher le hot-dog"; };
+  btn.onclick = () => { cache = !cache; try { localStorage.setItem("hotdogCache", cache ? "1" : "0"); } catch (e) {} maj(); };
+  maj();
+})();
 document.getElementById("homeBtn").onclick = accueil;
 accueil();
 
