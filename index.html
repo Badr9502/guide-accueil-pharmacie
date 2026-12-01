@@ -86,6 +86,7 @@
   .recap h4{margin:0 0 6px;font-size:15px;color:var(--muted)}
   .recap ol{margin:0;padding-left:20px}
   .empty{color:var(--muted);padding:8px 2px}
+  .version{display:inline-block;margin-top:6px;font-weight:600}
   .disclaimer{color:var(--muted);font-size:14px;margin:10px 14px 30px;text-align:center}
 </style>
 </head>
@@ -100,7 +101,7 @@
   <span><span class="pbadge P3">P3</span> 3 à 5 jours</span>
 </div>
 <main id="app"></main>
-<p class="disclaimer">Outil de triage interne (PL67). Il ne remplace pas le jugement du pharmacien.</p>
+<p class="disclaimer">Outil de triage interne (PL67). Il ne remplace pas le jugement du pharmacien.<br><span class="version">Version du <span id="version"></span></span></p>
 
 <script>
 /* =====================================================================
@@ -119,6 +120,8 @@
        darwin: (non utilisé pour le moment)
        arbre : questions sur mesure (ex. infection urinaire)
    ===================================================================== */
+// Date de la version : à changer à chaque mise à jour du guide
+const VERSION = "1er décembre 2026";
 const PRIORITES = { P1: "Le jour même", P2: "Dans 1 à 2 jours", P3: "Dans 3 à 5 jours" };
 
 const EXCEPTIONS = {
@@ -232,10 +235,10 @@ const CATEGORIES = [
       ["Supplément vitaminique périnatal (ex. Materna)", "P3", "O"]
     ]},
   { nom: "Voyage", conds: [
-      ["Diarrhée du voyageur", null, "N", { inf: "oui", delai: "Idéalement 4 semaines min. avant le départ" }],
-      ["Prophylaxie mal des montagnes", null, "N", { inf: "oui", delai: "Idéalement 4 semaines min. avant le départ" }],
-      ["Prophylaxie paludisme (malaria)", null, "N", { inf: "oui", delai: "Idéalement 4 semaines min. avant le départ" }],
-      ["Santé voyage complet", null, "N", { inf: "oui", delai: "Idéalement 4 semaines min. avant le départ" }]
+      ["Diarrhée du voyageur", null, "N", { inf: "oui", delai: "4 semaines min. avant le départ" }],
+      ["Prophylaxie mal des montagnes", null, "N", { inf: "oui", delai: "4 semaines min. avant le départ" }],
+      ["Prophylaxie paludisme (malaria)", null, "N", { inf: "oui", delai: "4 semaines min. avant le départ" }],
+      ["Santé voyage complet", null, "N", { inf: "oui", delai: "4 semaines min. avant le départ" }]
     ]},
   { nom: "Autres", conds: [
       ["Pédiculose (poux)", "P1", "O"],
@@ -364,9 +367,12 @@ const ARBRES = {
               "Si la patiente ne peut pas attendre : l'aviser que le pharmacien lui fera un retour le jour même"] },
           { titre: "Patiente au téléphone", sous: "Prise en charge par le pharmacien", actions: ["Mettre à jour le dossier",
               "Remplir le formulaire dans Empego si la patiente est d'accord", "Retour du pharmacien d'ici 24 heures"] } ] },
-      res_infirmiere: { type: "resultat", niveau: "warn", badge: "Condition non remplie",
-        titre: "Test urinaire avec l'infirmière",
-        actions: ["Donner un rendez-vous avec l'infirmière pour le test urinaire", "Noter le rendez-vous au dossier"] },
+      res_infirmiere: { type: "resultat", niveau: "warn", badge: "Condition non remplie – test urinaire avec l'infirmière",
+        titre: "", priorite: true, fenetres: [
+          { titre: "Patiente sur place", actions: ["Mettre à jour le dossier", "Remplir le formulaire dans Empego si la patiente est d'accord",
+              "Donner un rendez-vous avec l'infirmière pour le test urinaire"] },
+          { titre: "Patiente au téléphone", actions: ["Mettre à jour le dossier", "Remplir le formulaire dans Empego si la patiente est d'accord",
+              "Donner un rendez-vous avec l'infirmière pour le test urinaire"] } ] },
       res_alarme: { type: "resultat", niveau: "stop", badge: "Signe d'alarme ou contre-indication", titre: "", priorite: true, fenetres: [
           { titre: "Patiente sur place", actions: ["Mettre à jour le dossier", "Remplir le formulaire dans Empego si la patiente est d'accord",
               "Faire attendre la patiente sur place", "Le pharmacien décide de la suite"] },
@@ -418,9 +424,9 @@ function construireArbre(cat, c){
         { titre: "Patient au téléphone", actions: L(MAJ, EMPEGO, "Retour du pharmacien " + delaiRetour, PANIER) } ] })
     : fin("r_retour", { niveau: "warn", titre: "", priorite: true, delaiAffiche: delaiRetour, sansEmpego: sansEmp,
         actions: L(MAJ, EMPEGO, "Aviser le patient que le pharmacien lui fera un retour " + delaiRetour, PANIER) });
-  const rdvInf = () => fin("r_inf", { niveau: "warn", badge: "Sur rendez-vous", sansEmpego: sansEmp,
+  const rdvInf = () => fin("r_inf", { niveau: "warn", sansEmpego: sansEmp,
     titre: o.titreInf || "Prendre un rendez-vous avec l'infirmière", priorite: true,
-    actions: L(MAJ, EMPEGO, (o.rdvTexte || "Donner un rendez-vous avec l'infirmière") + (o.delai ? " — " + o.delai.toLowerCase() : ""), o.extra) });
+    actions: L(MAJ, EMPEGO, (o.rdvTexte || "Donner un rendez-vous avec l'infirmière") + (o.delai ? " — idéalement " + o.delai : ""), o.extra) });
 
   // Résultat « non sur place » : infirmière ou pharmacien
   const pasSurPlace = () => o.inf === "oui" ? rdvInf() : rdvPharm();
@@ -648,7 +654,7 @@ function afficher(){
     const p = n.surPlace ? "P1" : (c ? c[1] : null), o = c ? (c[3] || {}) : {};
     let facts = "";
     if (c) {
-      if (n.priorite !== false) facts += `<div><b>Priorité</b><span>${p ? pb(p) + " " + (n.delaiAffiche ? "Retour " + n.delaiAffiche : PRIORITES[p]) : (n.delaiAffiche ? "Retour " + n.delaiAffiche : "Non précisée")}</span></div>`;
+      if (n.priorite !== false && (p || !o.delai)) facts += `<div><b>Priorité</b><span>${p ? pb(p) + " " + (n.delaiAffiche ? "Retour " + n.delaiAffiche : PRIORITES[p]) : (n.delaiAffiche ? "Retour " + n.delaiAffiche : "Non précisée")}</span></div>`;
       if (o.delai) facts += `<div><b>Délai idéal</b><span>${esc(o.delai)}</span></div>`;
       if (o.suivi) facts += `<div><b>Prochain suivi</b><span>${esc(o.suivi)}</span></div>`;
     }
@@ -673,6 +679,7 @@ function afficher(){
   window.scrollTo(0, 0);
 }
 
+document.getElementById("version").textContent = VERSION;
 document.getElementById("homeBtn").onclick = accueil;
 accueil();
 
