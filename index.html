@@ -700,6 +700,7 @@ function afficher(){
   const retourTxt = vue.historique.length ? "← Question précédente" : (vue.retourAccueil ? "← Accueil" : "← " + CATEGORIES[vue.ci].nom);
   const nav = `<div class="nav">
       <button class="btn" id="retour">${esc(retourTxt)}</button>
+      ${n.type === "resultat" ? '<button class="btn" id="copier">📋 Copier le résumé</button>' : ""}
       <button class="btn${n.type === "resultat" ? " primary" : ""}" id="nouveau">✓ Terminé</button>
     </div>`;
 
@@ -757,7 +758,32 @@ function afficher(){
     else categorie(vue.ci);
   };
   document.getElementById("nouveau").onclick = accueil;
+  const cp = document.getElementById("copier");
+  if (cp) cp.onclick = () => copierResume(cp, titre, n);
   window.scrollTo(0, 0);
+}
+
+// Bouton « Copier le résumé » : texte prêt à coller dans Empego ou au dossier
+function copierResume(bouton, titre, n){
+  const lignes = [titre];
+  document.querySelectorAll(".facts > div").forEach(d =>
+    lignes.push(d.querySelector("b").textContent + " : " + d.querySelector("span").textContent.replace(/\s+/g, " ").trim()));
+  const orientation = [n.badge, n.titre].filter(Boolean).join(" – ")
+    || (n.actions || []).find(x => /retour|rendez-vous/i.test(x)) || "";
+  if (orientation) lignes.push("Orientation : " + orientation);
+  if (vue.historique.length) {
+    lignes.push("Réponses :");
+    vue.historique.forEach(h => lignes.push("- " + vue.arbre.noeuds[h.noeud].titre + " " + h.reponse));
+  }
+  const texte = lignes.join("\n");
+  const ok = () => { bouton.textContent = "✓ Copié !"; setTimeout(() => { bouton.textContent = "📋 Copier le résumé"; }, 2000); };
+  const secours = () => {
+    const t = document.createElement("textarea"); t.value = texte; document.body.appendChild(t); t.select();
+    try { document.execCommand("copy"); ok(); } catch (e) { bouton.textContent = "Copie impossible"; }
+    t.remove();
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texte).then(ok, secours);
+  else secours();
 }
 
 document.getElementById("version").textContent = VERSION;
