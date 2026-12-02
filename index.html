@@ -260,7 +260,7 @@ const CATEGORIES = [
       ["Nausées / vomissements de grossesse", "P1", "O"],
       ["Nausées (si mal des transports : annexe II) / vomissements / diarrhées", "P1", "O"],
       ["Oxyurose (vers)", "P1", "N", { maj: "Mettre à jour le dossier et le poids de tous les membres de la famille",
-        empego: "Remplir le formulaire dans Empego si le patient est d'accord (envoyer à une seule personne)" }]
+        empego: "Envoyer le formulaire Empego au patient s'il est d'accord (à une seule personne)" }]
     ]},
   { nom: "Génital", conds: [
       ["ITSS (partenaire asymptomatique)", "P1", "N", { confirme: "Le patient est-il un partenaire asymptomatique (aucun symptôme) ?",
@@ -444,20 +444,20 @@ const ARBRES = {
         ]},
       res_pharmacien: { type: "resultat", niveau: "ok", badge: "Condition remplie – prise en charge par le pharmacien",
         titre: "", priorite: true, surPlace: true, fenetres: [
-          { titre: "Patiente sur place", actions: ["Mettre à jour le dossier", "Remplir le formulaire dans Empego si la patiente est d'accord",
+          { titre: "Patiente sur place", actions: ["Mettre à jour le dossier", "Envoyer le formulaire Empego à la patiente si elle est d'accord",
               "Si la patiente ne peut pas attendre : l'aviser que le pharmacien lui fera un retour le jour même"] },
           { titre: "Patiente au téléphone", sous: "Prise en charge par le pharmacien", actions: ["Mettre à jour le dossier",
-              "Remplir le formulaire dans Empego si la patiente est d'accord", "Retour du pharmacien d'ici 24 heures"] } ] },
+              "Envoyer le formulaire Empego à la patiente si elle est d'accord", "Retour du pharmacien d'ici 24 heures"] } ] },
       res_infirmiere: { type: "resultat", niveau: "warn", badge: "Condition non remplie – test urinaire avec l'infirmière",
         titre: "", priorite: true, delaiAffiche: "le jour même (infirmière)", fenetres: [
-          { titre: "Patiente sur place", actions: ["Mettre à jour le dossier", "Remplir le formulaire dans Empego si la patiente est d'accord",
+          { titre: "Patiente sur place", actions: ["Mettre à jour le dossier", "Envoyer le formulaire Empego à la patiente si elle est d'accord",
               "Aviser la patiente que l'infirmière lui fera un retour le jour même pour le test urinaire"] },
-          { titre: "Patiente au téléphone", actions: ["Mettre à jour le dossier", "Remplir le formulaire dans Empego si la patiente est d'accord",
+          { titre: "Patiente au téléphone", actions: ["Mettre à jour le dossier", "Envoyer le formulaire Empego à la patiente si elle est d'accord",
               "Aviser la patiente que l'infirmière lui fera un retour le jour même pour le test urinaire"] } ] },
       res_alarme: { type: "resultat", niveau: "stop", badge: "Signe d'alarme ou contre-indication", titre: "", priorite: true, fenetres: [
-          { titre: "Patiente sur place", actions: ["Mettre à jour le dossier", "Remplir le formulaire dans Empego si la patiente est d'accord",
+          { titre: "Patiente sur place", actions: ["Mettre à jour le dossier", "Envoyer le formulaire Empego à la patiente si elle est d'accord",
               "Faire attendre la patiente sur place", "Le pharmacien décide de la suite"] },
-          { titre: "Patiente au téléphone", actions: ["Mettre à jour le dossier", "Remplir le formulaire dans Empego si la patiente est d'accord",
+          { titre: "Patiente au téléphone", actions: ["Mettre à jour le dossier", "Envoyer le formulaire Empego à la patiente si elle est d'accord",
               "Aviser le pharmacien immédiatement : il décide de la suite"] } ] },
       res_homme: { ...RES_NON_PEC(), titre: "Infection urinaire chez l'homme : non prise en charge" }
     }
@@ -480,7 +480,7 @@ function construireArbre(cat, c){
 
   const MAJ = o.maj || "Mettre à jour le dossier";
   // empego: false -> ne s'applique pas ; texte -> formulation propre à la condition
-  const EMPEGO = o.empego === false ? null : (o.empego || "Remplir le formulaire dans Empego si le patient est d'accord");
+  const EMPEGO = o.empego === false ? null : (o.empego || "Envoyer le formulaire Empego au patient s'il est d'accord");
   const sansEmp = o.empego === false;
   const L = (...a) => a.filter(Boolean);
   const MDF = "Le patient a-t-il un médecin de famille ? Si oui, l'ajouter au dossier. Sinon, cocher « Aucun MDF »";
@@ -576,14 +576,14 @@ function construireArbre(cat, c){
             priorite: true, delaiAffiche: delaiRetour,
             actions: ["Mettre à jour le dossier",
                       "Inscrire le nom du médecin de famille au dossier",
-                      "Remplir le formulaire dans Empego si le patient est d'accord",
+                      "Envoyer le formulaire Empego au patient s'il est d'accord",
                       "Retour du pharmacien " + delaiRetour.replace("dans", "d'ici") + ", à moins d'une condition urgente",
                       "Le pharmacien enverra la demande par fax au médecin de famille (si cela s'applique)"] }) },
         { texte: "Non (patient orphelin ou GAP)", suivant: fin("r_orph", { niveau: "warn", badge: "Patient orphelin ou GAP", titre: "",
             priorite: true, delaiAffiche: delaiRetour,
             actions: ["Mettre à jour le dossier",
                       "Cocher « Aucun MDF » dans le complément",
-                      "Remplir le formulaire dans Empego si le patient est d'accord",
+                      "Envoyer le formulaire Empego au patient s'il est d'accord",
                       "Retour du pharmacien " + delaiRetour.replace("dans", "d'ici") + ", à moins d'une condition urgente"] }) }
       ]};
     depart = "q_mdf";
@@ -770,7 +770,7 @@ function afficher(){
         ${n.titre ? `<h2>${esc(n.titre)}</h2>` : ""}
         ${facts ? `<div class="facts">${facts}</div>` : ""}
         ${n.fenetres ? `<p class="fen-intro">Selon la situation du patient :</p><div class="fenetres">${n.fenetres.map(f => `<div class="fen${/téléphone/.test(f.titre) ? " tel" : ""}"><h3>${/téléphone/.test(f.titre) ? "📞 " : "🧍 "}${esc(f.titre)}</h3><ul class="actions">${f.actions.map(a => `<li>${esc(a)}</li>`).join("")}</ul></div>`).join("")}</div>`
-          : `<ul class="actions">${(c && !n.sansEmpego && !n.actions.some(a => a.includes("Empego")) ? ["Mettre à jour le dossier", "Remplir le formulaire dans Empego si le patient est d'accord", ...n.actions] : n.actions).map(a => `<li>${esc(a)}</li>`).join("")}</ul>`}
+          : `<ul class="actions">${(c && !n.sansEmpego && !n.actions.some(a => a.includes("Empego")) ? ["Mettre à jour le dossier", "Envoyer le formulaire Empego au patient s'il est d'accord", ...n.actions] : n.actions).map(a => `<li>${esc(a)}</li>`).join("")}</ul>`}
         ${recap ? `<div class="recap"><h4>Résumé des réponses</h4><ol>${recap}</ol></div>` : ""}
         ${nav}
       </div>`;
