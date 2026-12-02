@@ -449,11 +449,11 @@ const ARBRES = {
           { titre: "Patiente au téléphone", sous: "Prise en charge par le pharmacien", actions: ["Mettre à jour le dossier",
               "Remplir le formulaire dans Empego si la patiente est d'accord", "Retour du pharmacien d'ici 24 heures"] } ] },
       res_infirmiere: { type: "resultat", niveau: "warn", badge: "Condition non remplie – test urinaire avec l'infirmière",
-        titre: "", priorite: true, fenetres: [
+        titre: "", priorite: true, delaiAffiche: "le jour même (infirmière)", fenetres: [
           { titre: "Patiente sur place", actions: ["Mettre à jour le dossier", "Remplir le formulaire dans Empego si la patiente est d'accord",
-              "Donner un rendez-vous avec l'infirmière pour le test urinaire"] },
+              "Aviser la patiente que l'infirmière lui fera un retour le jour même pour le test urinaire"] },
           { titre: "Patiente au téléphone", actions: ["Mettre à jour le dossier", "Remplir le formulaire dans Empego si la patiente est d'accord",
-              "Donner un rendez-vous avec l'infirmière pour le test urinaire"] } ] },
+              "Aviser la patiente que l'infirmière lui fera un retour le jour même pour le test urinaire"] } ] },
       res_alarme: { type: "resultat", niveau: "stop", badge: "Signe d'alarme ou contre-indication", titre: "", priorite: true, fenetres: [
           { titre: "Patiente sur place", actions: ["Mettre à jour le dossier", "Remplir le formulaire dans Empego si la patiente est d'accord",
               "Faire attendre la patiente sur place", "Le pharmacien décide de la suite"] },
