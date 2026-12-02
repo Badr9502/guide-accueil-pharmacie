@@ -451,7 +451,8 @@ const PROLONGATION = {
   noeuds: {
     chronique: { type: "question", court: "Maladie chronique", titre: "Est-ce une prolongation en lien avec une maladie chronique ?",
       options: [{ texte: "Oui", suivant: "controle" }, { texte: "Non", suivant: "controle" }] },
-    controle: { type: "question", court: "Médicament contrôlé", titre: "Est-ce un médicament contrôlé (narcotiques ou benzodiazépines) ?",
+    controle: { type: "question", court: "Contrôlé / narcotique / benzo", titre: "Est-ce un médicament contrôlé, narcotique ou benzodiazépine ?",
+      aide: "Inclut les médicaments contrôlés qui ne sont ni narcotiques ni benzos (ex. Vyvanse, Concerta).",
       options: [{ texte: "Oui", suivant: "rdv_controle" }, { texte: "Non", suivant: "rdv" }] },
     // Médicament contrôlé : on documente seulement le rendez-vous, puis prolongation d'1 mois seulement
     rdv_controle: { type: "question", court: "Rendez-vous prévu", titre: "Le patient a-t-il un rendez-vous ?", aide: "Pour documenter au dossier.",
