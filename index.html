@@ -52,6 +52,10 @@
   .cases label{display:flex;gap:12px;align-items:center;padding:10px 12px;border:2px solid var(--border);border-radius:10px;cursor:pointer;background:#fff}
   .cases input{width:24px;height:24px;flex:none;accent-color:var(--stop)}
   .cases label:has(input:checked){border-color:var(--stop);background:var(--stop-bg);font-weight:600}
+  .zone-date{margin-top:14px;padding:14px;border:2px solid var(--brand);border-radius:12px;background:#fff;display:grid;gap:10px}
+  .zone-date input{font-size:19px;padding:10px 12px;border:2px solid #9aa5b1;border-radius:10px;max-width:260px}
+  .zone-date input.erreur{border-color:var(--stop)}
+  .zone-date .nav{margin-top:0}
   .fen-intro{margin:14px 0 0;font-weight:700;color:var(--muted);font-size:16px}
   .fen h3{margin:0 0 4px;font-size:18px;color:var(--ok)}
   .fen .sous{font-size:15px;color:var(--muted);font-weight:600}
@@ -450,14 +454,14 @@ const PROLONGATION = {
       options: [{ texte: "Oui", suivant: "rdv_controle" }, { texte: "Non", suivant: "rdv" }] },
     // Médicament contrôlé : on documente seulement le rendez-vous, puis prolongation d'1 mois seulement
     rdv_controle: { type: "question", court: "Rendez-vous prévu", titre: "Le patient a-t-il un rendez-vous ?", aide: "Pour documenter au dossier.",
-      options: [{ texte: "Oui", suivant: "un_mois" }, { texte: "Non", suivant: "un_mois" }] },
+      options: [{ texte: "Oui", date: "Date du rendez-vous :", suivant: "un_mois" }, { texte: "Non", suivant: "un_mois" }] },
     un_mois: { type: "resultat", niveau: "warn", badge: "Prolongation – médicament contrôlé", titre: "Faire une prolongation d'1 mois seulement",
       prolongation: "1 mois (médicament contrôlé)",
       actions: ["Faire la prolongation d'1 mois seulement", "Copier le résumé et le coller en 34 dans le dossier patient"] },
     rdv: { type: "question", court: "Rendez-vous prévu", titre: "Le patient a-t-il un rendez-vous ?", aide: "Pour documenter au dossier.",
-      options: [{ texte: "Oui", suivant: "sang" }, { texte: "Non", suivant: "sang" }] },
+      options: [{ texte: "Oui", date: "Date du rendez-vous :", suivant: "sang" }, { texte: "Non", suivant: "sang" }] },
     sang: { type: "question", court: "Prise de sang prévue", titre: "Le patient a-t-il une prise de sang de prévue ?", aide: "Pour documenter au dossier.",
-      options: [{ texte: "Oui", suivant: "trois_mois" }, { texte: "Non", suivant: "trois_mois" }] },
+      options: [{ texte: "Oui", date: "Date de la prise de sang :", suivant: "trois_mois" }, { texte: "Non", suivant: "trois_mois" }] },
     trois_mois: { type: "resultat", niveau: "ok", badge: "Prolongation", titre: "Faire une prolongation de 3 mois",
       prolongation: "3 mois",
       actions: ["Faire la prolongation de 3 mois", "Copier le résumé et le coller en 34 dans le dossier patient"] },
@@ -798,13 +802,30 @@ function afficher(){
           : `<ul class="list">${n.liste.map(l => `<li>${esc(l)}</li>`).join("")}</ul>`) : ""}
         ${n.aide ? `<p class="help">${esc(n.aide)}</p>` : ""}
         <div class="options">${n.options.map((o, k) => `<button class="opt" data-k="${k}"><span class="lbl">${esc(o.texte)}</span></button>`).join("")}</div>
+        <div id="zoneDate" class="zone-date" hidden></div>
         ${nav}
       </div>`;
-    app.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
-      const o = n.options[+b.dataset.k];
-      vue.historique.push({ noeud: vue.courant, reponse: o.texte });
+    const repondre = (o, reponse) => {
+      vue.historique.push({ noeud: vue.courant, reponse });
       vue.courant = o.suivant;
       afficher();
+    };
+    app.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+      const o = n.options[+b.dataset.k];
+      if (!o.date) return repondre(o, o.texte);
+      // Réponse avec date : on demande la date avant de continuer
+      const zone = document.getElementById("zoneDate");
+      zone.innerHTML = `<label for="champDate"><b>${esc(o.date)}</b></label>
+        <input type="date" id="champDate">
+        <div class="nav"><button class="btn primary" id="dateOk">Continuer</button>
+        <button class="btn" id="dateInconnue">Date inconnue</button></div>`;
+      zone.hidden = false;
+      const champ = document.getElementById("champDate"); champ.focus();
+      document.getElementById("dateOk").onclick = () => {
+        if (!champ.value) { champ.classList.add("erreur"); champ.focus(); return; }
+        repondre(o, o.texte + " – " + champ.value);
+      };
+      document.getElementById("dateInconnue").onclick = () => repondre(o, o.texte + " – date inconnue");
     });
     // Liste à cocher : dès qu'une case est cochée, le guide continue seul (réponse « Oui »)
     if (n.cases) app.querySelectorAll(".cases input").forEach(cb => cb.onchange = () => {
