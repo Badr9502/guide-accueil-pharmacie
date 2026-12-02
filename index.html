@@ -520,7 +520,7 @@ function construireArbre(cat, c){
       { texte: "Oui", suivant: fin("r_place", { niveau: "ok", badge: "Prise en charge par le pharmacien", titre: "",
           surPlace: true, priorite: true, fenetres: [
             { titre: "Patient sur place", actions: [MAJ, MDF, EMPEGO, "Si le patient ne peut pas attendre : l'aviser que le pharmacien lui fera un retour le jour même"] },
-            { titre: "Patient au téléphone", sous: "Prise en charge par le pharmacien", actions: [MAJ, MDF, EMPEGO, "Retour du pharmacien d'ici 24 heures"] } ] }) },
+            { titre: "Patient au téléphone", actions: [MAJ, MDF, EMPEGO, "Retour du pharmacien le jour même"] } ] }) },
       { texte: "Non", suivant: "q_suivi" } ] };
     n.q_suivi = { type: "question", titre: "Un suivi est-il déjà en cours avec la pharmacie (ex. prise de pression, glycémie) ?", options: [
       { texte: "Oui, suivi en cours", suivant: fin("r_suivi", { niveau: "warn", titre: "", priorite: true, delaiAffiche: delaiRetour,
