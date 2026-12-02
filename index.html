@@ -26,6 +26,10 @@
   header{z-index:6 !important;background:var(--brand);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
   header .pl{display:inline-block;background:#fff;color:var(--brand);font-weight:800;font-size:15px;letter-spacing:.03em;
     padding:3px 9px;border-radius:7px;margin-right:6px;vertical-align:middle}
+  .onglets{display:flex;gap:6px;padding:8px 14px 0;background:#e7efeb;border-bottom:2px solid var(--brand);position:relative;z-index:5}
+  .onglet{flex:1;max-width:260px;padding:10px 14px;font-size:17px;font-weight:700;color:var(--brand);background:#fff;
+    border:2px solid var(--brand);border-bottom:none;border-radius:10px 10px 0 0;cursor:pointer;opacity:.75}
+  .onglet.actif{background:var(--brand);color:#fff;opacity:1}
   header h1{font-size:20px;margin:0;flex:1}
   header button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:8px 14px;font-size:16px;cursor:pointer}
   .legend{background:#fff;border-bottom:1px solid var(--border);padding:8px 20px;font-size:14px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
@@ -132,7 +136,11 @@
   <h1><span class="pl">PL 67</span> Guide d'accueil – Techniciens</h1>
   <button id="homeBtn" type="button">Accueil</button>
 </header>
-<div class="legend">
+<nav class="onglets">
+  <button type="button" id="ongletPL" class="onglet actif">Conditions PL 67</button>
+  <button type="button" id="ongletProlong" class="onglet">Prolongation</button>
+</nav>
+<div class="legend" id="legende">
   <span><span class="pbadge P1">P1</span> Le jour même</span>
   <span><span class="pbadge P2">P2</span> 1 à 2 jours</span>
   <span><span class="pbadge P3">P3</span> 3 à 5 jours</span>
@@ -427,6 +435,28 @@ const MOTS_CLES = [
   ["Alopécie", "perte de cheveux, calvitie, chute de cheveux, cheveux, finastéride, minoxidil, rogaine"]
 ];
 
+/* PROLONGATION ---------------------------------------------------------
+   Questionnaire de l'onglet « Prolongation ». Chaque question a un « court »
+   (texte utilisé dans le résumé copié). Les chemins pas encore définis mènent
+   à « Voir avec le pharmacien ». */
+const A_DEFINIR = { type: "resultat", niveau: "info", badge: "À définir", titre: "Voir avec le pharmacien",
+  actions: ["Cette situation n'est pas encore définie dans le guide"] };
+const PROLONGATION = {
+  depart: "chronique",
+  noeuds: {
+    chronique: { type: "question", court: "Maladie chronique", titre: "Est-ce une prolongation en lien avec une maladie chronique ?",
+      options: [{ texte: "Oui", suivant: "rdv" }, { texte: "Non", suivant: "a_definir" }] },
+    rdv: { type: "question", court: "Rendez-vous prévu", titre: "Le patient a-t-il un rendez-vous ?",
+      options: [{ texte: "Oui", suivant: "a_definir" }, { texte: "Non", suivant: "sang" }] },
+    sang: { type: "question", court: "Prise de sang prévue", titre: "Le patient a-t-il une prise de sang de prévue ?",
+      options: [{ texte: "Oui", suivant: "a_definir" }, { texte: "Non", suivant: "trois_mois" }] },
+    trois_mois: { type: "resultat", niveau: "ok", badge: "Prolongation", titre: "Faire une prolongation de 3 mois",
+      prolongation: "3 mois",
+      actions: ["Faire la prolongation de 3 mois", "Copier le résumé et le coller en 34 dans le dossier patient"] },
+    a_definir: A_DEFINIR
+  }
+};
+
 /* Arbres sur mesure ------------------------------------------------- */
 const ARBRES = {
   infection_urinaire: {
@@ -635,7 +665,19 @@ function brancher(){
   const nl = document.getElementById("nonListee"); if (nl) nl.onclick = nonListee;
 }
 
+function choisirOnglet(nom){
+  document.getElementById("ongletPL").classList.toggle("actif", nom === "pl");
+  document.getElementById("ongletProlong").classList.toggle("actif", nom === "prolong");
+  document.getElementById("legende").style.display = nom === "pl" ? "" : "none";
+}
+function prolongation(){
+  choisirOnglet("prolong");
+  vue = { ecran: "parcours", onglet: "prolong", titre: "Prolongation", arbre: PROLONGATION, historique: [], courant: PROLONGATION.depart };
+  afficher();
+}
+
 function accueil(){
+  choisirOnglet("pl");
   vue = { ecran: "accueil" };
   app.innerHTML = `<div class="card">
       <h2>Pourquoi le patient se présente-t-il ?</h2>
@@ -732,9 +774,9 @@ function afficher(){
   const c = vue.ci !== undefined ? CATEGORIES[vue.ci].conds[vue.i] : null;
   const titre = c ? c[0] : vue.titre;
   const n = vue.arbre.noeuds[vue.courant];
-  const retourTxt = vue.historique.length ? "← Question précédente" : (vue.retourAccueil ? "← Accueil" : "← " + CATEGORIES[vue.ci].nom);
+  const retourTxt = vue.historique.length ? "← Question précédente" : vue.onglet === "prolong" ? "" : (vue.retourAccueil ? "← Accueil" : "← " + CATEGORIES[vue.ci].nom);
   const nav = `<div class="nav">
-      <button class="btn" id="retour">${esc(retourTxt)}</button>
+      ${retourTxt ? `<button class="btn" id="retour">${esc(retourTxt)}</button>` : ""}
       ${n.type === "resultat" ? '<button class="btn" id="copier">📋 Copier le résumé</button>' : ""}
       <button class="btn${n.type === "resultat" ? " primary" : ""}" id="nouveau">✓ Terminé</button>
     </div>`;
@@ -787,12 +829,13 @@ function afficher(){
         ${nav}
       </div>`;
   }
-  document.getElementById("retour").onclick = () => {
+  const btnRetour = document.getElementById("retour");
+  if (btnRetour) btnRetour.onclick = () => {
     if (vue.historique.length) { vue.courant = vue.historique.pop().noeud; afficher(); }
     else if (vue.retourAccueil) accueil();
     else categorie(vue.ci);
   };
-  document.getElementById("nouveau").onclick = accueil;
+  document.getElementById("nouveau").onclick = vue.onglet === "prolong" ? prolongation : accueil;
   const cp = document.getElementById("copier");
   if (cp) cp.onclick = () => copierResume(cp, titre, n);
   window.scrollTo(0, 0);
@@ -800,6 +843,11 @@ function afficher(){
 
 // Bouton « Copier le résumé » : texte prêt à coller dans Empego ou au dossier
 function texteResume(titre, n){
+  if (vue.onglet === "prolong") {
+    const d = new Date().toLocaleDateString("fr-CA");
+    const reponses = vue.historique.map(h => (vue.arbre.noeuds[h.noeud].court || vue.arbre.noeuds[h.noeud].titre) + " : " + h.reponse);
+    return (n.prolongation ? "Prolongation de " + n.prolongation : "Prolongation – " + n.titre) + " (" + d + ")\n" + reponses.join(" · ");
+  }
   const lignes = [titre];
   document.querySelectorAll(".facts > div").forEach(d =>
     lignes.push(d.querySelector("b").textContent + " : " + d.querySelector("span").textContent.replace(/\s+/g, " ").trim()));
@@ -867,6 +915,8 @@ document.getElementById("version").textContent = VERSION;
   maj();
 })();
 document.getElementById("homeBtn").onclick = accueil;
+document.getElementById("ongletPL").onclick = accueil;
+document.getElementById("ongletProlong").onclick = prolongation;
 accueil();
 
 // Application installable + hors ligne (ignoré si non supporté)
