@@ -442,20 +442,18 @@ const MOTS_CLES = [
 const A_DEFINIR = { type: "resultat", niveau: "info", badge: "À définir", titre: "Voir avec le pharmacien",
   actions: ["Cette situation n'est pas encore définie dans le guide"] };
 const PROLONGATION = {
-  depart: "controle",
+  depart: "chronique",
   noeuds: {
-    controle: { type: "question", court: "Médicament contrôlé", titre: "Est-ce un médicament contrôlé (narcotiques ou benzodiazépines) ?",
-      options: [{ texte: "Oui", suivant: "res_controle" }, { texte: "Non", suivant: "chronique" }] },
-    res_controle: { type: "resultat", niveau: "stop", badge: "Médicament contrôlé", titre: "Voir avec le pharmacien",
-      actions: ["Pas de prolongation d'emblée pour un narcotique ou une benzodiazépine", "Le pharmacien décide de la suite"] },
     chronique: { type: "question", court: "Maladie chronique", titre: "Est-ce une prolongation en lien avec une maladie chronique ?",
-      options: [{ texte: "Oui", suivant: "rdv" }, { texte: "Non", suivant: "a_definir" }] },
-    // Maladie chronique : prolongation de 3 mois d'emblée. Les questions suivantes servent à documenter.
-    rdv: { type: "question", court: "Rendez-vous prévu", titre: "Le patient a-t-il un rendez-vous ?",
-      aide: "Pour documenter au dossier : la prolongation de 3 mois se fait dans tous les cas.",
+      options: [{ texte: "Oui", suivant: "controle" }, { texte: "Non", suivant: "controle" }] },
+    controle: { type: "question", court: "Médicament contrôlé", titre: "Est-ce un médicament contrôlé (narcotiques ou benzodiazépines) ?",
+      options: [{ texte: "Oui", suivant: "rdv_controle" }, { texte: "Non", suivant: "rdv" }] },
+    // Médicament contrôlé : on documente seulement le rendez-vous
+    rdv_controle: { type: "question", court: "Rendez-vous prévu", titre: "Le patient a-t-il un rendez-vous ?", aide: "Pour documenter au dossier.",
+      options: [{ texte: "Oui", suivant: "trois_mois" }, { texte: "Non", suivant: "trois_mois" }] },
+    rdv: { type: "question", court: "Rendez-vous prévu", titre: "Le patient a-t-il un rendez-vous ?", aide: "Pour documenter au dossier.",
       options: [{ texte: "Oui", suivant: "sang" }, { texte: "Non", suivant: "sang" }] },
-    sang: { type: "question", court: "Prise de sang prévue", titre: "Le patient a-t-il une prise de sang de prévue ?",
-      aide: "Pour documenter au dossier : la prolongation de 3 mois se fait dans tous les cas.",
+    sang: { type: "question", court: "Prise de sang prévue", titre: "Le patient a-t-il une prise de sang de prévue ?", aide: "Pour documenter au dossier.",
       options: [{ texte: "Oui", suivant: "trois_mois" }, { texte: "Non", suivant: "trois_mois" }] },
     trois_mois: { type: "resultat", niveau: "ok", badge: "Prolongation", titre: "Faire une prolongation de 3 mois",
       prolongation: "3 mois",
