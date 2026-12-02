@@ -448,9 +448,12 @@ const PROLONGATION = {
       options: [{ texte: "Oui", suivant: "controle" }, { texte: "Non", suivant: "controle" }] },
     controle: { type: "question", court: "Médicament contrôlé", titre: "Est-ce un médicament contrôlé (narcotiques ou benzodiazépines) ?",
       options: [{ texte: "Oui", suivant: "rdv_controle" }, { texte: "Non", suivant: "rdv" }] },
-    // Médicament contrôlé : on documente seulement le rendez-vous
+    // Médicament contrôlé : on documente seulement le rendez-vous, puis prolongation d'1 mois seulement
     rdv_controle: { type: "question", court: "Rendez-vous prévu", titre: "Le patient a-t-il un rendez-vous ?", aide: "Pour documenter au dossier.",
-      options: [{ texte: "Oui", suivant: "trois_mois" }, { texte: "Non", suivant: "trois_mois" }] },
+      options: [{ texte: "Oui", suivant: "un_mois" }, { texte: "Non", suivant: "un_mois" }] },
+    un_mois: { type: "resultat", niveau: "warn", badge: "Prolongation – médicament contrôlé", titre: "Faire une prolongation d'1 mois seulement",
+      prolongation: "1 mois (médicament contrôlé)",
+      actions: ["Faire la prolongation d'1 mois seulement", "Copier le résumé et le coller en 34 dans le dossier patient"] },
     rdv: { type: "question", court: "Rendez-vous prévu", titre: "Le patient a-t-il un rendez-vous ?", aide: "Pour documenter au dossier.",
       options: [{ texte: "Oui", suivant: "sang" }, { texte: "Non", suivant: "sang" }] },
     sang: { type: "question", court: "Prise de sang prévue", titre: "Le patient a-t-il une prise de sang de prévue ?", aide: "Pour documenter au dossier.",
