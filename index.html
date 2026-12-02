@@ -824,8 +824,9 @@ function copierResume(bouton, titre, n){
   else secours();
 }
 
-// Bouton « Suggérer une amélioration » : courriel prérempli selon l'écran affiché
-const COURRIEL_SUGGESTIONS = "mehiaouibadreddine@gmail.com";
+// Bouton « Suggérer une amélioration » : formulaire Google prérempli selon l'écran affiché
+const FORMULAIRE = "https://docs.google.com/forms/d/e/1FAIpQLSeSfCtSDZTpRKW2-ZMVsGkz3Ll2zisH8zwUzDd67v_bIZJYVg/viewform";
+const CHAMP_ECRAN = "entry.2129783848"; // question « Écran du guide »
 let derniereRecherche = "";
 document.getElementById("suggestion").onclick = e => {
   e.preventDefault();
@@ -837,10 +838,10 @@ document.getElementById("suggestion").onclick = e => {
     contexte = n.type === "resultat" ? texteResume(titre, n) : titre + "\nQuestion : " + n.titre;
   } else if (vue.ecran === "categorie") contexte = "Catégorie : " + CATEGORIES[vue.ci].nom;
   else if (derniereRecherche) contexte = "Mot cherché : « " + derniereRecherche + " »";
-  const corps = "Ma suggestion :\n\n\n" + "— Écran du guide (rempli automatiquement) —\n"
-    + (contexte || "Accueil") + "\nVersion du " + VERSION;
-  location.href = "mailto:" + COURRIEL_SUGGESTIONS + "?subject=" + encodeURIComponent("Guide d'accueil PL 67 – suggestion")
-    + "&body=" + encodeURIComponent(corps);
+  const ecran = (contexte || "Accueil") + "\nVersion du " + VERSION;
+  const url = FORMULAIRE + "?usp=pp_url&" + CHAMP_ECRAN + "=" + encodeURIComponent(ecran);
+  const w = window.open(url, "_blank");
+  if (w) w.opener = null; else location.href = url;
 };
 
 document.getElementById("version").textContent = VERSION;
