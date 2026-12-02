@@ -202,7 +202,7 @@
        arbre : questions sur mesure (ex. infection urinaire)
    ===================================================================== */
 // Date de la version : à changer à chaque mise à jour du guide
-const VERSION = "1er décembre 2026";
+const VERSION = "2 décembre 2026";
 const PRIORITES = { P1: "Le jour même", P2: "Dans 1 à 2 jours", P3: "Dans 3 à 5 jours" };
 
 const EXCEPTIONS = {
@@ -630,6 +630,8 @@ function accueil(){
       <h2>Pourquoi le patient se présente-t-il ?</h2>
       <input id="q" class="search" type="search" placeholder="🔍 Rechercher une condition (ex. zona, feu sauvage)" autocomplete="off">
       <div id="resultats"></div>
+      <h3 class="section">⭐ Conditions fréquentes</h3>
+      <div class="options">${frequentes().map(([ci, i]) => boutonCond(ci, i)).join("")}</div>
       <h3 class="section">Catégories</h3>
       <div class="options">${CATEGORIES.map((c, i) =>
         `<button class="opt" data-cat="${i}"><span class="lbl">${esc(c.nom)}<span class="small">${c.conds.length} condition${c.conds.length > 1 ? "s" : ""}</span></span></button>`).join("")}
@@ -674,8 +676,29 @@ function categorie(ci){
   document.getElementById("retour").onclick = accueil;
 }
 
+// Conditions fréquentes : liste de départ, puis selon l'utilisation sur ce poste
+const FREQUENTES_DEPART = ["Infection urinaire", "Rhume", "Herpès labial", "Contraception orale d'urgence",
+                           "Conjonctivite bactérienne", "Nausées (si mal des transports"];
+const NB_FREQUENTES = 6;
+function lireCompteurs(){ try { return JSON.parse(localStorage.getItem("compteurs") || "{}"); } catch (e) { return {}; } }
+function compter(nom){
+  const c = lireCompteurs(); c[nom] = (c[nom] || 0) + 1;
+  try { localStorage.setItem("compteurs", JSON.stringify(c)); } catch (e) {}
+}
+function frequentes(){
+  const toutes = [];
+  CATEGORIES.forEach((cat, ci) => cat.conds.forEach((c, i) => toutes.push([ci, i, c[0]])));
+  const compteurs = lireCompteurs();
+  const rangDepart = nom => { const k = FREQUENTES_DEPART.findIndex(d => nom.startsWith(d)); return k < 0 ? 99 : k; };
+  return toutes
+    .filter(([, , nom]) => compteurs[nom] || rangDepart(nom) < 99)
+    .sort((a, b) => (compteurs[b[2]] || 0) - (compteurs[a[2]] || 0) || rangDepart(a[2]) - rangDepart(b[2]))
+    .slice(0, NB_FREQUENTES);
+}
+
 function demarrer(ci, i){
   const cat = CATEGORIES[ci], c = cat.conds[i];
+  compter(c[0]);
   const arbre = construireArbre(cat, c);
   vue = { ecran: "parcours", ci, i, arbre, historique: [], courant: arbre.depart };
   afficher();
