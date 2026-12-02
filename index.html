@@ -824,7 +824,9 @@ document.getElementById("version").textContent = VERSION;
 (() => {
   const hd = document.getElementById("hotdog"), btn = document.getElementById("hotdogBtn");
   let cache = false;
-  try { cache = localStorage.getItem("hotdogCache") === "1"; } catch (e) {}
+  // Caché par défaut : on l'affiche seulement si quelqu'un a appuyé sur le bouton
+  cache = true;
+  try { cache = localStorage.getItem("hotdogCache") !== "0"; } catch (e) {}
   const maj = () => { hd.classList.toggle("cache", cache); btn.textContent = cache ? "🌭🐪 Afficher le hot-dog et le chameau" : "🌭🐪 Cacher le hot-dog et le chameau"; };
   btn.onclick = () => { cache = !cache; try { localStorage.setItem("hotdogCache", cache ? "1" : "0"); } catch (e) {} maj(); };
   maj();
