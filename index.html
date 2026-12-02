@@ -119,6 +119,9 @@
   @keyframes hd-pas{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
   @keyframes hd-salut{from{transform:rotate(-10deg)}to{transform:rotate(25deg)}}
   @media (prefers-reduced-motion:reduce){.hd-marche{left:10px;animation:none}.hd-corps,.hd-jambe,.hd-bras,.ch-corps,.ch-patte,.ch-queue,.ch-nom{animation:none}}
+  .suggestion-btn{display:inline-block;margin-top:10px;background:#fff;border:2px solid var(--brand);color:var(--brand);
+    border-radius:999px;padding:7px 16px;font-size:15px;font-weight:700;text-decoration:none}
+  .suggestion-btn:hover{background:var(--brand);color:#fff}
   .hotdog-btn{margin-top:8px;background:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted);cursor:pointer}
   .disclaimer{margin-bottom:90px !important;}
   .disclaimer{color:var(--muted);font-size:14px;margin:10px 14px 30px;text-align:center}
@@ -138,6 +141,7 @@
 <div class="hiero droite" aria-hidden="true"></div>
 <main id="app"></main>
 <p class="disclaimer">Outil de triage interne (PL67). Il ne remplace pas le jugement du pharmacien.<br><span class="version">Version du <span id="version"></span></span>
+  <br><a id="suggestion" class="suggestion-btn" href="#">💬 Suggérer une amélioration</a>
   <br><button type="button" id="hotdogBtn" class="hotdog-btn"></button></p>
 <!-- Mascotte : hot-dog qui se promène (ne bloque jamais les clics) -->
 <div id="hotdog" aria-hidden="true">
@@ -650,6 +654,7 @@ function accueil(){
   brancher();
   const q = document.getElementById("q"), r = document.getElementById("resultats");
   q.oninput = () => {
+    derniereRecherche = q.value.trim();
     const mots = motsRecherche(q.value);
     if (!mots.length) { r.innerHTML = ""; return; }
     // On garde les conditions qui contiennent TOUS les mots ; sinon, les plus proches.
@@ -794,7 +799,7 @@ function afficher(){
 }
 
 // Bouton « Copier le résumé » : texte prêt à coller dans Empego ou au dossier
-function copierResume(bouton, titre, n){
+function texteResume(titre, n){
   const lignes = [titre];
   document.querySelectorAll(".facts > div").forEach(d =>
     lignes.push(d.querySelector("b").textContent + " : " + d.querySelector("span").textContent.replace(/\s+/g, " ").trim()));
@@ -805,7 +810,10 @@ function copierResume(bouton, titre, n){
     lignes.push("Réponses :");
     vue.historique.forEach(h => lignes.push("- " + vue.arbre.noeuds[h.noeud].titre + " " + h.reponse));
   }
-  const texte = lignes.join("\n");
+  return lignes.join("\n");
+}
+function copierResume(bouton, titre, n){
+  const texte = texteResume(titre, n);
   const ok = () => { bouton.textContent = "✓ Copié !"; setTimeout(() => { bouton.textContent = "📋 Copier le résumé"; }, 2000); };
   const secours = () => {
     const t = document.createElement("textarea"); t.value = texte; document.body.appendChild(t); t.select();
@@ -815,6 +823,25 @@ function copierResume(bouton, titre, n){
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texte).then(ok, secours);
   else secours();
 }
+
+// Bouton « Suggérer une amélioration » : courriel prérempli selon l'écran affiché
+const COURRIEL_SUGGESTIONS = "mehiaouibadreddine@gmail.com";
+let derniereRecherche = "";
+document.getElementById("suggestion").onclick = e => {
+  e.preventDefault();
+  let contexte = "";
+  if (vue.ecran === "parcours") {
+    const c = vue.ci !== undefined ? CATEGORIES[vue.ci].conds[vue.i] : null;
+    const n = vue.arbre.noeuds[vue.courant];
+    const titre = c ? c[0] : vue.titre;
+    contexte = n.type === "resultat" ? texteResume(titre, n) : titre + "\nQuestion : " + n.titre;
+  } else if (vue.ecran === "categorie") contexte = "Catégorie : " + CATEGORIES[vue.ci].nom;
+  else if (derniereRecherche) contexte = "Mot cherché : « " + derniereRecherche + " »";
+  const corps = "Ma suggestion :\n\n\n" + "— Écran du guide (rempli automatiquement) —\n"
+    + (contexte || "Accueil") + "\nVersion du " + VERSION;
+  location.href = "mailto:" + COURRIEL_SUGGESTIONS + "?subject=" + encodeURIComponent("Guide d'accueil PL 67 – suggestion")
+    + "&body=" + encodeURIComponent(corps);
+};
 
 document.getElementById("version").textContent = VERSION;
 
