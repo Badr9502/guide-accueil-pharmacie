@@ -128,6 +128,11 @@
   @keyframes hd-pas{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
   @keyframes hd-salut{from{transform:rotate(-10deg)}to{transform:rotate(25deg)}}
   @media (prefers-reduced-motion:reduce){.hd-marche{left:10px;animation:none}.hd-corps,.hd-jambe,.hd-bras,.ch-corps,.ch-patte,.ch-queue,.ch-nom{animation:none}}
+  .qdn-lien{color:var(--brand);font-weight:700;text-decoration:none}
+  .qdn-lien:hover{text-decoration:underline}
+  .qdn-point{display:inline-block;margin-left:6px;background:var(--stop);color:#fff;font-size:11px;font-weight:700;
+    padding:2px 7px;border-radius:999px;vertical-align:middle;text-transform:uppercase}
+  .qdn-point[hidden]{display:none}
   .suggestion-btn{display:inline-block;margin-top:10px;background:#fff;border:2px solid var(--brand);color:var(--brand);
     border-radius:999px;padding:7px 16px;font-size:15px;font-weight:700;text-decoration:none}
   .suggestion-btn:hover{background:var(--brand);color:#fff}
@@ -154,6 +159,7 @@
 <div class="hiero droite" aria-hidden="true"></div>
 <main id="app"></main>
 <p class="disclaimer">Outil de triage interne (PL67). Il ne remplace pas le jugement du pharmacien.<br><span class="version">Version du <span id="version"></span></span>
+  · <a href="#" id="quoiDeNeuf" class="qdn-lien">✨ Quoi de neuf ?<span id="qdnPoint" class="qdn-point" hidden>Nouveau</span></a>
   <br><a id="suggestion" class="suggestion-btn" href="#">💬 Suggérer une amélioration</a>
   <br><button type="button" id="hotdogBtn" class="hotdog-btn"></button></p>
 <!-- Mascotte : hot-dog qui se promène (ne bloque jamais les clics) -->
@@ -226,7 +232,30 @@
        arbre : questions sur mesure (ex. infection urinaire)
    ===================================================================== */
 // Date de la version : à changer à chaque mise à jour du guide
-const VERSION = "2 décembre 2026";
+const VERSION = "3 décembre 2026";
+
+/* QUOI DE NEUF ? — ajouter les changements en haut de la liste à chaque mise à jour */
+const NOUVEAUTES = [
+  { date: "3 décembre 2026", items: [
+    "Nouvelle page « Quoi de neuf ? » pour voir les derniers changements du guide."
+  ]},
+  { date: "2 décembre 2026", items: [
+    "Nouvel onglet « Prolongation » : quelques questions, puis la durée à faire (3 mois, ou 1 mois seulement pour un médicament contrôlé, narcotique ou benzodiazépine).",
+    "Prolongation : on peut écrire la date du rendez-vous et de la prise de sang quand on répond Oui.",
+    "Prolongation : bouton « Copier le résumé » à coller en 34 dans le dossier patient."
+  ]},
+  { date: "1er décembre 2026", items: [
+    "Bouton « 📋 Copier le résumé » sur tous les écrans de résultat.",
+    "« ⭐ Conditions fréquentes » en haut de l'accueil : elles s'adaptent à ce que chaque poste utilise.",
+    "Empego : on envoie maintenant le formulaire au patient (au lieu de le remplir).",
+    "Ajustement Rx urgent, patient au téléphone : retour du pharmacien le jour même.",
+    "Infection urinaire de plus de 5 ans : l'infirmière fait un retour le jour même.",
+    "Bouton « 💬 Suggérer une amélioration » en bas de page : ouvre un formulaire déjà rempli.",
+    "Étiquette « PL 67 » dans l'en-tête et date de la version en bas de page.",
+    "Écrans avec l'infirmière simplifiés (sans doublons).",
+    "Hot-dog et Bobby le chameau : cachés par défaut, bouton en bas de page pour les afficher. 🌭🐪"
+  ]}
+];
 const PRIORITES = { P1: "Le jour même", P2: "Dans 1 à 2 jours", P3: "Dans 3 à 5 jours" };
 
 const EXCEPTIONS = {
@@ -684,6 +713,22 @@ function choisirOnglet(nom){
   document.getElementById("ongletProlong").classList.toggle("actif", nom === "prolong");
   document.getElementById("legende").style.display = nom === "pl" ? "" : "none";
 }
+function quoiDeNeuf(){
+  choisirOnglet("");
+  vue = { ecran: "nouveautes" };
+  try { localStorage.setItem("versionVue", VERSION); } catch (e) {}
+  document.getElementById("qdnPoint").hidden = true;
+  app.innerHTML = `<div class="card">
+      <h2>✨ Quoi de neuf ?</h2>
+      <p class="help">Les derniers changements du guide, du plus récent au plus ancien.</p>
+      ${NOUVEAUTES.map(b => `<h3 class="section">${esc(b.date)}</h3>
+        <ul class="actions">${b.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`).join("")}
+      <div class="nav"><button class="btn primary" id="qdnRetour">← Retour au guide</button></div>
+    </div>`;
+  document.getElementById("qdnRetour").onclick = accueil;
+  window.scrollTo(0, 0);
+}
+
 function prolongation(){
   choisirOnglet("prolong");
   vue = { ecran: "parcours", onglet: "prolong", titre: "Prolongation", arbre: PROLONGATION, historique: [], courant: PROLONGATION.depart };
@@ -924,6 +969,9 @@ document.getElementById("suggestion").onclick = e => {
 };
 
 document.getElementById("version").textContent = VERSION;
+document.getElementById("quoiDeNeuf").onclick = e => { e.preventDefault(); quoiDeNeuf(); };
+// Pastille « Nouveau » tant que ce poste n'a pas consulté la page pour cette version
+try { document.getElementById("qdnPoint").hidden = localStorage.getItem("versionVue") === VERSION; } catch (e) {}
 
 // Hiéroglyphes décoratifs sur les côtés
 (() => {
