@@ -970,8 +970,17 @@ async function modeTelephone(sujet, cle){
   window.addEventListener("pagehide", () => { if (connecte) canal.envoyer({ s: "tel", t: "bye", id: moi }); });
   const noterEnvoi = x => { const li = document.createElement("li"); li.textContent = x;
     document.getElementById("telEnvoyes").prepend(li); };
+  const arreterMicro = () => {
+    if (dictee) arreterDictee();
+    const m = document.getElementById("telMicro");
+    if (m) { m.classList.remove("enregistre"); m.innerHTML = "🎤<span>Appuyer pour parler</span>"; }
+    document.getElementById("telInterim").textContent = "";
+  };
   document.getElementById("telEnvoyer").onclick = () => {
-    const t = document.getElementById("telTexte"); const x = t.value.trim(); if (!x) return;
+    const t = document.getElementById("telTexte"); const x = t.value.trim();
+    // « Envoyer » arrête aussi l'enregistrement : le micro du guide et le clavier (dictée du clavier)
+    arreterMicro(); t.blur();
+    if (!x) return;
     envoyer("final", x); noterEnvoi(x); t.value = "";
   };
   const micro = document.getElementById("telMicro");
