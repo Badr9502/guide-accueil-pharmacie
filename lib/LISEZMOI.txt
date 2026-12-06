@@ -1,0 +1,3 @@
+Bibliothèques tierces (licence MIT) :
+- peerjs-1.5.4.min.js : PeerJS (https://github.com/peers/peerjs), voir LICENSE-peerjs
+- qrcode-generator-2.0.4.js : qrcode-generator de Kazuhiko Arase (https://github.com/kazuhikoarase/qrcode-generator), licence MIT

@@ -65,6 +65,19 @@
   .doc .nav{margin-top:8px}
   .btn.enregistre{background:var(--stop);color:#fff;border-color:var(--stop);animation:clignote 1.2s ease-in-out infinite}
   @keyframes clignote{50%{opacity:.7}}
+  .tel-zone{margin-top:12px;padding:14px;border:2px dashed var(--info);border-radius:12px;background:#fff;text-align:center}
+  .tel-zone[hidden]{display:none}
+  .tel-qr svg{width:220px;height:220px}
+  .tel-ok{font-weight:700;color:var(--ok)}
+  .tel-page{text-align:center;display:grid;gap:12px}
+  .tel-page textarea{width:100%;font:inherit;font-size:17px;padding:10px;border:2px solid #9aa5b1;border-radius:10px}
+  .tel-statut{font-weight:700;margin:0}
+  .tel-micro{width:170px;height:170px;margin:6px auto;border-radius:50%;border:none;background:var(--brand);color:#fff;font-size:56px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+  .tel-micro span{font-size:15px;font-weight:700;margin-top:4px}
+  .tel-micro:disabled{background:#9aa5b1}
+  .tel-micro.enregistre{background:var(--stop)}
+  .tel-page .actions{text-align:left}
   .fen-intro{margin:14px 0 0;font-weight:700;color:var(--muted);font-size:16px}
   .fen h3{margin:0 0 4px;font-size:18px;color:var(--ok)}
   .fen .sous{font-size:15px;color:var(--muted);font-weight:600}
@@ -722,6 +735,7 @@ function choisirOnglet(nom){
   document.getElementById("ongletProlong").classList.toggle("actif", nom === "prolong");
   document.getElementById("ongletPharm").classList.toggle("actif", nom === "pharm");
   arreterDictee();
+  fermerTelephone();
   document.getElementById("legende").style.display = nom === "pl" ? "" : "none";
 }
 function quoiDeNeuf(){
@@ -780,8 +794,10 @@ function tachesPharmacien(i){
         <h3>📝 Documentation</h3>
         <textarea id="docTexte" rows="7" placeholder="Écrire la documentation ici, ou appuyer sur « Dicter » et parler."></textarea>
         <div id="docInterim" class="doc-interim"></div>
+        <div id="telZone" class="tel-zone" hidden></div>
         <div class="nav">
           ${SR ? '<button class="btn" id="docMicro">🎤 Dicter</button>' : ""}
+          <button class="btn" id="docTel">📱 Dicter avec mon téléphone</button>
           <button class="btn primary" id="docCopier">📋 Copier la documentation</button>
           <button class="btn" id="docEffacer">🗑 Effacer</button>
         </div>
@@ -793,7 +809,8 @@ function tachesPharmacien(i){
       <div class="nav"><button class="btn" id="phRetour">← Conditions</button></div>
     </div>`;
   const zone = document.getElementById("docTexte");
-  document.getElementById("phRetour").onclick = pharmacien;
+  document.getElementById("phRetour").onclick = () => { fermerTelephone(); pharmacien(); };
+  document.getElementById("docTel").onclick = demarrerTelephone;
   document.getElementById("docEffacer").onclick = () => { zone.value = ""; zone.focus(); };
   document.getElementById("docCopier").onclick = () => {
     const bouton = document.getElementById("docCopier");
@@ -806,6 +823,130 @@ function tachesPharmacien(i){
   const micro = document.getElementById("docMicro");
   if (micro) micro.onclick = () => dictee ? arreterDictee() : demarrerDictee(SR, zone, micro);
   window.scrollTo(0, 0);
+}
+
+/* DICTÉE AVEC LE TÉLÉPHONE ----------------------------------------------
+   L'ordinateur affiche un code QR ; le téléphone qui le scanne se connecte
+   directement à l'ordinateur (WebRTC via PeerJS) et lui envoie le texte dicté.
+   Rien n'est stocké : le texte passe d'un appareil à l'autre, chiffré. */
+const libs = {};
+function chargerScript(src){
+  return libs[src] || (libs[src] = new Promise((ok, ko) => {
+    const sc = document.createElement("script"); sc.src = src; sc.onload = ok;
+    sc.onerror = () => { delete libs[src]; ko(new Error("chargement")); };
+    document.head.appendChild(sc);
+  }));
+}
+const idAleatoire = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
+let telPeer = null, telConn = null;
+
+function fermerTelephone(){
+  if (telConn) { try { telConn.close(); } catch (e) {} telConn = null; }
+  if (telPeer) { try { telPeer.destroy(); } catch (e) {} telPeer = null; }
+  const z = document.getElementById("telZone"); if (z) { z.hidden = true; z.innerHTML = ""; }
+  const b = document.getElementById("docTel"); if (b) b.textContent = "📱 Dicter avec mon téléphone";
+}
+
+async function demarrerTelephone(){
+  const zone = document.getElementById("telZone"), bouton = document.getElementById("docTel");
+  if (telPeer) { fermerTelephone(); return; }
+  zone.hidden = false; zone.innerHTML = "<p>Préparation du code QR…</p>";
+  bouton.textContent = "✖ Arrêter le téléphone";
+  try { await Promise.all([chargerScript("lib/peerjs-1.5.4.min.js"), chargerScript("lib/qrcode-generator-2.0.4.js")]); }
+  catch (e) { zone.innerHTML = "<p>Impossible de charger la connexion. Vérifiez internet et réessayez.</p>"; return; }
+  const id = "gac-" + idAleatoire();
+  const peer = new Peer(id); telPeer = peer;
+  const statut = html => { if (telPeer === peer) zone.innerHTML = html; };
+  peer.on("open", () => {
+    const url = location.origin + location.pathname + "?tel=" + id;
+    const qr = qrcode(0, "M"); qr.addData(url); qr.make();
+    statut(`<div class="tel-qr">${qr.createSvgTag({ cellSize: 5, margin: 2 })}</div>
+      <p><b>Scannez ce code avec l'appareil photo du téléphone</b>, puis parlez dans le téléphone :
+      le texte s'ajoutera ici, dans la documentation.</p>
+      <p class="help">Code à usage unique. Rien n'est sauvegardé.</p>`);
+  });
+  peer.on("connection", conn => {
+    if (telConn) { conn.close(); return; } // un seul téléphone par code
+    telConn = conn;
+    conn.on("open", () => statut(`<p class="tel-ok">📱 Téléphone connecté : parlez dans le téléphone.</p>`));
+    conn.on("data", msg => recevoirTexte(msg));
+    conn.on("close", () => { if (telConn === conn) { telConn = null;
+      statut(`<p>📱 Téléphone déconnecté. Appuyez sur « ✖ Arrêter le téléphone », puis recommencez pour un nouveau code.</p>`); } });
+  });
+  peer.on("error", err => statut(`<p>Connexion impossible (${esc(err.type || "erreur")}). Vérifiez internet, puis réessayez.</p>`));
+}
+
+function recevoirTexte(msg){
+  const doc = document.getElementById("docTexte"), interim = document.getElementById("docInterim");
+  if (!doc || !msg || typeof msg.x !== "string") return;
+  if (msg.t === "final" && msg.x.trim()) {
+    const v = doc.value;
+    doc.value = v + (v && !/\s$/.test(v) ? " " : "") + msg.x.trim();
+    if (interim) interim.textContent = "";
+  } else if (msg.t === "interim" && interim) interim.textContent = msg.x ? "📱 " + msg.x : "";
+}
+
+// Page affichée sur le téléphone après avoir scanné le code QR
+async function modeTelephone(id){
+  document.querySelector(".onglets").style.display = "none";
+  document.getElementById("legende").style.display = "none";
+  document.getElementById("homeBtn").style.display = "none";
+  vue = { ecran: "telephone" };
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  app.innerHTML = `<div class="card tel-page">
+      <h2>📱 Dictée vers l'ordinateur</h2>
+      <p id="telStatut" class="tel-statut">Connexion à l'ordinateur…</p>
+      ${SR ? '<button class="tel-micro" id="telMicro" disabled>🎤<span>Appuyer pour parler</span></button>' : ""}
+      <div id="telInterim" class="doc-interim"></div>
+      <label class="help" for="telTexte">${SR ? "Ou écrire (ou utiliser le micro du clavier), puis envoyer :" : "Écrire ou utiliser le micro du clavier, puis envoyer :"}</label>
+      <textarea id="telTexte" rows="4"></textarea>
+      <button class="btn primary" id="telEnvoyer" disabled>Envoyer à l'ordinateur</button>
+      <h3 class="section">Envoyé</h3>
+      <ul id="telEnvoyes" class="actions"></ul>
+    </div>`;
+  const st = t => { document.getElementById("telStatut").textContent = t; };
+  try { await chargerScript("lib/peerjs-1.5.4.min.js"); } catch (e) { st("Impossible de se connecter. Vérifiez internet."); return; }
+  const peer = new Peer();
+  let conn = null;
+  const envoyer = (t, x) => { if (conn && conn.open) conn.send({ t, x }); };
+  const noterEnvoi = x => { const li = document.createElement("li"); li.textContent = x;
+    document.getElementById("telEnvoyes").prepend(li); };
+  peer.on("open", () => {
+    conn = peer.connect(id, { reliable: true });
+    conn.on("open", () => {
+      st("✅ Connecté à l'ordinateur. Le texte apparaîtra dans la documentation.");
+      const m = document.getElementById("telMicro"); if (m) m.disabled = false;
+      document.getElementById("telEnvoyer").disabled = false;
+    });
+    conn.on("close", () => { st("Déconnecté. Pour recommencer, scannez un nouveau code QR sur l'ordinateur.");
+      const m = document.getElementById("telMicro"); if (m) m.disabled = true;
+      document.getElementById("telEnvoyer").disabled = true; arreterDictee(); });
+  });
+  peer.on("error", err => st(err.type === "peer-unavailable"
+    ? "Ce code QR n'est plus valide. Affichez un nouveau code sur l'ordinateur."
+    : "Connexion impossible (" + (err.type || "erreur") + "). Vérifiez internet."));
+  document.getElementById("telEnvoyer").onclick = () => {
+    const t = document.getElementById("telTexte"); const x = t.value.trim(); if (!x) return;
+    envoyer("final", x); noterEnvoi(x); t.value = "";
+  };
+  const micro = document.getElementById("telMicro");
+  if (micro) micro.onclick = () => {
+    if (dictee) { arreterDictee(); micro.classList.remove("enregistre"); micro.innerHTML = "🎤<span>Appuyer pour parler</span>"; return; }
+    const rec = new SR(); rec.lang = "fr-CA"; rec.continuous = true; rec.interimResults = true; dictee = rec;
+    micro.classList.add("enregistre"); micro.innerHTML = "⏹<span>Arrêter</span>";
+    rec.onresult = e => {
+      let prov = "";
+      for (let k = e.resultIndex; k < e.results.length; k++) {
+        const x = e.results[k][0].transcript;
+        if (e.results[k].isFinal) { envoyer("final", x); noterEnvoi(x.trim()); } else prov += x;
+      }
+      document.getElementById("telInterim").textContent = prov ? "🎤 " + prov : "";
+      envoyer("interim", prov);
+    };
+    rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") st("Le micro est bloqué : autorisez le micro pour ce site, puis réessayez."); };
+    rec.onend = () => { if (dictee === rec) { try { rec.start(); } catch (err) { dictee = null; } } };
+    try { rec.start(); } catch (err) { dictee = null; }
+  };
 }
 
 // Dictée vocale (Web Speech API)
@@ -1110,10 +1251,11 @@ try { document.getElementById("qdnPoint").hidden = localStorage.getItem("version
   maj();
 })();
 document.getElementById("homeBtn").onclick = accueil;
+const TEL_ID = new URLSearchParams(location.search).get("tel");
 document.getElementById("ongletPL").onclick = accueil;
 document.getElementById("ongletProlong").onclick = prolongation;
 document.getElementById("ongletPharm").onclick = pharmacien;
-accueil();
+if (TEL_ID && /^gac-[a-z0-9]{12}$/.test(TEL_ID)) modeTelephone(TEL_ID); else accueil();
 
 // Application installable + hors ligne (ignoré si non supporté)
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
