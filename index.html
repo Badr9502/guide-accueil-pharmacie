@@ -57,6 +57,14 @@
   .zone-date input{font-size:19px;padding:10px 12px;border:2px solid #9aa5b1;border-radius:10px;max-width:260px}
   .zone-date input.erreur{border-color:var(--stop)}
   .zone-date .nav{margin-top:0}
+  .doc{margin-top:20px;padding:16px;border:2px solid var(--info);border-radius:12px;background:#f3f7fd}
+  .doc h3{margin:0 0 10px;color:var(--info);font-size:19px}
+  .doc textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:2px solid #9aa5b1;border-radius:10px;resize:vertical;background:#fff}
+  .doc textarea:focus{outline:none;border-color:var(--info)}
+  .doc-interim{min-height:22px;color:var(--muted);font-style:italic;font-size:15px;margin-top:6px}
+  .doc .nav{margin-top:8px}
+  .btn.enregistre{background:var(--stop);color:#fff;border-color:var(--stop);animation:clignote 1.2s ease-in-out infinite}
+  @keyframes clignote{50%{opacity:.7}}
   .fen-intro{margin:14px 0 0;font-weight:700;color:var(--muted);font-size:16px}
   .fen h3{margin:0 0 4px;font-size:18px;color:var(--ok)}
   .fen .sous{font-size:15px;color:var(--muted);font-weight:600}
@@ -149,6 +157,7 @@
 <nav class="onglets">
   <button type="button" id="ongletPL" class="onglet actif">Conditions PL 67</button>
   <button type="button" id="ongletProlong" class="onglet">Prolongation</button>
+  <button type="button" id="ongletPharm" class="onglet">Pharmacien</button>
 </nav>
 <div class="legend" id="legende">
   <span><span class="pbadge P1">P1</span> Le jour même</span>
@@ -711,6 +720,8 @@ function brancher(){
 function choisirOnglet(nom){
   document.getElementById("ongletPL").classList.toggle("actif", nom === "pl");
   document.getElementById("ongletProlong").classList.toggle("actif", nom === "prolong");
+  document.getElementById("ongletPharm").classList.toggle("actif", nom === "pharm");
+  arreterDictee();
   document.getElementById("legende").style.display = nom === "pl" ? "" : "none";
 }
 function quoiDeNeuf(){
@@ -727,6 +738,111 @@ function quoiDeNeuf(){
     </div>`;
   document.getElementById("qdnRetour").onclick = accueil;
   window.scrollTo(0, 0);
+}
+
+/* ONGLET PHARMACIEN (test) ---------------------------------------------
+   Tâches du pharmacien par condition. Liste à valider par les pharmaciens. */
+const PHARMACIEN = [
+  { nom: "Infection urinaire", taches: [
+    "Consulter le formulaire Empego reçu de la patiente",
+    "Vérifier les critères de prise en charge (PL 67)",
+    "Évaluer la patiente et décider de la conduite à tenir",
+    "Prescrire le traitement si approprié",
+    "Donner les conseils et expliquer quand consulter",
+    "Aviser le médecin de famille si applicable",
+    "Documenter au dossier patient"
+  ]}
+];
+
+function pharmacien(){
+  choisirOnglet("pharm");
+  vue = { ecran: "pharmacien" };
+  app.innerHTML = `<div class="card">
+      <h2>Pour quelle condition ?</h2>
+      <div class="options">${PHARMACIEN.map((c, i) => `<button class="opt" data-ph="${i}"><span class="lbl">${esc(c.nom)}</span></button>`).join("")}</div>
+    </div>`;
+  app.querySelectorAll("[data-ph]").forEach(b => b.onclick = () => tachesPharmacien(+b.dataset.ph));
+  window.scrollTo(0, 0);
+}
+
+function tachesPharmacien(i){
+  const c = PHARMACIEN[i];
+  vue = { ecran: "pharmacien", titre: c.nom };
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  app.innerHTML = `<div class="card">
+      <div class="step">Pharmacien</div>
+      <h2>${esc(c.nom)}</h2>
+      <h3 class="section">Tâches du pharmacien</h3>
+      <ul class="actions">${c.taches.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+      <p class="help" style="margin-top:8px">Liste à valider par les pharmaciens.</p>
+
+      <div class="doc">
+        <h3>📝 Documentation</h3>
+        <textarea id="docTexte" rows="7" placeholder="Écrire la documentation ici, ou appuyer sur « Dicter » et parler."></textarea>
+        <div id="docInterim" class="doc-interim"></div>
+        <div class="nav">
+          ${SR ? '<button class="btn" id="docMicro">🎤 Dicter</button>' : ""}
+          <button class="btn primary" id="docCopier">📋 Copier la documentation</button>
+          <button class="btn" id="docEffacer">🗑 Effacer</button>
+        </div>
+        <p class="help" id="docInfo">${SR
+          ? "La dictée utilise le service de reconnaissance vocale du navigateur (Chrome : Google, Edge : Microsoft). Le texte n'est pas enregistré dans le guide : il s'efface en quittant la page."
+          : "La dictée n'est pas disponible dans ce navigateur. Utilisez Chrome ou Edge, ou la dictée du clavier (Windows : touche Windows + H ; téléphone : micro du clavier)."}</p>
+      </div>
+
+      <div class="nav"><button class="btn" id="phRetour">← Conditions</button></div>
+    </div>`;
+  const zone = document.getElementById("docTexte");
+  document.getElementById("phRetour").onclick = pharmacien;
+  document.getElementById("docEffacer").onclick = () => { zone.value = ""; zone.focus(); };
+  document.getElementById("docCopier").onclick = () => {
+    const bouton = document.getElementById("docCopier");
+    const texte = zone.value.trim();
+    if (!texte) { zone.focus(); return; }
+    const ok = () => { bouton.textContent = "✓ Copié !"; setTimeout(() => { bouton.textContent = "📋 Copier la documentation"; }, 2000); };
+    const secours = () => { zone.select(); try { document.execCommand("copy"); ok(); } catch (e) { bouton.textContent = "Copie impossible"; } };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texte).then(ok, secours); else secours();
+  };
+  const micro = document.getElementById("docMicro");
+  if (micro) micro.onclick = () => dictee ? arreterDictee() : demarrerDictee(SR, zone, micro);
+  window.scrollTo(0, 0);
+}
+
+// Dictée vocale (Web Speech API)
+let dictee = null;
+function demarrerDictee(SR, zone, bouton){
+  const rec = new SR();
+  rec.lang = "fr-CA"; rec.continuous = true; rec.interimResults = true;
+  const interim = document.getElementById("docInterim");
+  dictee = rec;
+  bouton.textContent = "⏹ Arrêter la dictée"; bouton.classList.add("enregistre");
+  rec.onresult = e => {
+    let provisoire = "";
+    for (let k = e.resultIndex; k < e.results.length; k++) {
+      const t = e.results[k][0].transcript;
+      if (e.results[k].isFinal) {
+        const v = zone.value;
+        zone.value = v + (v && !/\s$/.test(v) ? " " : "") + t.trim();
+      } else provisoire += t;
+    }
+    interim.textContent = provisoire ? "🎤 " + provisoire : "";
+  };
+  rec.onerror = e => {
+    const info = document.getElementById("docInfo");
+    if (info && (e.error === "not-allowed" || e.error === "service-not-allowed"))
+      info.textContent = "Le micro est bloqué. Autorisez le micro pour ce site (icône à gauche de l'adresse), puis réessayez.";
+    else if (info && e.error === "network") info.textContent = "La dictée demande une connexion internet.";
+  };
+  // Chrome arrête la dictée après un silence : on la relance tant qu'on n'a pas appuyé sur Arrêter
+  rec.onend = () => { if (dictee === rec) { try { rec.start(); } catch (err) { arreterDictee(); } } };
+  try { rec.start(); } catch (err) { arreterDictee(); }
+}
+function arreterDictee(){
+  const rec = dictee; dictee = null;
+  if (rec) { try { rec.stop(); } catch (e) {} }
+  const b = document.getElementById("docMicro");
+  if (b) { b.textContent = "🎤 Dicter"; b.classList.remove("enregistre"); }
+  const i = document.getElementById("docInterim"); if (i) i.textContent = "";
 }
 
 function prolongation(){
@@ -996,6 +1112,7 @@ try { document.getElementById("qdnPoint").hidden = localStorage.getItem("version
 document.getElementById("homeBtn").onclick = accueil;
 document.getElementById("ongletPL").onclick = accueil;
 document.getElementById("ongletProlong").onclick = prolongation;
+document.getElementById("ongletPharm").onclick = pharmacien;
 accueil();
 
 // Application installable + hors ligne (ignoré si non supporté)
