@@ -1,6 +1,6 @@
 // Fonctionnement hors ligne : on essaie d'abord le réseau (pour avoir la
 // dernière version), sinon on utilise la copie gardée en mémoire.
-const CACHE = "guide-accueil-v2";
+const CACHE = "guide-accueil-v3";
 const FICHIERS = ["./", "./index.html", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -12,6 +12,7 @@ self.addEventListener("activate", e => {
 });
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  if (new URL(e.request.url).origin !== location.origin) return; // autres sites (ex. relais) : pas d'interception
   e.respondWith(
     // « no-cache » : toujours vérifier auprès du serveur s'il y a une nouvelle version
     fetch(e.request.url, { cache: "no-cache" }).then(r => {

@@ -826,9 +826,11 @@ function tachesPharmacien(i){
 }
 
 /* DICTÉE AVEC LE TÉLÉPHONE ----------------------------------------------
-   L'ordinateur affiche un code QR ; le téléphone qui le scanne se connecte
-   directement à l'ordinateur (WebRTC via PeerJS) et lui envoie le texte dicté.
-   Rien n'est stocké : le texte passe d'un appareil à l'autre, chiffré. */
+   L'ordinateur affiche un code QR. Le téléphone qui le scanne envoie le texte
+   dicté par un relais (ntfy.sh), CHIFFRÉ de bout en bout (AES-GCM) : la clé est
+   seulement dans le code QR (après le #), jamais envoyée au relais.
+   Le relais ne garde rien (cache=no). Rien n'est stocké dans le guide. */
+const RELAIS = "https://ntfy.sh/";
 const libs = {};
 function chargerScript(src){
   return libs[src] || (libs[src] = new Promise((ok, ko) => {
@@ -837,43 +839,81 @@ function chargerScript(src){
     document.head.appendChild(sc);
   }));
 }
-const idAleatoire = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
-let telPeer = null, telConn = null;
+const idAleatoire = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const deb64 = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+
+// Canal chiffré sur un sujet du relais
+async function ouvrirCanal(sujet, cleB64, surMessage, surEtat){
+  const cle = await crypto.subtle.importKey("raw", deb64(cleB64), "AES-GCM", false, ["encrypt", "decrypt"]);
+  const src = new EventSource(RELAIS + sujet + "/sse");
+  src.onopen = () => surEtat("ouvert");
+  src.onerror = () => surEtat("erreur");
+  src.onmessage = async ev => {
+    try {
+      const m = JSON.parse(ev.data); if (m.event !== "message") return;
+      const brut = deb64(m.message);
+      const clair = await crypto.subtle.decrypt({ name: "AES-GCM", iv: brut.slice(0, 12) }, cle, brut.slice(12));
+      surMessage(JSON.parse(new TextDecoder().decode(clair)));
+    } catch (e) { /* message illisible : ignoré */ }
+  };
+  return {
+    async envoyer(obj){
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, cle, new TextEncoder().encode(JSON.stringify(obj)));
+      const tout = new Uint8Array(12 + ct.byteLength); tout.set(iv); tout.set(new Uint8Array(ct), 12);
+      return fetch(RELAIS + sujet + "?cache=no&firebase=no", { method: "POST", body: b64(tout) });
+    },
+    fermer(){ src.close(); }
+  };
+}
+
+let telCanal = null, telPartenaire = null;
 
 function fermerTelephone(){
-  if (telConn) { try { telConn.close(); } catch (e) {} telConn = null; }
-  if (telPeer) { try { telPeer.destroy(); } catch (e) {} telPeer = null; }
+  if (telCanal) { telCanal.envoyer({ s: "pc", t: "bye" }).catch(() => {}); telCanal.fermer(); telCanal = null; }
+  telPartenaire = null;
   const z = document.getElementById("telZone"); if (z) { z.hidden = true; z.innerHTML = ""; }
   const b = document.getElementById("docTel"); if (b) b.textContent = "📱 Dicter avec mon téléphone";
 }
 
 async function demarrerTelephone(){
   const zone = document.getElementById("telZone"), bouton = document.getElementById("docTel");
-  if (telPeer) { fermerTelephone(); return; }
+  if (telCanal) { fermerTelephone(); return; }
   zone.hidden = false; zone.innerHTML = "<p>Préparation du code QR…</p>";
   bouton.textContent = "✖ Arrêter le téléphone";
-  try { await Promise.all([chargerScript("lib/peerjs-1.5.4.min.js"), chargerScript("lib/qrcode-generator-2.0.4.js")]); }
-  catch (e) { zone.innerHTML = "<p>Impossible de charger la connexion. Vérifiez internet et réessayez.</p>"; return; }
-  const id = "gac-" + idAleatoire();
-  const peer = new Peer(id); telPeer = peer;
-  const statut = html => { if (telPeer === peer) zone.innerHTML = html; };
-  peer.on("open", () => {
-    const url = location.origin + location.pathname + "?tel=" + id;
-    const qr = qrcode(0, "M"); qr.addData(url); qr.make();
-    statut(`<div class="tel-qr">${qr.createSvgTag({ cellSize: 5, margin: 2 })}</div>
-      <p><b>Scannez ce code avec l'appareil photo du téléphone</b>, puis parlez dans le téléphone :
-      le texte s'ajoutera ici, dans la documentation.</p>
-      <p class="help">Code à usage unique. Rien n'est sauvegardé.</p>`);
+  try { await chargerScript("lib/qrcode-generator-2.0.4.js"); }
+  catch (e) { zone.innerHTML = "<p>Impossible de préparer le code QR. Vérifiez internet et réessayez.</p>"; return; }
+  const sujet = "gac-" + idAleatoire(24);
+  const cle = b64(crypto.getRandomValues(new Uint8Array(32)));
+  const statut = html => { if (telCanal === canal) zone.innerHTML = html; };
+  let qrAffiche = false;
+  const canal = await ouvrirCanal(sujet, cle, msg => {
+    if (!msg || msg.s !== "tel") return;
+    if (msg.t === "hello") {
+      if (telPartenaire && telPartenaire !== msg.id) { canal.envoyer({ s: "pc", t: "refus", a: msg.id }); return; } // un seul téléphone
+      telPartenaire = msg.id;
+      canal.envoyer({ s: "pc", t: "ok", a: msg.id });
+      statut(`<p class="tel-ok">📱 Téléphone connecté : parlez dans le téléphone.</p>`);
+    } else if (msg.id === telPartenaire) {
+      if (msg.t === "bye") { telPartenaire = null;
+        statut(`<p>📱 Téléphone déconnecté. Appuyez sur « ✖ Arrêter le téléphone », puis recommencez pour un nouveau code.</p>`); }
+      else recevoirTexte(msg);
+    }
+  }, etat => {
+    if (etat === "ouvert" && !qrAffiche) {
+      qrAffiche = true;
+      const url = location.origin + location.pathname + "?tel=" + sujet + "#" + cle;
+      const qr = qrcode(0, "M"); qr.addData(url); qr.make();
+      statut(`<div class="tel-qr">${qr.createSvgTag({ cellSize: 4, margin: 2 })}</div>
+        <p><b>Scannez ce code avec l'appareil photo du téléphone</b>, puis parlez dans le téléphone :
+        le texte s'ajoutera ici, dans la documentation.</p>
+        <p class="help">Code à usage unique. Texte chiffré, rien n'est sauvegardé.</p>`);
+    } else if (etat === "erreur" && !qrAffiche) {
+      statut(`<p>Connexion au relais impossible. Vérifiez internet, puis réessayez.</p>`);
+    }
   });
-  peer.on("connection", conn => {
-    if (telConn) { conn.close(); return; } // un seul téléphone par code
-    telConn = conn;
-    conn.on("open", () => statut(`<p class="tel-ok">📱 Téléphone connecté : parlez dans le téléphone.</p>`));
-    conn.on("data", msg => recevoirTexte(msg));
-    conn.on("close", () => { if (telConn === conn) { telConn = null;
-      statut(`<p>📱 Téléphone déconnecté. Appuyez sur « ✖ Arrêter le téléphone », puis recommencez pour un nouveau code.</p>`); } });
-  });
-  peer.on("error", err => statut(`<p>Connexion impossible (${esc(err.type || "erreur")}). Vérifiez internet, puis réessayez.</p>`));
+  telCanal = canal;
 }
 
 function recevoirTexte(msg){
@@ -883,11 +923,11 @@ function recevoirTexte(msg){
     const v = doc.value;
     doc.value = v + (v && !/\s$/.test(v) ? " " : "") + msg.x.trim();
     if (interim) interim.textContent = "";
-  } else if (msg.t === "interim" && interim) interim.textContent = msg.x ? "📱 " + msg.x : "";
+  }
 }
 
 // Page affichée sur le téléphone après avoir scanné le code QR
-async function modeTelephone(id){
+async function modeTelephone(sujet, cle){
   document.querySelector(".onglets").style.display = "none";
   document.getElementById("legende").style.display = "none";
   document.getElementById("homeBtn").style.display = "none";
@@ -905,26 +945,37 @@ async function modeTelephone(id){
       <ul id="telEnvoyes" class="actions"></ul>
     </div>`;
   const st = t => { document.getElementById("telStatut").textContent = t; };
-  try { await chargerScript("lib/peerjs-1.5.4.min.js"); } catch (e) { st("Impossible de se connecter. Vérifiez internet."); return; }
-  const peer = new Peer();
-  let conn = null;
-  const envoyer = (t, x) => { if (conn && conn.open) conn.send({ t, x }); };
+  const moi = "t" + idAleatoire(10);
+  let connecte = false, essais = 0, minuterie = null;
+  const activer = on => {
+    const m = document.getElementById("telMicro"); if (m) m.disabled = !on;
+    document.getElementById("telEnvoyer").disabled = !on;
+  };
+  let canal;
+  try {
+    canal = await ouvrirCanal(sujet, cle, msg => {
+      if (!msg || msg.s !== "pc") return;
+      if (msg.t === "ok" && msg.a === moi && !connecte) { connecte = true; clearInterval(minuterie);
+        st("✅ Connecté à l'ordinateur. Le texte apparaîtra dans la documentation."); activer(true); }
+      else if (msg.t === "refus" && msg.a === moi) { clearInterval(minuterie);
+        st("Un autre téléphone est déjà connecté à cet ordinateur."); }
+      else if (msg.t === "bye") { connecte = false; activer(false); arreterDictee();
+        st("Déconnecté. Pour recommencer, scannez un nouveau code QR sur l'ordinateur."); }
+    }, etat => {
+      if (etat === "ouvert" && !minuterie && !connecte) {
+        // on se présente à l'ordinateur (quelques essais)
+        const bonjour = () => { if (connecte) return;
+          if (++essais > 6) { clearInterval(minuterie);
+            st("L'ordinateur ne répond pas. Affichez un nouveau code QR sur l'ordinateur, puis rescannez."); return; }
+          canal.envoyer({ s: "tel", t: "hello", id: moi }).catch(() => {}); };
+        setTimeout(bonjour, 300); minuterie = setInterval(bonjour, 4000);
+      } else if (etat === "erreur" && !connecte) st("Connexion au relais impossible. Vérifiez internet (Wi-Fi ou données cellulaires).");
+    });
+  } catch (e) { st("Code QR invalide. Affichez un nouveau code sur l'ordinateur."); return; }
+  const envoyer = (t, x) => connecte && canal.envoyer({ s: "tel", t, x, id: moi }).catch(() => st("Envoi impossible. Vérifiez internet."));
+  window.addEventListener("pagehide", () => { if (connecte) canal.envoyer({ s: "tel", t: "bye", id: moi }); });
   const noterEnvoi = x => { const li = document.createElement("li"); li.textContent = x;
     document.getElementById("telEnvoyes").prepend(li); };
-  peer.on("open", () => {
-    conn = peer.connect(id, { reliable: true });
-    conn.on("open", () => {
-      st("✅ Connecté à l'ordinateur. Le texte apparaîtra dans la documentation.");
-      const m = document.getElementById("telMicro"); if (m) m.disabled = false;
-      document.getElementById("telEnvoyer").disabled = false;
-    });
-    conn.on("close", () => { st("Déconnecté. Pour recommencer, scannez un nouveau code QR sur l'ordinateur.");
-      const m = document.getElementById("telMicro"); if (m) m.disabled = true;
-      document.getElementById("telEnvoyer").disabled = true; arreterDictee(); });
-  });
-  peer.on("error", err => st(err.type === "peer-unavailable"
-    ? "Ce code QR n'est plus valide. Affichez un nouveau code sur l'ordinateur."
-    : "Connexion impossible (" + (err.type || "erreur") + "). Vérifiez internet."));
   document.getElementById("telEnvoyer").onclick = () => {
     const t = document.getElementById("telTexte"); const x = t.value.trim(); if (!x) return;
     envoyer("final", x); noterEnvoi(x); t.value = "";
@@ -938,10 +989,9 @@ async function modeTelephone(id){
       let prov = "";
       for (let k = e.resultIndex; k < e.results.length; k++) {
         const x = e.results[k][0].transcript;
-        if (e.results[k].isFinal) { envoyer("final", x); noterEnvoi(x.trim()); } else prov += x;
+        if (e.results[k].isFinal) { if (x.trim()) { envoyer("final", x); noterEnvoi(x.trim()); } } else prov += x;
       }
       document.getElementById("telInterim").textContent = prov ? "🎤 " + prov : "";
-      envoyer("interim", prov);
     };
     rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") st("Le micro est bloqué : autorisez le micro pour ce site, puis réessayez."); };
     rec.onend = () => { if (dictee === rec) { try { rec.start(); } catch (err) { dictee = null; } } };
@@ -1255,7 +1305,8 @@ const TEL_ID = new URLSearchParams(location.search).get("tel");
 document.getElementById("ongletPL").onclick = accueil;
 document.getElementById("ongletProlong").onclick = prolongation;
 document.getElementById("ongletPharm").onclick = pharmacien;
-if (TEL_ID && /^gac-[a-z0-9]{12}$/.test(TEL_ID)) modeTelephone(TEL_ID); else accueil();
+const TEL_CLE = location.hash.slice(1);
+if (TEL_ID && /^gac-[a-z0-9]{24}$/.test(TEL_ID) && /^[A-Za-z0-9_-]{43}$/.test(TEL_CLE)) modeTelephone(TEL_ID, TEL_CLE); else accueil();
 
 // Application installable + hors ligne (ignoré si non supporté)
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
