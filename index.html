@@ -782,7 +782,6 @@ function pharmacien(){
 function tachesPharmacien(i){
   const c = PHARMACIEN[i];
   vue = { ecran: "pharmacien", titre: c.nom };
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   app.innerHTML = `<div class="card">
       <div class="step">Pharmacien</div>
       <h2>${esc(c.nom)}</h2>
@@ -792,18 +791,15 @@ function tachesPharmacien(i){
 
       <div class="doc">
         <h3>📝 Documentation</h3>
-        <textarea id="docTexte" rows="7" placeholder="Écrire la documentation ici, ou appuyer sur « Dicter » et parler."></textarea>
+        <textarea id="docTexte" rows="7" placeholder="Écrire la documentation ici, ou la dicter avec votre téléphone."></textarea>
         <div id="docInterim" class="doc-interim"></div>
         <div id="telZone" class="tel-zone" hidden></div>
         <div class="nav">
-          ${SR ? '<button class="btn" id="docMicro">🎤 Dicter</button>' : ""}
           <button class="btn" id="docTel">📱 Dicter avec mon téléphone</button>
           <button class="btn primary" id="docCopier">📋 Copier la documentation</button>
           <button class="btn" id="docEffacer">🗑 Effacer</button>
         </div>
-        <p class="help" id="docInfo">${SR
-          ? "La dictée utilise le service de reconnaissance vocale du navigateur (Chrome : Google, Edge : Microsoft). Le texte n'est pas enregistré dans le guide : il s'efface en quittant la page."
-          : "La dictée n'est pas disponible dans ce navigateur. Utilisez Chrome ou Edge, ou la dictée du clavier (Windows : touche Windows + H ; téléphone : micro du clavier)."}</p>
+        <p class="help" id="docInfo">Pour dicter, appuyez sur « 📱 Dicter avec mon téléphone » et scannez le code QR. Le texte n'est pas enregistré dans le guide : il s'efface en quittant la page.</p>
       </div>
 
       <div class="nav"><button class="btn" id="phRetour">← Conditions</button></div>
@@ -820,8 +816,6 @@ function tachesPharmacien(i){
     const secours = () => { zone.select(); try { document.execCommand("copy"); ok(); } catch (e) { bouton.textContent = "Copie impossible"; } };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texte).then(ok, secours); else secours();
   };
-  const micro = document.getElementById("docMicro");
-  if (micro) micro.onclick = () => dictee ? arreterDictee() : demarrerDictee(SR, zone, micro);
   window.scrollTo(0, 0);
 }
 
@@ -1001,38 +995,9 @@ async function modeTelephone(sujet, cle){
 
 // Dictée vocale (Web Speech API)
 let dictee = null;
-function demarrerDictee(SR, zone, bouton){
-  const rec = new SR();
-  rec.lang = "fr-CA"; rec.continuous = true; rec.interimResults = true;
-  const interim = document.getElementById("docInterim");
-  dictee = rec;
-  bouton.textContent = "⏹ Arrêter la dictée"; bouton.classList.add("enregistre");
-  rec.onresult = e => {
-    let provisoire = "";
-    for (let k = e.resultIndex; k < e.results.length; k++) {
-      const t = e.results[k][0].transcript;
-      if (e.results[k].isFinal) {
-        const v = zone.value;
-        zone.value = v + (v && !/\s$/.test(v) ? " " : "") + t.trim();
-      } else provisoire += t;
-    }
-    interim.textContent = provisoire ? "🎤 " + provisoire : "";
-  };
-  rec.onerror = e => {
-    const info = document.getElementById("docInfo");
-    if (info && (e.error === "not-allowed" || e.error === "service-not-allowed"))
-      info.textContent = "Le micro est bloqué. Autorisez le micro pour ce site (icône à gauche de l'adresse), puis réessayez.";
-    else if (info && e.error === "network") info.textContent = "La dictée demande une connexion internet.";
-  };
-  // Chrome arrête la dictée après un silence : on la relance tant qu'on n'a pas appuyé sur Arrêter
-  rec.onend = () => { if (dictee === rec) { try { rec.start(); } catch (err) { arreterDictee(); } } };
-  try { rec.start(); } catch (err) { arreterDictee(); }
-}
 function arreterDictee(){
   const rec = dictee; dictee = null;
   if (rec) { try { rec.stop(); } catch (e) {} }
-  const b = document.getElementById("docMicro");
-  if (b) { b.textContent = "🎤 Dicter"; b.classList.remove("enregistre"); }
   const i = document.getElementById("docInterim"); if (i) i.textContent = "";
 }
 
