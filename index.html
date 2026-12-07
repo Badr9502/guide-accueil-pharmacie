@@ -876,12 +876,22 @@ const MOTS_COURANTS = new Set(("le la les l un une des du de d au aux a à et ou
  "deux trois quatre cinq six sept huit neuf dix premier première dernier dernière autre autres comme car mais donc alors puis").split(" ").map(w => w.normalize("NFD").replace(/[\u0300-\u036f]/g, "")));
 const sansAccents = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
 // Clé « phonétique » simplifiée pour le français
-function cleSon(mot){
-  let s = sansAccents(mot.toLowerCase()).replace(/\bc'?est\b|\bces\b|\bses\b|\bsait\b/g, "se").replace(/[^a-z]/g, "");
+function cleSon(texte){
+  const mots = sansAccents(texte.toLowerCase()).replace(/\bc'?est\b|\bces\b|\bses\b|\bsait\b/g, "se")
+    .split(/[^a-z]+/).filter(Boolean);
+  let s = "";
+  mots.forEach((m, k) => {
+    const suivant = mots[k + 1] || "";
+    // liaison : « aux hommes » se dit « o-z-om »
+    const liaison = /[sxz]$/.test(m) && /^[aeiouyh]/.test(suivant) ? "s" : "";
+    // lettres finales muettes : -ent (verbes), -es, -e, -s, -x, -t, -d
+    if (m.length > 4) m = m.replace(/ent$/, ""); 
+    m = m.replace(/(es|e|s|x|t|d)$/, "");
+    s += m + liaison;
+  });
   s = s.replace(/ph/g, "f").replace(/th/g, "t").replace(/qu/g, "k").replace(/ck/g, "k").replace(/gu(?=[ei])/g, "g")
        .replace(/c(?=[eiy])/g, "s").replace(/c/g, "k").replace(/z/g, "s").replace(/x/g, "ks").replace(/y/g, "i")
-       .replace(/w/g, "v").replace(/h/g, "").replace(/eau|au/g, "o").replace(/ai|ei/g, "e").replace(/(.)\1+/g, "$1")
-       .replace(/[eston]+$/, m => m.replace(/[est]+$/, ""));
+       .replace(/w/g, "v").replace(/h/g, "").replace(/eau|au/g, "o").replace(/ai|ei/g, "e").replace(/(.)\1+/g, "$1");
   return s;
 }
 function distance(a, b){
