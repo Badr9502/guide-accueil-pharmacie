@@ -823,7 +823,8 @@ function tachesPharmacien(i){
 /* CORRECTEUR DE NOMS DE MÉDICAMENTS (dictée par téléphone) -------------
    La reconnaissance vocale connaît mal les noms de molécules : on compare le
    « son » des mots dictés à cette liste et on remplace ceux qui ressemblent.
-   Pour ajouter un médicament : l'écrire dans MOLECULES, séparé par une virgule. */
+   Pour ajouter un médicament : l'écrire dans MOLECULES, séparé par une virgule.
+   Pour empêcher une fausse correction : ajouter le mot dans MOTS_COURANTS. */
 const MOLECULES = ("aripiprazole, brexpiprazole, cariprazine, quétiapine, olanzapine, rispéridone, palipéridone, lurasidone, clozapine, halopéridol, "
  + "escitalopram, citalopram, sertraline, fluoxétine, paroxétine, fluvoxamine, venlafaxine, desvenlafaxine, duloxétine, vortioxétine, bupropion, mirtazapine, trazodone, amitriptyline, nortriptyline, "
  + "lorazépam, clonazépam, alprazolam, diazépam, oxazépam, témazépam, zopiclone, zolpidem, buspirone, hydroxyzine, mélatonine, "
@@ -862,7 +863,9 @@ const MOLECULES = ("aripiprazole, brexpiprazole, cariprazine, quétiapine, olanz
  + "Flomax, Rapaflo, Avodart, Proscar, Propecia, Ditropan, Myrbetriq, Vesicare, Detrol, Viagra, Cialis, "
  + "Alesse, Yaz, Yasmin, Marvelon, Diane, Micronor, Slinda, Visanne, Estrogel, Prometrium, Provera, Androgel, "
  + "Accutane, Epuria, Clarus, Differin, Dermovate, Elocom, Bactroban, Fucidin, Nix, Kwellada, Stromectol, Vermox, "
- + "Champix, Nicorette, Habitrol, Aricept, Ebixa, Humira, Enbrel, Dupixent, Stelara, EpiPen, Neffy").split(/,\s*/);
+ + "Champix, Nicorette, Habitrol, Aricept, Ebixa, Humira, Enbrel, Dupixent, Stelara, EpiPen, Neffy, "
+ // liste élargie (environ 1 000 noms au total)
+ + "acide acétylsalicylique, aliskirène, captopril, fosinopril, quinapril, trandolapril, bénazépril, cilazapril, éprosartan, azilsartan, félodipine, nicardipine, labétalol, acébutolol, pindolol, timolol, nébivolol, hydralazine, minoxidil, méthyldopa, clonidine, prazosine, doxazosine, térazosine, torsémide, bumétanide, métolazone, triamtérène, amiloride, flécaïnide, propafénone, dronédarone, mexilétine, ranolazine, prasugrel, dipyridamole, héparine, énoxaparine, daltéparine, tinzaparine, fondaparinux, colestipol, cholestyramine, niacine, bézafibrate, gemfibrozil, icosapent, inclisiran, acide bempédoïque, lovastatine, fluvastatine, pitavastatine, finérénone, vériciguat, glimépiride, répaglinide, natéglinide, pioglitazone, acarbose, alogliptine, exénatide, lixisénatide, glucagon, orlistat, naltrexone-bupropion, ipratropium, aclidinium, indacatérol, olodatérol, théophylline, roflumilast, omalizumab, mépolizumab, benralizumab, tézépélumab, zafirlukast, sucralfate, misoprostol, picosulfate, macrogol, polyéthylèneglycol, psyllium, siméthicone, trimébutine, dicyclomine, hyoscine, butylscopolamine, prucalopride, linaclotide, méthylnaltrexone, naloxégol, azathioprine, mercaptopurine, infliximab, védolizumab, ursodiol, pancrélipase, lactase, bismuth, nizatidine, cimétidine, ranitidine, sulfasalazine, baclofène, tizanidine, méthocarbamol, orphénadrine, phénytoïne, phénobarbital, primidone, oxcarbazépine, eslicarbazépine, lacosamide, brivaracétam, pérampanel, zonisamide, clobazam, éthosuximide, vigabatrine, cannabidiol, nabilone, dronabinol, lévodopa, carbidopa, bensérazide, pramipexole, ropinirole, rasagiline, sélégiline, amantadine, entacapone, rotigotine, benztropine, trihexyphénidyle, tétrabénazine, riluzole, pyridostigmine, érénumab, galcanézumab, frémanézumab, eptinézumab, ubrogépant, rimégépant, atogépant, flunarizine, pizotifène, désipramine, imipramine, clomipramine, doxépine, trimipramine, maprotiline, moclobémide, phénelzine, tranylcypromine, lévomilnacipran, vilazodone, eskétamine, kétamine, chlorpromazine, perphénazine, fluphénazine, flupentixol, zuclopenthixol, loxapine, pimozide, ziprasidone, asénapine, lumatépérone, méthotriméprazine, chlordiazépoxide, clorazépate, bromazépam, nitrazépam, flurazépam, triazolam, suvorexant, lemborexant, daridorexant, doxylamine, modafinil, armodafinil, pitolisant, solriamfétol, dextroamphétamine, cytisine, acamprosate, disulfirame, hydrocodone, kétorolac, indométhacine, kétoprofène, flurbiprofène, étodolac, nabumétone, piroxicam, sulindac, ténoxicam, acide méfénamique, diflunisal, capsaïcine, lidocaïne, prilocaïne, benzocaïne, menthol, ampicilline, cloxacilline, pipéracilline, céfazoline, cefprozil, céfixime, ceftriaxone, cefdinir, érythromycine, tétracycline, linézolide, vancomycine, rifampicine, isoniazide, pyrazinamide, éthambutol, dapsone, méthénamine, norfloxacine, ofloxacine, tobramycine, gentamicine, néomycine, polymyxine, bacitracine, acide fusidique, ozénoxacine, fidaxomicine, nystatine, itraconazole, voriconazole, posaconazole, éconazole, ciclopirox, éfinaconazole, tolnaftate, griséofulvine, valganciclovir, baloxavir, zanamivir, remdésivir, ténofovir, emtricitabine, abacavir, lamivudine, dolutégravir, bictégravir, raltégravir, éfavirenz, rilpivirine, darunavir, atazanavir, cobicistat, cabotégravir, sofosbuvir, velpatasvir, glécaprévir, pibrentasvir, entécavir, atovaquone, proguanil, méfloquine, chloroquine, primaquine, artéméther, luméfantrine, albendazole, praziquantel, pyrantel, tinidazole, crotamiton, spinosad, diméticone, calcitriol, alfacalcidol, cholécalciférol, ergocalciférol, calcium, magnésium, potassium, sulfate ferreux, fumarate ferreux, gluconate ferreux, acide zolédronique, ibandronate, tériparatide, romosozumab, raloxifène, bazédoxifène, estrogènes conjugués, estriol, ospémifène, prastérone, alfuzosine, darifénacine, fésotérodine, trospium, desmopressine, cabergoline, bromocriptine, somatropine, létrozole, anastrozole, exémestane, tamoxifène, clomifène, ulipristal, mifépristone, étonogestrel, cyprotérone, fludrocortisone, prednisolone, déflazacort, latanoprost, bimatoprost, travoprost, tafluprost, dorzolamide, brinzolamide, brimonidine, apraclonidine, pilocarpine, acétazolamide, cyclopentolate, tropicamide, atropine, kétotifène, olopatadine, épinastine, bépotastine, lodoxamide, cromoglycate, naphazoline, phéniramine, tétrahydrozoline, oxymétazoline, xylométazoline, azélastine, gatifloxacine, fluorométholone, lotéprednol, difluprednate, cyclosporine, lifitegrast, ranibizumab, aflibercept, faricimab, bévacizumab, hydroquinone, acide azélaïque, calcipotriol, tacrolimus, pimécrolimus, crisaborole, ruxolitinib, abrocitinib, upadacitinib, baricitinib, tofacitinib, aprémilast, sécukinumab, ixékizumab, guselkumab, risankizumab, tildrakizumab, certolizumab, golimumab, abatacept, tocilizumab, sarilumab, rituximab, léflunomide, podophyllotoxine, imiquimod, fluorouracile, acide salicylique, désonide, fluocinonide, halcinonide, amcinonide, diflucortolone, prednicarbate, pseudoéphédrine, phényléphrine, dextrométhorphane, guaifénésine, chlorphéniramine, bromphéniramine, triprolidine, prométhazine, méclizine, scopolamine, lévocétirizine, glucosamine, chondroïtine, probénécide, thiamine, pyridoxine, acide folique, acide ascorbique, biotine, bicarbonate de sodium, chlorure de potassium, capécitabine, imatinib, hydroxyurée, mégestrol, bicalutamide, enzalutamide, abiratérone, apalutamide, darolutamide, leuprolide, goséréline, dégarélix, palbociclib, ribociclib, abémaciclib, olaparib, osimertinib, ibrutinib, lénalidomide, pomalidomide, Contrave, Xenical, Steglatro, Invokamet, Jentadueto, Komboglyze, Nesina, Actos, Amaryl, GlucoNorm, Glumetza, Xultophy, Soliqua, Adlyxine, Byetta, Bydureon, Levemir, Fiasp, Lyumjev, Admelog, Apidra, Humulin, Novolin, Baqsimi, Multaq, Rythmol, Tambocor, Cardizem, Isoptin, Plendil, Adalat, Inderal, Tenormin, Sectral, Visken, Bystolic, Trandate, Apresoline, Catapres, Minipress, Cardura, Hytrin, Edarbi, Edarbyclor, Teveten, Monopril, Accupril, Mavik, Vasotec, Zestril, Inhibace, Lotensin, Vaseretic, Hyzaar, Exforge, Twynsta, Caduet, Viacoram, Tekturna, Zocor, Pravachol, Lescol, Livalo, Lopid, Vascepa, Nustendi, Nilemdo, Leqvio, Effient, Aggrenox, Fragmin, Lovenox, Innohep, Arixtra, Ranexa, Corlanor, Verquvo, Kerendia, Inspra, Midamor, Moduret, Zaroxolyn, Burinex, Multaq, Lanoxin, Cordarone, Imdur, Atrovent, Combivent, Bricanyl, Oxeze, Foradil, Serevent, Arnuity, Asmanex, Zenhale, Duaklir, Anoro, Ultibro, Inspiolto, Seebri, Onbrez, Tudorza, Incruse, Striverdi, Breztri, Enerzair, Atectura, Xolair, Nucala, Fasenra, Tezspire, Daxas, Accolate, Uniphyl, Avamys, Nasonex, Flonase, Omnaris, Rhinocort, Nasacort, Dymista, Otrivin, Dristan, Sinutab, Benylin, Robitussin, Buckley, NyQuil, DayQuil, Tempra, Mucinex, Prevacid, Zantac, Axid, Sulcrate, Cytotec, Motilium, Modulon, Buscopan, Bentylol, Resotran, Constella, Movantik, Relistor, Picosalax, PegLyte, Colyte, Metamucil, Ovol, Pepto-Bismol, Gaviscon, Rolaids, Diovol, Maalox, Asacol, Mezavant, Salazopyrin, Cortenema, Entocort, Imuran, Purinethol, Remicade, Entyvio, Urso, Creon, Cotazym, Lactaid, Dificid, Hiprex, Lioresal, Zanaflex, Robaxin, Robaxacet, Dilantin, Trileptal, Vimpat, Briviact, Fycompa, Frisium, Zarontin, Sabril, Epidiolex, Cesamet, Sinemet, Prolopa, Duodopa, Mirapex, Requip, Azilect, Eldepryl, Comtan, Stalevo, Neupro, Cogentin, Nitoman, Rilutek, Mestinon, Aimovig, Emgality, Ajovy, Vyepti, Ubrelvy, Nurtec, Qulipta, Sibelium, Sandomigran, Norpramin, Tofranil, Anafranil, Sinequan, Silenor, Surmontil, Ludiomil, Manerix, Nardil, Parnate, Fetzima, Spravato, Largactil, Trilafon, Modecate, Fluanxol, Clopixol, Loxapac, Orap, Zeldox, Saphris, Nozinan, Librium, Tranxene, Lectopam, Mogadon, Dalmane, Halcion, Restoril, Belsomra, Dayvigo, Quviviq, Unisom, Alertec, Wakix, Sunosi, Adhansia, Antabuse, Campral, Revia, Zyban, Nicoderm, Thrive, Toradol, Indocid, Orudis, Ansaid, Ultradol, Relafen, Feldene, Clinoril, Ponstan, Dolobid, MS Contin, Statex, Kadian, M-Eslon, Hydromorph Contin, Jurnista, Supeudol, Targin, Nucynta, Durogesic, Butrans, Sublocade, Ralivia, Durela, Zytram, Emla, Maxilene, Xylocaine, Ancef, Cefzil, Suprax, Rocephin, Eryc, Tygacil, Zyvoxam, Vancocin, Rifadin, Isotamine, Tebrazid, Myambutol, Tobrex, Garamycin, Polysporin, Neosporin, Fucithalmic, Ozanex, Nyaderm, Mycostatin, Sporanox, Vfend, Posanol, Penlac, Jublia, Tinactin, Valcyte, Xofluza, Relenza, Veklury, Truvada, Descovy, Biktarvy, Triumeq, Genvoya, Stribild, Complera, Odefsey, Symtuza, Prezista, Reyataz, Isentress, Tivicay, Juluca, Dovato, Cabenuva, Vocabria, Epclusa, Maviret, Harvoni, Sovaldi, Vosevi, Zepatier, Baraclude, Vemlidy, Viread, Malarone, Lariam, Coartem, Albenza, Biltricide, Combantrin, Resultz, Rocaltrol, Aclasta, Forteo, Evenity, Evista, Duavive, Premarin, Estrace, Estradot, Climara, Oesclim, Divigel, Vagifem, Imvexxy, Intrarosa, Osphena, Angeliq, Activelle, Estalis, Xatral, Enablex, Toviaz, Trosec, DDAVP, Nocdurna, Dostinex, Parlodel, Femara, Arimidex, Aromasin, Nolvadex, Serophene, Mifegymiso, Nexplanon, NuvaRing, Mirena, Kyleena, Jaydess, Evra, Seasonale, Seasonique, Min-Ovral, Linessa, Cyestra, Tri-Cyclen, Synphasic, Brevicon, Lolo, Loestrin, Aviane, Testim, Florinef, Pediapred, Emflaza, Cortef, Xalatan, Lumigan, Travatan, Monopost, Timoptic, Cosopt, Trusopt, Azopt, Alphagan, Combigan, Simbrinza, Iopidine, Diamox, Mydriacyl, Cyclogyl, Zaditor, Pataday, Patanol, Alomide, Opticrom, Visine, Naphcon, Lumify, Maxidex, Lotemax, Pred Forte, Durezol, Restasis, Xiidra, Lucentis, Eylea, Vabysmo, Avastin, Vigamox, Zymar, Ciloxan, Tobradex, Finacea, Clindoxyl, BenzaClin, Dalacin T, Tactuo, Biacna, Zenatane, Absorica, Arazlo, Aczone, Soolantra, Rosiver, Mirvaso, Rhofade, Metrogel, Noritate, Dovobet, Enstilar, Protopic, Elidel, Eucrisa, Opzelura, Cibinqo, Rinvoq, Olumiant, Xeljanz, Otezla, Cosentyx, Taltz, Tremfya, Skyrizi, Ilumya, Cimzia, Simponi, Orencia, Actemra, Kevzara, Rituxan, Arava, Rogaine, Aldara, Efudex, Duofilm, Canesten, Monistat, Micatin, Lotriderm, Hyderm, Hydroval, Westcort, Desocort, Lyderm, Topsyn, Topicort, Nerisone, Betaderm, Celestoderm, Diprosone, Diprosalic, Valisone, Prevex, Ultravate, Cyclocort, Halog, Aristocort, Kenalog, Sudafed, Neo Citran, Zaditen, Chlor-Tripolon, Phenergan, Bonamine, Transderm-V, Allerject, Emerade, Xeloda, Gleevec, Hydrea, Megace, Casodex, Xtandi, Zytiga, Erleada, Nubeqa, Lupron, Eligard, Zoladex, Firmagon, Ibrance, Kisqali, Verzenio, Lynparza, Tagrisso, Imbruvica, Revlimid, Pomalyst, Materna, Centrum, Palafer, Feramax, Ferodan, Slow-K, K-Dur, Caltrate").split(/,\s*/).map(x => x.trim()).filter((x, i, t) => x && t.findIndex(y => y.toLowerCase() === x.toLowerCase()) === i);
 
 // Mots courants : une suite composée uniquement de ces mots n'est jamais remplacée
 const MOTS_COURANTS = new Set(("le la les l un une des du de d au aux a à et ou en dans sur sous par pour avec sans chez ce cet cette ces c ça " +
@@ -872,6 +875,12 @@ const MOTS_COURANTS = new Set(("le la les l un une des du de d au aux a à et ou
  "jour jours semaine semaines mois an ans fois matin midi soir nuit hier demain aujourd hui heure heures minute " +
  "patient patiente médicament médicaments médecin pharmacien infirmière dose doses comprimé comprimés pilule mg ml fois " +
  "douleur fièvre mort fine vie vit voir vu temps bon bonne petit petite grand grande gros eau sang tête dos ventre cœur coeur rien " +
+ "faut falloir doit devrait pourrait peut veux vais vas allons allez viens vient venir partir sortir rester reste passer passe mettre met dire dis savoir sais pense crois trouve regarde parle appelle demande attend besoin chose choses gens " +
+ "femme fille fils mere pere ami amie maison travail ecole ville rue place main mains pied pieds bras jambe jambes oeil yeux nez bouche gorge oreille oreilles peau cou epaule genou " +
+ "quand comment pourquoi combien ou parce jusqu vers entre contre selon chaque quelque quelques plusieurs beaucoup peu trop assez ici la maintenant ensuite enfin souvent parfois vraiment sur vrai faux nouveau nouvelle vieux jeune long court haut bas chaud froid mieux pire merci bonjour seulement personne quelqu annee annees journee moment cas part cote debut suite " +
+ "leurs eux moi toi soi celui celle ceux cela ceci voici voila ete eu faite dite mis venu alle sorti parti reste passe bu mange dormi " +
+ "prenne prennent prenez prenons prendra prendrait prenait prend prends pris prise prises " +
+ "vomi vomir vomit vomis vomissement vomissements urine uriner tousse tousser mange manger boit boire dort dormir saigne respire sent senti avait aura " +
  "commence commencer continue continuer arrête arrêter cesse cesser change changer augmente augmenter diminue diminuer recommence reprend reprendre " +
  "deux trois quatre cinq six sept huit neuf dix premier première dernier dernière autre autres comme car mais donc alors puis").split(" ").map(w => w.normalize("NFD").replace(/[\u0300-\u036f]/g, "")));
 const sansAccents = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -894,6 +903,20 @@ function cleSon(texte){
        .replace(/w/g, "v").replace(/h/g, "").replace(/eau|au/g, "o").replace(/ai|ei/g, "e").replace(/(.)\1+/g, "$1");
   return s;
 }
+function distanceMax(a, b, max){ // distance d'édition, abandon dès que > max
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prec = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let min = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prec[j] + 1, cur[j-1] + 1, prec[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+      if (cur[j] < min) min = cur[j];
+    }
+    if (min > max) return max + 1;
+    prec = cur;
+  }
+  return prec[b.length];
+}
 function distance(a, b){
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
   for (let j = 1; j <= b.length; j++) d[0][j] = j;
@@ -905,7 +928,9 @@ const DICO = MOLECULES.map(m => ({ nom: m, cle: cleSon(m) })).filter(x => x.cle.
 
 // Corrige les noms de médicaments mal reconnus. Retourne { texte, corrections: [[avant, après]] }
 function corrigerMedicaments(texte){
-  const mots = texte.split(/(\s+)/); // garde les espaces
+  const ZW = "\u200B"; // séparateur invisible après l', d', j', qu'… (retiré à la fin)
+  texte = texte.replace(/\b(qu|[ldjmnst])['’](?=[a-zà-ÿ])/gi, "$&" + ZW);
+  const mots = texte.split(/([\s\u200B]+)/); // garde les espaces
   const idx = []; mots.forEach((m, i) => { if (m.trim()) idx.push(i); });
   const cands = [];
   for (let a = 0; a < idx.length; a++) {
@@ -916,10 +941,10 @@ function corrigerMedicaments(texte){
       const cle = cleSon(brut);
       if (cle.length < 5) continue;
       for (const d of DICO) {
-        if (Math.abs(d.cle.length - cle.length) > 3) continue;
-        const dist = distance(cle, d.cle);
+        if (Math.abs(d.cle.length - cle.length) > 2) continue;
         // un seul mot : on corrige seulement s'il est presque identique (évite de changer de vrais mots)
         const tol = n === 1 ? (d.cle.length >= 8 ? 1 : 0) : d.cle.length >= 9 ? 2 : d.cle.length >= 5 ? 1 : 0;
+        const dist = distanceMax(cle, d.cle, tol);
         if (dist <= tol) cands.push({ a, n, d: dist, nom: d.nom, brut });
       }
     }
@@ -941,9 +966,8 @@ function corrigerMedicaments(texte){
     mots.splice(debut, fin - debut + 1, c.nom + ponct);
     corrections.unshift([avant.replace(/[.,;:!?)]+$/, ""), c.nom]);
   });
-  return { texte: mots.join(""), corrections };
+  return { texte: mots.join("").split(ZW).join(""), corrections };
 }
-// === fin du correcteur ===
 
 /* DICTÉE AVEC LE TÉLÉPHONE ----------------------------------------------
    L'ordinateur affiche un code QR. Le téléphone qui le scanne envoie le texte
