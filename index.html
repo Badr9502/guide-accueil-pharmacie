@@ -78,6 +78,16 @@
   .tel-micro:disabled{background:#9aa5b1}
   .tel-micro.enregistre{background:var(--stop)}
   .tel-page .actions{text-align:left}
+  .tel-page .mot{font:inherit;background:none;border:none;padding:1px 2px;margin:0;border-radius:5px;cursor:pointer;color:inherit;text-decoration:underline dotted #9aa5b1}
+  .tel-page .mot.choisi{background:#fff3c4;outline:2px solid var(--warn);text-decoration:none}
+  .panneau-corr{border:2px solid var(--warn);background:var(--warn-bg);border-radius:12px;padding:12px;margin:6px 0 10px;text-align:left;list-style:none}
+  .panneau-corr[hidden]{display:none}
+  .panneau-corr p{margin:0 0 8px}
+  .panneau-corr input{width:100%;font-size:17px;padding:10px;border:2px solid #9aa5b1;border-radius:10px;margin:8px 0}
+  .sugg{display:flex;flex-wrap:wrap;gap:6px}
+  .appris{text-align:left;margin-top:8px}
+  .appris summary{font-weight:700;cursor:pointer;color:var(--info)}
+  .btn.petit{padding:2px 8px;font-size:14px}
   .tel-page .corr{font-size:14px;color:var(--info);margin-top:2px}
   .fen-intro{margin:14px 0 0;font-weight:700;color:var(--muted);font-size:16px}
   .fen h3{margin:0 0 4px;font-size:18px;color:var(--ok)}
@@ -861,6 +871,19 @@ const MOTS_COURANTS = new Set(("le la les l un une des du de d au aux a à et ou
  "vomi vomir vomit vomis vomissement vomissements urine uriner tousse tousser mange manger boit boire dort dormir saigne respire sent senti avait aura " +
  "commence commencer continue continuer arrête arrêter cesse cesser change changer augmente augmenter diminue diminuer recommence reprend reprendre " +
  "deux trois quatre cinq six sept huit neuf dix premier première dernier dernière autre autres comme car mais donc alors puis").split(" ").map(w => w.normalize("NFD").replace(/[\u0300-\u036f]/g, "")));
+// Mots appris sur CE téléphone (corrections faites par l'utilisateur) : [["entendu", "bon"], …]
+function motsAppris(){ try { return JSON.parse(localStorage.getItem("motsAppris") || "[]"); } catch (e) { return []; } }
+function sauverMotsAppris(liste){ try { localStorage.setItem("motsAppris", JSON.stringify(liste)); } catch (e) {} }
+function apprendreMot(entendu, bon){
+  const cle = entendu.trim().toLowerCase();
+  sauverMotsAppris([[entendu.trim(), bon]].concat(motsAppris().filter(([e]) => e.toLowerCase() !== cle)));
+}
+// Suggestions de médicaments pour un mot mal reconnu (les plus proches par le son)
+function suggestionsPour(texte, n = 6){
+  const cle = cleSon(texte);
+  return DICO.map(d => ({ nom: d.nom, d: distanceMax(cle, d.cle, 6) }))
+    .filter(x => x.d <= 6).sort((a, b) => a.d - b.d).slice(0, n).map(x => x.nom);
+}
 // Mots ENTENDUS par la reconnaissance vocale → bon nom (corrections exactes).
 // Ajouter ici chaque erreur signalée : ["ce que le téléphone a écrit", "le bon nom"]
 const ENTENDUS = [
@@ -914,7 +937,7 @@ const DICO = MOLECULES.map(m => ({ nom: m, cle: cleSon(m) })).filter(x => x.cle.
 function corrigerMedicaments(texte){
   // 1) corrections exactes (mots entendus)
   const exactes = [];
-  for (const [entendu, bon] of ENTENDUS) {
+  for (const [entendu, bon] of motsAppris().concat(ENTENDUS)) {
     const motif = entendu.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
     texte = texte.replace(new RegExp("(^|[^\\p{L}\\d])(" + motif + ")(?![\\p{L}\\d])", "giu"), (m, avant, trouve) => {
       exactes.push([trouve, bon]); return avant + bon; });
@@ -1055,6 +1078,11 @@ async function demarrerTelephone(){
 function recevoirTexte(msg){
   const doc = document.getElementById("docTexte"), interim = document.getElementById("docInterim");
   if (!doc || !msg || typeof msg.x !== "string") return;
+  if (msg.t === "remplacer" && typeof msg.ancien === "string") {
+    const k = doc.value.lastIndexOf(msg.ancien);
+    if (k >= 0) doc.value = doc.value.slice(0, k) + msg.x + doc.value.slice(k + msg.ancien.length);
+    return;
+  }
   if (msg.t === "final" && msg.x.trim()) {
     const v = doc.value;
     doc.value = v + (v && !/\s$/.test(v) ? " " : "") + msg.x.trim();
@@ -1078,7 +1106,13 @@ async function modeTelephone(sujet, cle){
       <textarea id="telTexte" rows="4"></textarea>
       <button class="btn primary" id="telEnvoyer" disabled>Envoyer à l'ordinateur</button>
       <h3 class="section">Envoyé</h3>
+      <p class="help" id="telAideCorr" hidden>Un nom mal reconnu ? Touchez le mot (ou les mots) pour le corriger : le téléphone s'en souviendra.</p>
       <ul id="telEnvoyes" class="actions"></ul>
+      <div id="panneauCorr" class="panneau-corr" hidden></div>
+      <details class="appris"><summary>🧠 Mots appris sur ce téléphone (<span id="nbAppris">0</span>)</summary>
+        <ul id="listeAppris" class="actions"></ul>
+        <button class="btn" id="partagerAppris">📤 Envoyer mes mots appris à l'équipe</button>
+      </details>
     </div>`;
   const st = t => { document.getElementById("telStatut").textContent = t; };
   const moi = "t" + idAleatoire(10);
@@ -1111,14 +1145,88 @@ async function modeTelephone(sujet, cle){
   const envoyer = (t, x) => connecte && canal.envoyer({ s: "tel", t, x, id: moi }).catch(() => st("Envoi impossible. Vérifiez internet."));
   window.addEventListener("pagehide", () => { if (connecte) canal.envoyer({ s: "tel", t: "bye", id: moi }); });
   // Envoi d'un texte final : correction des noms de médicaments, puis envoi et trace à l'écran
+  // Affiche une phrase envoyée : chaque mot peut être touché pour le corriger
+  const afficherEnvoi = (li, texte, corrections) => {
+    li.dataset.texte = texte;
+    li.innerHTML = `<span class="mots">${texte.split(/(\s+)/).map((m, i) => m.trim()
+      ? `<button type="button" class="mot" data-i="${i}">${esc(m)}</button>` : m).join("")}</span>`;
+    if (corrections && corrections.length) { const c = document.createElement("div"); c.className = "corr";
+      c.textContent = "✏️ " + corrections.map(([a, b]) => "« " + a + " » → " + b).join(" · "); li.appendChild(c); }
+    li.querySelectorAll(".mot").forEach(b => b.onclick = () => choisirMot(li, +b.dataset.i));
+  };
   const envoyerFinal = brut => {
     const r = corrigerMedicaments(brut.trim()); if (!r.texte) return;
     envoyer("final", r.texte);
-    const li = document.createElement("li"); li.textContent = r.texte;
-    if (r.corrections.length) { const c = document.createElement("div"); c.className = "corr";
-      c.textContent = "✏️ " + r.corrections.map(([a, b]) => "« " + a + " » → " + b).join(" · "); li.appendChild(c); }
+    const li = document.createElement("li");
+    afficherEnvoi(li, r.texte, r.corrections);
     document.getElementById("telEnvoyes").prepend(li);
+    document.getElementById("telAideCorr").hidden = false;
   };
+  // Sélection d'un ou plusieurs mots qui se suivent, puis choix du bon médicament
+  let selLi = null, sel = [];
+  const choisirMot = (li, i) => {
+    const parts = li.dataset.texte.split(/(\s+)/);
+    if (selLi !== li || !(sel.length && (i === sel[0] - 2 || i === sel[sel.length - 1] + 2)) || sel.length >= 4) {
+      if (selLi === li && sel.length === 1 && sel[0] === i) { fermerPanneau(); return; }
+      selLi = li; sel = [i];
+    } else { sel.push(i); sel.sort((a, b) => a - b); }
+    document.querySelectorAll(".mot.choisi").forEach(b => b.classList.remove("choisi"));
+    sel.forEach(k => li.querySelector(`.mot[data-i="${k}"]`).classList.add("choisi"));
+    const entendu = parts.slice(sel[0], sel[sel.length - 1] + 1).join("").replace(/[.,;:!?]+$/, "");
+    const p = document.getElementById("panneauCorr");
+    p.hidden = false; li.after(p);
+    p.innerHTML = `<p><b>« ${esc(entendu)} »</b> devrait être :</p>
+      <div class="sugg">${suggestionsPour(entendu).map(n => `<button type="button" class="btn" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>
+      <input type="search" id="rechercheMed" placeholder="🔍 Chercher un autre médicament" autocomplete="off">
+      <div class="sugg" id="resultatsMed"></div>
+      <p class="help">Astuce : touchez aussi le mot d'à côté pour corriger plusieurs mots ensemble.</p>
+      <button type="button" class="btn" id="annulerCorr">Annuler</button>`;
+    const brancherChoix = zone => zone.querySelectorAll("[data-n]").forEach(b => b.onclick = () => corrigerAvec(entendu, b.dataset.n));
+    brancherChoix(p);
+    const rech = document.getElementById("rechercheMed");
+    rech.oninput = () => {
+      const t = sansAccents(rech.value.trim().toLowerCase());
+      const res = t.length < 2 ? [] : MOLECULES.filter(m => sansAccents(m.toLowerCase()).includes(t)).slice(0, 8);
+      const z = document.getElementById("resultatsMed");
+      z.innerHTML = res.map(n => `<button type="button" class="btn" data-n="${esc(n)}">${esc(n)}</button>`).join("")
+        + (t.length >= 2 ? `<button type="button" class="btn" data-n="${esc(rech.value.trim())}">Utiliser « ${esc(rech.value.trim())} »</button>` : "");
+      brancherChoix(z);
+    };
+    document.getElementById("annulerCorr").onclick = fermerPanneau;
+  };
+  const fermerPanneau = () => {
+    document.querySelectorAll(".mot.choisi").forEach(b => b.classList.remove("choisi"));
+    const p = document.getElementById("panneauCorr"); p.hidden = true; p.innerHTML = ""; selLi = null; sel = [];
+  };
+  const corrigerAvec = (entendu, bon) => {
+    const li = selLi, parts = li.dataset.texte.split(/(\s+)/);
+    const dernier = parts[sel[sel.length - 1]], ponct = (dernier.match(/[.,;:!?]+$/) || [""])[0];
+    const ancien = li.dataset.texte;
+    parts.splice(sel[0], sel[sel.length - 1] - sel[0] + 1, bon + ponct);
+    const nouveau = parts.join("");
+    apprendreMot(entendu, bon);
+    if (connecte) canal.envoyer({ s: "tel", t: "remplacer", ancien, x: nouveau, id: moi }).catch(() => {});
+    fermerPanneau();
+    afficherEnvoi(li, nouveau, [[entendu, bon]]);
+    li.querySelector(".corr").textContent = "🧠 Appris : « " + entendu + " » → " + bon;
+    afficherAppris();
+  };
+  // Liste des mots appris (avec suppression) et partage à l'équipe
+  const afficherAppris = () => {
+    const l = motsAppris();
+    document.getElementById("nbAppris").textContent = l.length;
+    document.getElementById("listeAppris").innerHTML = l.length ? l.map(([e, b], k) =>
+      `<li>« ${esc(e)} » → <b>${esc(b)}</b> <button type="button" class="btn petit" data-k="${k}" aria-label="Oublier">🗑</button></li>`).join("")
+      : "<li>Aucun mot appris pour l'instant.</li>";
+    document.querySelectorAll("#listeAppris [data-k]").forEach(b => b.onclick = () => {
+      const liste = motsAppris(); liste.splice(+b.dataset.k, 1); sauverMotsAppris(liste); afficherAppris(); });
+    document.getElementById("partagerAppris").hidden = !FORMULAIRE || !l.length;
+  };
+  document.getElementById("partagerAppris").onclick = () => {
+    const texte = "Mots appris (dictée) :\n" + motsAppris().map(([e, b]) => "« " + e + " » → " + b).join("\n");
+    window.open(FORMULAIRE + "?usp=pp_url&" + CHAMP_ECRAN + "=" + encodeURIComponent(texte), "_blank");
+  };
+  afficherAppris();
   const arreterMicro = () => {
     if (dictee) arreterDictee();
     const m = document.getElementById("telMicro");
