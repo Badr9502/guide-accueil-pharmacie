@@ -132,7 +132,7 @@
   .empty{color:var(--muted);padding:8px 2px}
   .version{display:inline-block;margin-top:6px;font-weight:600}
   /* Hot-dog mascotte */
-  #hotdog{position:fixed;left:0;bottom:6px;width:100%;height:132px;pointer-events:none;z-index:20;overflow:hidden}
+  #hotdog{position:fixed;left:0;bottom:6px;width:100%;height:140px;pointer-events:none;z-index:20;overflow:hidden}
   #hotdog.cache{display:none}
   .hd-marche{position:absolute;bottom:0;display:flex;align-items:flex-end;gap:6px;animation:hd-traverse 26s linear infinite}
   .bb-corps{animation:hd-rebond .5s ease-in-out infinite}
@@ -211,59 +211,86 @@
 <div id="hotdog" aria-hidden="true">
   <div class="hd-marche">
     <!-- Bobby le chameau : debout, en sarrau, lunettes fumées -->
-    <svg class="bobby-svg" viewBox="0 0 130 160" width="104" height="128">
-      <g class="bb-corps">
-        <!-- jambes (pantalon marine + souliers) -->
-        <g class="bb-jambe j1"><rect x="44" y="118" width="12" height="30" rx="5" fill="#1f2a44"/><ellipse cx="53" cy="150" rx="11" ry="5" fill="#2b1a0e"/></g>
-        <g class="bb-jambe j2"><rect x="64" y="118" width="12" height="30" rx="5" fill="#26324f"/><ellipse cx="73" cy="150" rx="11" ry="5" fill="#2b1a0e"/></g>
-        <!-- bras arrière qui tient le porte-documents -->
+    <svg class="bobby-svg" viewBox="0 0 140 172" width="108" height="133">
+      <defs>
+        <linearGradient id="bbFourrure" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2ad70"/><stop offset="1" stop-color="#b5763a"/></linearGradient>
+        <radialGradient id="bbMuseau" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#f0c48e"/><stop offset="1" stop-color="#d49a5c"/></radialGradient>
+        <linearGradient id="bbSarrau" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe2e8"/></linearGradient>
+        <linearGradient id="bbPantalon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3756"/><stop offset="1" stop-color="#161e35"/></linearGradient>
+        <linearGradient id="bbVerre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset=".5" stop-color="#0d0f12"/><stop offset="1" stop-color="#22262c"/></linearGradient>
+      </defs>
+      <g class="bb-corps" stroke-linejoin="round" stroke-linecap="round">
+        <!-- jambes -->
+        <g class="bb-jambe j1"><rect x="46" y="128" width="13" height="30" rx="6" fill="url(#bbPantalon)" stroke="#0e1426" stroke-width="1.2"/>
+          <path d="M43 158 q2 -7 12 -6 q10 0 12 6 z" fill="#3a2414" stroke="#1d1209" stroke-width="1.2"/><path d="M50 154 q4 -1 8 0" stroke="#7a5236" stroke-width="1.2" fill="none"/></g>
+        <g class="bb-jambe j2"><rect x="67" y="128" width="13" height="30" rx="6" fill="url(#bbPantalon)" stroke="#0e1426" stroke-width="1.2"/>
+          <path d="M64 158 q2 -7 12 -6 q10 0 12 6 z" fill="#3a2414" stroke="#1d1209" stroke-width="1.2"/><path d="M71 154 q4 -1 8 0" stroke="#7a5236" stroke-width="1.2" fill="none"/></g>
+        <!-- bras arrière + porte-documents -->
         <g class="bb-bras-arr">
-          <path d="M44 78 Q34 100 40 116" stroke="#c9ccd3" stroke-width="16" fill="none" stroke-linecap="round"/>
-          <path d="M44 78 Q34 100 40 116" stroke="#f4f4f2" stroke-width="13" fill="none" stroke-linecap="round"/>
-          <rect x="28" y="104" width="22" height="28" rx="3" fill="#1b1b1b" transform="rotate(-12 39 118)"/>
-          <rect x="35" y="101" width="9" height="5" rx="1.5" fill="#8a8a8a" transform="rotate(-12 39 118)"/>
-          <circle cx="42" cy="116" r="6" fill="#c98b4e"/>
+          <path d="M46 84 Q34 106 40 124" stroke="#9aa1ad" stroke-width="17" fill="none"/>
+          <path d="M46 84 Q34 106 40 124" stroke="url(#bbSarrau)" stroke-width="14" fill="none"/>
+          <g transform="rotate(-14 38 126)">
+            <rect x="24" y="110" width="25" height="32" rx="3" fill="#1c1c1e" stroke="#000" stroke-width="1"/>
+            <rect x="31" y="106" width="11" height="7" rx="2" fill="#c9ccd3" stroke="#6b7280" stroke-width=".8"/>
+            <path d="M28 120 h17" stroke="#3a3a3e" stroke-width="1"/>
+          </g>
+          <ellipse cx="41" cy="126" rx="7" ry="6.5" fill="url(#bbFourrure)" stroke="#6b3f1c" stroke-width="1.2"/>
         </g>
         <!-- sarrau -->
-        <path d="M40 70 Q60 62 82 70 L88 124 Q61 130 34 124 Z" fill="#f7f7f5" stroke="#d9dbe0" stroke-width="1.5"/>
-        <!-- chemise marine en V + revers -->
-        <path d="M52 68 L61 92 L70 68 Z" fill="#1f2a44"/>
-        <path d="M50 68 L60 96 L54 100 L44 72 Z" fill="#ececea" stroke="#d9dbe0"/>
-        <path d="M72 68 L62 96 L68 100 L78 72 Z" fill="#ececea" stroke="#d9dbe0"/>
-        <line x1="61" y1="98" x2="61" y2="124" stroke="#d9dbe0" stroke-width="1.5"/>
-        <circle cx="57" cy="106" r="1.6" fill="#c9ccd3"/><circle cx="57" cy="116" r="1.6" fill="#c9ccd3"/>
-        <!-- poche + porte-nom -->
-        <path d="M66 98 h16 v12 h-16 z" fill="none" stroke="#d9dbe0" stroke-width="1.2"/>
+        <path d="M40 76 Q63 66 88 76 L95 132 Q63 140 32 132 Z" fill="url(#bbSarrau)" stroke="#8f96a3" stroke-width="1.4"/>
+        <path d="M63 106 L63 134" stroke="#b8bec9" stroke-width="1.4"/>
+        <path d="M36 118 q10 4 22 3" stroke="#c9ced8" stroke-width="1.2" fill="none"/>
+        <!-- polo marine + col -->
+        <path d="M52 74 L63 100 L74 74 Z" fill="#1f2a44" stroke="#0e1426" stroke-width="1"/>
+        <path d="M54 74 l5 7 l4 -5 l4 5 l5 -7" fill="#2c3a5e" stroke="#0e1426" stroke-width="1"/>
+        <!-- revers -->
+        <path d="M50 74 L62 104 L55 108 L43 79 Z" fill="#f1f2f5" stroke="#8f96a3" stroke-width="1.2"/>
+        <path d="M76 74 L64 104 L71 108 L83 79 Z" fill="#f1f2f5" stroke="#8f96a3" stroke-width="1.2"/>
+        <circle cx="58" cy="116" r="1.8" fill="#c3c8d1" stroke="#8f96a3" stroke-width=".6"/><circle cx="58" cy="126" r="1.8" fill="#c3c8d1" stroke="#8f96a3" stroke-width=".6"/>
+        <!-- poche, crayon, porte-nom -->
+        <path d="M68 108 h17 v13 q-8.5 3 -17 0 z" fill="#eceef2" stroke="#8f96a3" stroke-width="1.1"/>
+        <rect x="80" y="102" width="2.4" height="9" rx="1" fill="#1f3f8a"/>
         <g class="bb-nom">
-          <rect x="60" y="86" width="26" height="10" rx="2" fill="#fff" stroke="#9aa5b1" stroke-width=".8"/>
-          <text x="71" y="93.6" text-anchor="middle" font-size="6.5" font-weight="700" font-style="italic" fill="#1f3f8a" font-family="system-ui,sans-serif">Bobby</text>
-          <path d="M82.3 90.2 c.9-1.4 2.6-.5 1.8.8 l-1.8 1.8 l-1.8-1.8 c-.8-1.3.9-2.2 1.8-.8z" fill="#d0021b"/>
+          <rect x="59" y="92" width="27" height="10.5" rx="2.5" fill="#fff" stroke="#6b7280" stroke-width=".9"/>
+          <text x="70.5" y="99.8" text-anchor="middle" font-size="6.6" font-weight="800" font-style="italic" fill="#1f3f8a" font-family="system-ui,sans-serif">Bobby</text>
+          <path d="M82.3 96.2 c.9-1.4 2.6-.5 1.8.8 l-1.8 1.8 l-1.8-1.8 c-.8-1.3.9-2.2 1.8-.8z" fill="#d0021b"/>
         </g>
-        <!-- bras avant (le long du corps, se balance en marchant) -->
+        <!-- bras avant -->
         <g class="bb-bras-av">
-          <path d="M84 74 Q100 92 96 112" stroke="#c9ccd3" stroke-width="15" fill="none" stroke-linecap="round"/>
-          <path d="M84 74 Q100 92 96 112" stroke="#f4f4f2" stroke-width="12" fill="none" stroke-linecap="round"/>
-          <circle cx="96" cy="117" r="6" fill="#c98b4e"/>
+          <path d="M89 80 Q104 98 100 118" stroke="#9aa1ad" stroke-width="16" fill="none"/>
+          <path d="M89 80 Q104 98 100 118" stroke="url(#bbSarrau)" stroke-width="13" fill="none"/>
+          <ellipse cx="100" cy="123" rx="6.5" ry="6" fill="url(#bbFourrure)" stroke="#6b3f1c" stroke-width="1.2"/>
+          <path d="M96 126 q4 2 8 0" stroke="#8a5428" stroke-width="1" fill="none"/>
         </g>
         <!-- cou -->
-        <path d="M56 70 Q54 48 66 34 L80 38 Q70 52 70 70 Z" fill="#c98b4e"/>
+        <path d="M55 77 Q52 52 66 36 L84 40 Q72 56 73 77 Z" fill="url(#bbFourrure)" stroke="#6b3f1c" stroke-width="1.3"/>
+        <path d="M62 70 q-2 -12 4 -22" stroke="#e8b984" stroke-width="2" fill="none" opacity=".7"/>
         <!-- tête -->
         <g class="bb-tete">
-          <ellipse cx="78" cy="30" rx="20" ry="15" fill="#c98b4e"/>
-          <ellipse cx="94" cy="36" rx="12" ry="9" fill="#d9a066"/>
-          <ellipse cx="99" cy="33" rx="1.6" ry="1.1" fill="#4a2c14"/>
-          <path d="M86 42 Q94 47 102 40" stroke="#4a2c14" stroke-width="1.8" fill="none" stroke-linecap="round"/>
           <!-- oreilles -->
-          <ellipse cx="62" cy="20" rx="4" ry="7" fill="#b87a3f" transform="rotate(-25 62 20)"/>
-          <ellipse cx="70" cy="17" rx="3.5" ry="6" fill="#c98b4e" transform="rotate(-10 70 17)"/>
+          <path d="M58 26 q-12 -10 -8 -16 q7 3 13 12 z" fill="#c4874a" stroke="#6b3f1c" stroke-width="1.2"/>
+          <path d="M57 22 q-5 -5 -4 -9 q4 2 7 7 z" fill="#e8a8a0"/>
+          <!-- crâne -->
+          <path d="M58 32 q-2 -18 18 -20 q18 -1 22 14 q2 8 -4 14 L66 46 q-8 -4 -8 -14 z" fill="url(#bbFourrure)" stroke="#6b3f1c" stroke-width="1.3"/>
+          <!-- museau -->
+          <path d="M80 30 q14 -4 24 2 q7 5 4 13 q-4 9 -18 9 q-12 0 -16 -8 q-3 -10 6 -16 z" fill="url(#bbMuseau)" stroke="#6b3f1c" stroke-width="1.3"/>
+          <ellipse cx="103" cy="35" rx="2" ry="1.4" fill="#4a2a12"/>
+          <!-- sourire en coin -->
+          <path d="M84 45 q10 6 20 -3" stroke="#4a2a12" stroke-width="2" fill="none"/>
+          <path d="M104 42 q2 -1 2 -3" stroke="#4a2a12" stroke-width="1.6" fill="none"/>
+          <path d="M86 47 q8 3 15 -1" stroke="#f6d8b0" stroke-width="1.4" fill="none" opacity=".8"/>
           <!-- touffe de poils -->
-          <path d="M66 18 l3 -11 l3 8 l4 -10 l2 9 l5 -8 l0 9 l6 -5 l-3 9 Z" fill="#8a4f22"/>
+          <path d="M64 16 l2 -12 l4 8 l3 -12 l3 10 l5 -11 l1 11 l6 -8 l-1 10 l7 -4 l-4 9 z" fill="#9a5726" stroke="#5a3214" stroke-width="1.2"/>
+          <path d="M70 12 l2 -6 M77 11 l2 -7 M84 12 l3 -5" stroke="#c27a3c" stroke-width="1.3"/>
+          <!-- sourcils -->
+          <path d="M66 20 q6 -3 13 -1" stroke="#4a2a12" stroke-width="2.6" fill="none"/>
+          <path d="M84 19 q6 -2 11 1" stroke="#4a2a12" stroke-width="2.6" fill="none"/>
           <!-- lunettes fumées -->
-          <path d="M68 25 h13 q1 8 -6 8 q-7 0 -7 -8 Z" fill="#111"/>
-          <path d="M84 25 h12 q1 7 -5 7 q-7 0 -7 -7 Z" fill="#111"/>
-          <line x1="81" y1="26" x2="84" y2="26" stroke="#111" stroke-width="2"/>
-          <line x1="68" y1="25" x2="62" y2="23" stroke="#111" stroke-width="2"/>
-          <path d="M71 27 l4 -1" stroke="#666" stroke-width="1"/>
+          <path d="M64 24 h16 q1.5 10 -7 10 q-9 0 -9 -10 z" fill="url(#bbVerre)" stroke="#000" stroke-width="1.4"/>
+          <path d="M83 23 h14 q1.5 9 -6 9 q-8 0 -8 -9 z" fill="url(#bbVerre)" stroke="#000" stroke-width="1.4"/>
+          <path d="M80 25 q1.5 -1.5 3 0" stroke="#000" stroke-width="2" fill="none"/>
+          <path d="M64 25 l-7 -2" stroke="#000" stroke-width="2.2"/>
+          <path d="M67 27 l5 -1.5" stroke="#9aa3ad" stroke-width="1.4"/><path d="M86 26 l4 -1.2" stroke="#9aa3ad" stroke-width="1.2"/>
         </g>
       </g>
     </svg>
