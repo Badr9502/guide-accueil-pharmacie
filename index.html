@@ -132,9 +132,18 @@
   .empty{color:var(--muted);padding:8px 2px}
   .version{display:inline-block;margin-top:6px;font-weight:600}
   /* Hot-dog mascotte */
-  #hotdog{position:fixed;left:0;bottom:6px;width:100%;height:104px;pointer-events:none;z-index:20;overflow:hidden}
+  #hotdog{position:fixed;left:0;bottom:6px;width:100%;height:132px;pointer-events:none;z-index:20;overflow:hidden}
   #hotdog.cache{display:none}
   .hd-marche{position:absolute;bottom:0;display:flex;align-items:flex-end;gap:6px;animation:hd-traverse 26s linear infinite}
+  .bb-corps{animation:hd-rebond .5s ease-in-out infinite}
+  .bb-jambe{transform-box:fill-box;transform-origin:50% 0;animation:hd-pas .5s ease-in-out infinite alternate}
+  .bb-jambe.j2{animation-direction:alternate-reverse}
+  .bb-bras-arr{transform-box:fill-box;transform-origin:70% 0;animation:bb-balance .5s ease-in-out infinite alternate}
+  .bb-bras-av{transform-box:fill-box;transform-origin:0 60%;animation:bb-balance .5s ease-in-out infinite alternate-reverse}
+  .bb-tete{transform-box:fill-box;transform-origin:20% 80%;animation:bb-tete 1s ease-in-out infinite alternate}
+  .bb-nom{transform-box:fill-box;transform-origin:center;animation:hd-contre 26s linear infinite}
+  @keyframes bb-balance{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+  @keyframes bb-tete{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
   .bobby{width:84px;height:84px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.3);object-fit:cover;
     animation:bobby-pas .6s ease-in-out infinite, hd-contre 26s linear infinite;transform-origin:50% 100%}
   @keyframes bobby-pas{0%,100%{margin-bottom:0;rotate:-4deg}50%{margin-bottom:6px;rotate:4deg}}
@@ -162,7 +171,7 @@
   @keyframes hd-rebond{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
   @keyframes hd-pas{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
   @keyframes hd-salut{from{transform:rotate(-10deg)}to{transform:rotate(25deg)}}
-  @media (prefers-reduced-motion:reduce){.hd-marche{left:10px;animation:none}.hd-corps,.hd-jambe,.hd-bras,.ch-corps,.ch-patte,.ch-queue,.ch-nom,.bobby{animation:none}}
+  @media (prefers-reduced-motion:reduce){.hd-marche{left:10px;animation:none}.hd-corps,.hd-jambe,.hd-bras,.ch-corps,.ch-patte,.ch-queue,.ch-nom,.bobby,.bb-corps,.bb-jambe,.bb-bras-arr,.bb-bras-av,.bb-tete,.bb-nom{animation:none}}
   .qdn-lien{color:var(--brand);font-weight:700;text-decoration:none}
   .qdn-lien:hover{text-decoration:underline}
   .qdn-point{display:inline-block;margin-left:6px;background:var(--stop);color:#fff;font-size:11px;font-weight:700;
@@ -201,8 +210,64 @@
 <!-- Mascotte : hot-dog qui se promène (ne bloque jamais les clics) -->
 <div id="hotdog" aria-hidden="true">
   <div class="hd-marche">
-    <!-- Bobby le chameau (photo) -->
-    <img class="bobby" src="icons/bobby.jpg" alt="" width="84" height="84">
+    <!-- Bobby le chameau : debout, en sarrau, lunettes fumées -->
+    <svg class="bobby-svg" viewBox="0 0 130 160" width="104" height="128">
+      <g class="bb-corps">
+        <!-- jambes (pantalon marine + souliers) -->
+        <g class="bb-jambe j1"><rect x="44" y="118" width="12" height="30" rx="5" fill="#1f2a44"/><ellipse cx="53" cy="150" rx="11" ry="5" fill="#2b1a0e"/></g>
+        <g class="bb-jambe j2"><rect x="64" y="118" width="12" height="30" rx="5" fill="#26324f"/><ellipse cx="73" cy="150" rx="11" ry="5" fill="#2b1a0e"/></g>
+        <!-- bras arrière qui tient le porte-documents -->
+        <g class="bb-bras-arr">
+          <path d="M44 78 Q34 100 40 116" stroke="#c9ccd3" stroke-width="16" fill="none" stroke-linecap="round"/>
+          <path d="M44 78 Q34 100 40 116" stroke="#f4f4f2" stroke-width="13" fill="none" stroke-linecap="round"/>
+          <rect x="28" y="104" width="22" height="28" rx="3" fill="#1b1b1b" transform="rotate(-12 39 118)"/>
+          <rect x="35" y="101" width="9" height="5" rx="1.5" fill="#8a8a8a" transform="rotate(-12 39 118)"/>
+          <circle cx="42" cy="116" r="6" fill="#c98b4e"/>
+        </g>
+        <!-- sarrau -->
+        <path d="M40 70 Q60 62 82 70 L88 124 Q61 130 34 124 Z" fill="#f7f7f5" stroke="#d9dbe0" stroke-width="1.5"/>
+        <!-- chemise marine en V + revers -->
+        <path d="M52 68 L61 92 L70 68 Z" fill="#1f2a44"/>
+        <path d="M50 68 L60 96 L54 100 L44 72 Z" fill="#ececea" stroke="#d9dbe0"/>
+        <path d="M72 68 L62 96 L68 100 L78 72 Z" fill="#ececea" stroke="#d9dbe0"/>
+        <line x1="61" y1="98" x2="61" y2="124" stroke="#d9dbe0" stroke-width="1.5"/>
+        <circle cx="57" cy="106" r="1.6" fill="#c9ccd3"/><circle cx="57" cy="116" r="1.6" fill="#c9ccd3"/>
+        <!-- poche + porte-nom -->
+        <path d="M66 98 h16 v12 h-16 z" fill="none" stroke="#d9dbe0" stroke-width="1.2"/>
+        <g class="bb-nom">
+          <rect x="64" y="86" width="26" height="10" rx="2" fill="#fff" stroke="#9aa5b1" stroke-width=".8"/>
+          <text x="75" y="93.6" text-anchor="middle" font-size="6.5" font-weight="700" font-style="italic" fill="#1f3f8a" font-family="system-ui,sans-serif">Bobby</text>
+          <path d="M86.3 90.2 c.9-1.4 2.6-.5 1.8.8 l-1.8 1.8 l-1.8-1.8 c-.8-1.3.9-2.2 1.8-.8z" fill="#d0021b"/>
+        </g>
+        <!-- bras avant (pouce levé) -->
+        <g class="bb-bras-av">
+          <path d="M80 76 Q96 88 98 72" stroke="#c9ccd3" stroke-width="15" fill="none" stroke-linecap="round"/>
+          <path d="M80 76 Q96 88 98 72" stroke="#f4f4f2" stroke-width="12" fill="none" stroke-linecap="round"/>
+          <circle cx="99" cy="68" r="6.5" fill="#c98b4e"/>
+          <rect x="97" y="56" width="5" height="10" rx="2.5" fill="#c98b4e"/>
+        </g>
+        <!-- cou -->
+        <path d="M56 70 Q54 48 66 34 L80 38 Q70 52 70 70 Z" fill="#c98b4e"/>
+        <!-- tête -->
+        <g class="bb-tete">
+          <ellipse cx="78" cy="30" rx="20" ry="15" fill="#c98b4e"/>
+          <ellipse cx="94" cy="36" rx="12" ry="9" fill="#d9a066"/>
+          <ellipse cx="99" cy="33" rx="1.6" ry="1.1" fill="#4a2c14"/>
+          <path d="M86 42 Q94 47 102 40" stroke="#4a2c14" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <!-- oreilles -->
+          <ellipse cx="62" cy="20" rx="4" ry="7" fill="#b87a3f" transform="rotate(-25 62 20)"/>
+          <ellipse cx="70" cy="17" rx="3.5" ry="6" fill="#c98b4e" transform="rotate(-10 70 17)"/>
+          <!-- touffe de poils -->
+          <path d="M66 18 l3 -11 l3 8 l4 -10 l2 9 l5 -8 l0 9 l6 -5 l-3 9 Z" fill="#8a4f22"/>
+          <!-- lunettes fumées -->
+          <path d="M68 25 h13 q1 8 -6 8 q-7 0 -7 -8 Z" fill="#111"/>
+          <path d="M84 25 h12 q1 7 -5 7 q-7 0 -7 -7 Z" fill="#111"/>
+          <line x1="81" y1="26" x2="84" y2="26" stroke="#111" stroke-width="2"/>
+          <line x1="68" y1="25" x2="62" y2="23" stroke="#111" stroke-width="2"/>
+          <path d="M71 27 l4 -1" stroke="#666" stroke-width="1"/>
+        </g>
+      </g>
+    </svg>
     <svg viewBox="0 0 120 90" width="96" height="72">
       <g class="hd-corps">
         <!-- jambes -->
