@@ -78,6 +78,7 @@
   .tel-micro:disabled{background:#9aa5b1}
   .tel-micro.enregistre{background:var(--stop)}
   .tel-page .actions{text-align:left}
+  .tel-page .corr{font-size:14px;color:var(--info);margin-top:2px}
   .fen-intro{margin:14px 0 0;font-weight:700;color:var(--muted);font-size:16px}
   .fen h3{margin:0 0 4px;font-size:18px;color:var(--ok)}
   .fen .sous{font-size:15px;color:var(--muted);font-weight:600}
@@ -819,6 +820,121 @@ function tachesPharmacien(i){
   window.scrollTo(0, 0);
 }
 
+/* CORRECTEUR DE NOMS DE MÉDICAMENTS (dictée par téléphone) -------------
+   La reconnaissance vocale connaît mal les noms de molécules : on compare le
+   « son » des mots dictés à cette liste et on remplace ceux qui ressemblent.
+   Pour ajouter un médicament : l'écrire dans MOLECULES, séparé par une virgule. */
+const MOLECULES = ("aripiprazole, brexpiprazole, cariprazine, quétiapine, olanzapine, rispéridone, palipéridone, lurasidone, clozapine, halopéridol, "
+ + "escitalopram, citalopram, sertraline, fluoxétine, paroxétine, fluvoxamine, venlafaxine, desvenlafaxine, duloxétine, vortioxétine, bupropion, mirtazapine, trazodone, amitriptyline, nortriptyline, "
+ + "lorazépam, clonazépam, alprazolam, diazépam, oxazépam, témazépam, zopiclone, zolpidem, buspirone, hydroxyzine, mélatonine, "
+ + "méthylphénidate, lisdexamfétamine, amphétamine, dexamfétamine, atomoxétine, guanfacine, lithium, lamotrigine, divalproex, carbamazépine, lévétiracétam, topiramate, gabapentine, prégabaline, "
+ + "sémaglutide, tirzépatide, dulaglutide, liraglutide, metformine, empagliflozine, dapagliflozine, canagliflozine, ertugliflozine, sitagliptine, linagliptine, saxagliptine, gliclazide, glyburide, insuline, glargine, dégludec, détémir, lispro, asparte, "
+ + "atorvastatine, rosuvastatine, simvastatine, pravastatine, ézétimibe, fénofibrate, évolocumab, alirocumab, "
+ + "amlodipine, nifédipine, diltiazem, vérapamil, ramipril, périndopril, lisinopril, énalapril, losartan, valsartan, irbésartan, candésartan, telmisartan, olmésartan, sacubitril, "
+ + "bisoprolol, métoprolol, aténolol, carvédilol, propranolol, nadolol, sotalol, hydrochlorothiazide, chlorthalidone, indapamide, furosémide, spironolactone, éplérénone, "
+ + "apixaban, rivaroxaban, dabigatran, édoxaban, warfarine, clopidogrel, ticagrélor, digoxine, amiodarone, nitroglycérine, isosorbide, ivabradine, "
+ + "lévothyroxine, liothyronine, méthimazole, prednisone, méthylprednisolone, dexaméthasone, hydrocortisone, "
+ + "pantoprazole, oméprazole, ésoméprazole, rabéprazole, lansoprazole, dexlansoprazole, famotidine, dompéridone, métoclopramide, ondansétron, dimenhydrinate, lopéramide, docusate, sennosides, lactulose, bisacodyl, mésalamine, "
+ + "salbutamol, terbutaline, fluticasone, budésonide, béclométhasone, ciclésonide, mométasone, formotérol, salmétérol, vilantérol, tiotropium, umeclidinium, glycopyrronium, montélukast, "
+ + "acétaminophène, ibuprofène, naproxène, célécoxib, diclofénac, méloxicam, cyclobenzaprine, tramadol, codéine, morphine, hydromorphone, oxycodone, tapentadol, fentanyl, méthadone, buprénorphine, naloxone, naltrexone, "
+ + "sumatriptan, rizatriptan, zolmitriptan, élétriptan, almotriptan, naratriptan, propranolol, "
+ + "amoxicilline, clavulanate, céfalexine, céfuroxime, céfadroxil, azithromycine, clarithromycine, doxycycline, minocycline, ciprofloxacine, lévofloxacine, moxifloxacine, nitrofurantoïne, fosfomycine, triméthoprime, sulfaméthoxazole, métronidazole, clindamycine, pénicilline, "
+ + "fluconazole, terbinafine, kétoconazole, clotrimazole, miconazole, valacyclovir, acyclovir, famciclovir, oseltamivir, nirmatrelvir, ritonavir, "
+ + "cétirizine, loratadine, desloratadine, fexofénadine, bilastine, rupatadine, diphenhydramine, "
+ + "hydroxychloroquine, méthotrexate, allopurinol, fébuxostat, colchicine, alendronate, risédronate, dénosumab, "
+ + "tamsulosine, silodosine, finastéride, dutastéride, oxybutynine, mirabégron, solifénacine, toltérodine, sildénafil, tadalafil, "
+ + "lévonorgestrel, éthinylestradiol, drospirénone, désogestrel, norgestimate, noréthindrone, diénogest, estradiol, progestérone, médroxyprogestérone, testostérone, "
+ + "isotrétinoïne, trétinoïne, adapalène, clobétasol, bétaméthasone, triamcinolone, mupirocine, perméthrine, ivermectine, mébendazole, "
+ + "varénicline, nicotine, donépézil, mémantine, galantamine, rivastigmine, adalimumab, étanercept, dupilumab, ustékinumab, épinéphrine, cyanocobalamine, "
+ // noms commerciaux souvent prononcés
+ + "Ozempic, Wegovy, Rybelsus, Mounjaro, Trulicity, Victoza, Saxenda, Jardiance, Forxiga, Invokana, Januvia, Janumet, Trajenta, Synjardy, Xigduo, Glucophage, Diamicron, Lantus, Toujeo, Basaglar, Tresiba, Humalog, NovoRapid, "
+ + "Eliquis, Xarelto, Pradaxa, Lixiana, Coumadin, Plavix, Brilinta, Entresto, Lipitor, Crestor, Ezetrol, Lipidil, Repatha, Praluent, "
+ + "Norvasc, Altace, Coversyl, Diovan, Cozaar, Atacand, Micardis, Olmetec, Avapro, Concor, Lopresor, Lasix, Aldactone, "
+ + "Synthroid, Eltroxin, Cytomel, Tapazole, Abilify, Rexulti, Vraylar, Seroquel, Zyprexa, Risperdal, Invega, Latuda, Clozaril, "
+ + "Cipralex, Celexa, Zoloft, Prozac, Paxil, Effexor, Pristiq, Cymbalta, Trintellix, Wellbutrin, Remeron, Desyrel, Elavil, "
+ + "Ativan, Rivotril, Xanax, Valium, Imovane, Sublinox, Atarax, Buspar, Vyvanse, Concerta, Ritalin, Biphentin, Foquest, Adderall, Dexedrine, Strattera, Intuniv, "
+ + "Lamictal, Epival, Tegretol, Keppra, Topamax, Neurontin, Lyrica, Imitrex, Maxalt, Zomig, Relpax, "
+ + "Nexium, Pantoloc, Tecta, Losec, Pariet, Dexilant, Pepcid, Zofran, Gravol, Diclectin, Imodium, Colace, Senokot, Restoralax, Dulcolax, Pentasa, Salofalk, "
+ + "Ventolin, Flovent, Pulmicort, Symbicort, Advair, Breo, Trelegy, Spiriva, Singulair, Qvar, Alvesco, "
+ + "Tylenol, Advil, Motrin, Aleve, Naprosyn, Celebrex, Voltaren, Arthrotec, Mobicox, Flexeril, Tramacet, Dilaudid, OxyNEO, Percocet, Suboxone, Metadol, Narcan, "
+ + "Amoxil, Clavulin, Keflex, Ceftin, Biaxin, Zithromax, Cipro, Levaquin, Avelox, Macrobid, Monurol, Septra, Flagyl, Dalacin, Diflucan, Lamisil, Valtrex, Zovirax, Famvir, Tamiflu, Paxlovid, "
+ + "Reactine, Claritin, Aerius, Allegra, Blexten, Rupall, Benadryl, Plaquenil, Zyloprim, Uloric, Fosamax, Actonel, Prolia, "
+ + "Flomax, Rapaflo, Avodart, Proscar, Propecia, Ditropan, Myrbetriq, Vesicare, Detrol, Viagra, Cialis, "
+ + "Alesse, Yaz, Yasmin, Marvelon, Diane, Micronor, Slinda, Visanne, Estrogel, Prometrium, Provera, Androgel, "
+ + "Accutane, Epuria, Clarus, Differin, Dermovate, Elocom, Bactroban, Fucidin, Nix, Kwellada, Stromectol, Vermox, "
+ + "Champix, Nicorette, Habitrol, Aricept, Ebixa, Humira, Enbrel, Dupixent, Stelara, EpiPen, Neffy").split(/,\s*/);
+
+// Mots courants : une suite composée uniquement de ces mots n'est jamais remplacée
+const MOTS_COURANTS = new Set(("le la les l un une des du de d au aux a à et ou en dans sur sous par pour avec sans chez ce cet cette ces c ça " +
+ "je j tu il elle on nous vous ils elles me m te t se s lui leur y son sa ses mon ma mes ton ta tes notre votre qui que qu quoi dont " +
+ "est sont était être avoir ai as avait ont fait faire va vont aller peut doit veut prend prendre pris prise prends donne donner dit " +
+ "pas plus moins très bien mal non oui si ne n tout tous toute toutes même aussi encore déjà toujours jamais depuis pendant avant après " +
+ "jour jours semaine semaines mois an ans fois matin midi soir nuit hier demain aujourd hui heure heures minute " +
+ "patient patiente médicament médicaments médecin pharmacien infirmière dose doses comprimé comprimés pilule mg ml fois " +
+ "douleur fièvre mort fine vie vit voir vu temps bon bonne petit petite grand grande gros eau sang tête dos ventre cœur coeur rien " +
+ "commence commencer continue continuer arrête arrêter cesse cesser change changer augmente augmenter diminue diminuer recommence reprend reprendre " +
+ "deux trois quatre cinq six sept huit neuf dix premier première dernier dernière autre autres comme car mais donc alors puis").split(" ").map(w => w.normalize("NFD").replace(/[\u0300-\u036f]/g, "")));
+const sansAccents = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+// Clé « phonétique » simplifiée pour le français
+function cleSon(mot){
+  let s = sansAccents(mot.toLowerCase()).replace(/\bc'?est\b|\bces\b|\bses\b|\bsait\b/g, "se").replace(/[^a-z]/g, "");
+  s = s.replace(/ph/g, "f").replace(/th/g, "t").replace(/qu/g, "k").replace(/ck/g, "k").replace(/gu(?=[ei])/g, "g")
+       .replace(/c(?=[eiy])/g, "s").replace(/c/g, "k").replace(/z/g, "s").replace(/x/g, "ks").replace(/y/g, "i")
+       .replace(/w/g, "v").replace(/h/g, "").replace(/eau|au/g, "o").replace(/ai|ei/g, "e").replace(/(.)\1+/g, "$1")
+       .replace(/[eston]+$/, m => m.replace(/[est]+$/, ""));
+  return s;
+}
+function distance(a, b){
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+const DICO = MOLECULES.map(m => ({ nom: m, cle: cleSon(m) })).filter(x => x.cle.length >= 4);
+
+// Corrige les noms de médicaments mal reconnus. Retourne { texte, corrections: [[avant, après]] }
+function corrigerMedicaments(texte){
+  const mots = texte.split(/(\s+)/); // garde les espaces
+  const idx = []; mots.forEach((m, i) => { if (m.trim()) idx.push(i); });
+  const cands = [];
+  for (let a = 0; a < idx.length; a++) {
+    for (let n = 1; n <= 4 && a + n <= idx.length; n++) {
+      const brut = idx.slice(a, a + n).map(i => mots[i]).join(" ");
+      const toks = idx.slice(a, a + n).map(i => sansAccents(mots[i].toLowerCase()).replace(/[^a-z']/g, "").split("'")).flat().filter(Boolean);
+      if (n > 1 && toks.every(t => MOTS_COURANTS.has(t) || MOTS_COURANTS.has(sansAccents(t)))) continue;
+      const cle = cleSon(brut);
+      if (cle.length < 5) continue;
+      for (const d of DICO) {
+        if (Math.abs(d.cle.length - cle.length) > 3) continue;
+        const dist = distance(cle, d.cle);
+        // un seul mot : on corrige seulement s'il est presque identique (évite de changer de vrais mots)
+        const tol = n === 1 ? (d.cle.length >= 8 ? 1 : 0) : d.cle.length >= 9 ? 2 : d.cle.length >= 5 ? 1 : 0;
+        if (dist <= tol) cands.push({ a, n, d: dist, nom: d.nom, brut });
+      }
+    }
+  }
+  cands.sort((x, y) => x.d - y.d || x.n - y.n);
+  const pris = new Set(), choisis = [];
+  for (const c of cands) {
+    const zone = Array.from({ length: c.n }, (_, k) => c.a + k);
+    if (zone.some(z => pris.has(z))) continue;
+    zone.forEach(z => pris.add(z)); choisis.push(c);
+  }
+  const corrections = [];
+  choisis.sort((x, y) => y.a - x.a).forEach(c => {
+    const debut = idx[c.a], fin = idx[c.a + c.n - 1];
+    const ponct = (mots[fin].match(/[.,;:!?)]+$/) || [""])[0];
+    const avant = mots.slice(debut, fin + 1).join("");
+    if (sansAccents(avant.replace(/[.,;:!?)]+$/, "")).toLowerCase() === sansAccents(c.nom).toLowerCase()) { 
+      mots.splice(debut, fin - debut + 1, c.nom + ponct); return; } // simple mise en forme
+    mots.splice(debut, fin - debut + 1, c.nom + ponct);
+    corrections.unshift([avant.replace(/[.,;:!?)]+$/, ""), c.nom]);
+  });
+  return { texte: mots.join(""), corrections };
+}
+// === fin du correcteur ===
+
 /* DICTÉE AVEC LE TÉLÉPHONE ----------------------------------------------
    L'ordinateur affiche un code QR. Le téléphone qui le scanne envoie le texte
    dicté par un relais (ntfy.sh), CHIFFRÉ de bout en bout (AES-GCM) : la clé est
@@ -968,8 +1084,15 @@ async function modeTelephone(sujet, cle){
   } catch (e) { st("Code QR invalide. Affichez un nouveau code sur l'ordinateur."); return; }
   const envoyer = (t, x) => connecte && canal.envoyer({ s: "tel", t, x, id: moi }).catch(() => st("Envoi impossible. Vérifiez internet."));
   window.addEventListener("pagehide", () => { if (connecte) canal.envoyer({ s: "tel", t: "bye", id: moi }); });
-  const noterEnvoi = x => { const li = document.createElement("li"); li.textContent = x;
-    document.getElementById("telEnvoyes").prepend(li); };
+  // Envoi d'un texte final : correction des noms de médicaments, puis envoi et trace à l'écran
+  const envoyerFinal = brut => {
+    const r = corrigerMedicaments(brut.trim()); if (!r.texte) return;
+    envoyer("final", r.texte);
+    const li = document.createElement("li"); li.textContent = r.texte;
+    if (r.corrections.length) { const c = document.createElement("div"); c.className = "corr";
+      c.textContent = "✏️ " + r.corrections.map(([a, b]) => "« " + a + " » → " + b).join(" · "); li.appendChild(c); }
+    document.getElementById("telEnvoyes").prepend(li);
+  };
   const arreterMicro = () => {
     if (dictee) arreterDictee();
     const m = document.getElementById("telMicro");
@@ -981,7 +1104,7 @@ async function modeTelephone(sujet, cle){
     // « Envoyer » arrête aussi l'enregistrement : le micro du guide et le clavier (dictée du clavier)
     arreterMicro(); t.blur();
     if (!x) return;
-    envoyer("final", x); noterEnvoi(x); t.value = "";
+    envoyerFinal(x); t.value = "";
   };
   const micro = document.getElementById("telMicro");
   if (micro) micro.onclick = () => {
@@ -992,7 +1115,7 @@ async function modeTelephone(sujet, cle){
       let prov = "";
       for (let k = e.resultIndex; k < e.results.length; k++) {
         const x = e.results[k][0].transcript;
-        if (e.results[k].isFinal) { if (x.trim()) { envoyer("final", x); noterEnvoi(x.trim()); } } else prov += x;
+        if (e.results[k].isFinal) { if (x.trim()) envoyerFinal(x); } else prov += x;
       }
       document.getElementById("telInterim").textContent = prov ? "🎤 " + prov : "";
     };
