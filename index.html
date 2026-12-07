@@ -821,9 +821,8 @@ function tachesPharmacien(i){
 }
 
 /* CORRECTEUR DE NOMS DE MÉDICAMENTS (dictée par téléphone) -------------
-   La reconnaissance vocale connaît mal les noms de molécules : on compare le
-   « son » des mots dictés à cette liste et on remplace ceux qui ressemblent.
-   Pour ajouter un médicament : l'écrire dans MOLECULES, séparé par une virgule.
+   1) ENTENDUS : corrections exactes des erreurs signalées (le plus fiable).
+   2) MOLECULES : on compare le « son » des mots dictés à cette liste.
    Pour empêcher une fausse correction : ajouter le mot dans MOTS_COURANTS. */
 const MOLECULES = ("aripiprazole, brexpiprazole, cariprazine, quétiapine, olanzapine, rispéridone, palipéridone, lurasidone, clozapine, halopéridol, "
  + "escitalopram, citalopram, sertraline, fluoxétine, paroxétine, fluvoxamine, venlafaxine, desvenlafaxine, duloxétine, vortioxétine, bupropion, mirtazapine, trazodone, amitriptyline, nortriptyline, "
@@ -883,6 +882,12 @@ const MOTS_COURANTS = new Set(("le la les l un une des du de d au aux a à et ou
  "vomi vomir vomit vomis vomissement vomissements urine uriner tousse tousser mange manger boit boire dort dormir saigne respire sent senti avait aura " +
  "commence commencer continue continuer arrête arrêter cesse cesser change changer augmente augmenter diminue diminuer recommence reprend reprendre " +
  "deux trois quatre cinq six sept huit neuf dix premier première dernier dernière autre autres comme car mais donc alors puis").split(" ").map(w => w.normalize("NFD").replace(/[\u0300-\u036f]/g, "")));
+// Mots ENTENDUS par la reconnaissance vocale → bon nom (corrections exactes).
+// Ajouter ici chaque erreur signalée : ["ce que le téléphone a écrit", "le bon nom"]
+const ENTENDUS = [
+  ["aux 12 pies", "Ozempic"], ["aux douze pies", "Ozempic"], ["au 12 pic", "Ozempic"], ["aux 12 piques", "Ozempic"],
+  ["aux empires", "Ozempic"], ["aux hommes piquent", "Ozempic"], ["c'est ma glucide", "sémaglutide"], ["harry pi prazole", "aripiprazole"]
+];
 const sansAccents = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
 // Clé « phonétique » simplifiée pour le français
 function cleSon(texte){
@@ -928,6 +933,14 @@ const DICO = MOLECULES.map(m => ({ nom: m, cle: cleSon(m) })).filter(x => x.cle.
 
 // Corrige les noms de médicaments mal reconnus. Retourne { texte, corrections: [[avant, après]] }
 function corrigerMedicaments(texte){
+  // 1) corrections exactes (mots entendus)
+  const exactes = [];
+  for (const [entendu, bon] of ENTENDUS) {
+    const motif = entendu.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+    texte = texte.replace(new RegExp("(^|[^\\p{L}\\d])(" + motif + ")(?![\\p{L}\\d])", "giu"), (m, avant, trouve) => {
+      exactes.push([trouve, bon]); return avant + bon; });
+  }
+  // 2) comparaison des sons
   const ZW = "\u200B"; // séparateur invisible après l', d', j', qu'… (retiré à la fin)
   texte = texte.replace(/\b(qu|[ldjmnst])['’](?=[a-zà-ÿ])/gi, "$&" + ZW);
   const mots = texte.split(/([\s\u200B]+)/); // garde les espaces
@@ -966,7 +979,7 @@ function corrigerMedicaments(texte){
     mots.splice(debut, fin - debut + 1, c.nom + ponct);
     corrections.unshift([avant.replace(/[.,;:!?)]+$/, ""), c.nom]);
   });
-  return { texte: mots.join("").split(ZW).join(""), corrections };
+  return { texte: mots.join("").split(ZW).join(""), corrections: exactes.concat(corrections) };
 }
 
 /* DICTÉE AVEC LE TÉLÉPHONE ----------------------------------------------
