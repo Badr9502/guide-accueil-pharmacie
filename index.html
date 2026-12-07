@@ -125,6 +125,9 @@
   #hotdog{position:fixed;left:0;bottom:6px;width:100%;height:104px;pointer-events:none;z-index:20;overflow:hidden}
   #hotdog.cache{display:none}
   .hd-marche{position:absolute;bottom:0;display:flex;align-items:flex-end;gap:6px;animation:hd-traverse 26s linear infinite}
+  .bobby{width:84px;height:84px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.3);object-fit:cover;
+    animation:bobby-pas .6s ease-in-out infinite, hd-contre 26s linear infinite;transform-origin:50% 100%}
+  @keyframes bobby-pas{0%,100%{margin-bottom:0;rotate:-4deg}50%{margin-bottom:6px;rotate:4deg}}
   .ch-nom{transform-box:fill-box;transform-origin:center;animation:hd-contre 26s linear infinite}
   @keyframes hd-contre{0%,49.99%{transform:scaleX(1)}50%,100%{transform:scaleX(-1)}}
   .ch-corps{animation:hd-rebond .6s ease-in-out infinite;animation-delay:.15s}
@@ -149,7 +152,7 @@
   @keyframes hd-rebond{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
   @keyframes hd-pas{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
   @keyframes hd-salut{from{transform:rotate(-10deg)}to{transform:rotate(25deg)}}
-  @media (prefers-reduced-motion:reduce){.hd-marche{left:10px;animation:none}.hd-corps,.hd-jambe,.hd-bras,.ch-corps,.ch-patte,.ch-queue,.ch-nom{animation:none}}
+  @media (prefers-reduced-motion:reduce){.hd-marche{left:10px;animation:none}.hd-corps,.hd-jambe,.hd-bras,.ch-corps,.ch-patte,.ch-queue,.ch-nom,.bobby{animation:none}}
   .qdn-lien{color:var(--brand);font-weight:700;text-decoration:none}
   .qdn-lien:hover{text-decoration:underline}
   .qdn-point{display:inline-block;margin-left:6px;background:var(--stop);color:#fff;font-size:11px;font-weight:700;
@@ -188,32 +191,8 @@
 <!-- Mascotte : hot-dog qui se promène (ne bloque jamais les clics) -->
 <div id="hotdog" aria-hidden="true">
   <div class="hd-marche">
-    <svg class="chameau" viewBox="0 -14 140 124" width="112" height="99">
-      <!-- Bobby le chameau : son nom au-dessus de la tête -->
-      <g class="ch-nom"><rect x="100" y="-13" width="38" height="14" rx="7" fill="#fff" stroke="#b8862b"/>
-        <text x="119" y="-3" text-anchor="middle" font-size="10" font-weight="700" fill="#8a5f2c" font-family="system-ui,sans-serif">Bobby</text></g>
-      <g class="ch-corps">
-        <!-- pattes -->
-        <g class="ch-patte p1"><rect x="34" y="62" width="7" height="38" rx="3" fill="#b9874a"/></g>
-        <g class="ch-patte p2"><rect x="46" y="62" width="7" height="38" rx="3" fill="#a87a40"/></g>
-        <g class="ch-patte p1"><rect x="84" y="62" width="7" height="38" rx="3" fill="#b9874a"/></g>
-        <g class="ch-patte p2"><rect x="96" y="62" width="7" height="38" rx="3" fill="#a87a40"/></g>
-        <!-- queue -->
-        <path class="ch-queue" d="M24 50 q-10 6 -8 20" stroke="#8a5f2c" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <!-- corps + bosses -->
-        <ellipse cx="68" cy="56" rx="46" ry="16" fill="#d4a15c"/>
-        <path d="M36 50 Q48 18 62 46 Q74 16 92 48 Z" fill="#d4a15c"/>
-        <!-- selle -->
-        <path d="M52 44 q10 -6 20 0 l-2 10 q-8 3 -16 0 z" fill="#c0392b"/>
-        <path d="M54 50 h14" stroke="#f4d03f" stroke-width="2"/>
-        <!-- cou + tête -->
-        <path d="M104 52 Q116 40 112 18" stroke="#d4a15c" stroke-width="13" fill="none" stroke-linecap="round"/>
-        <ellipse cx="121" cy="16" rx="14" ry="8" fill="#d4a15c"/>
-        <ellipse cx="111" cy="9" rx="3" ry="5" fill="#b9874a"/>
-        <circle cx="122" cy="13" r="2.6" fill="#222"/>
-        <path d="M128 21 q4 2 6 -1" stroke="#6b4420" stroke-width="2" fill="none" stroke-linecap="round"/>
-      </g>
-    </svg>
+    <!-- Bobby le chameau (photo) -->
+    <img class="bobby" src="icons/bobby.jpg" alt="" width="84" height="84">
     <svg viewBox="0 0 120 90" width="96" height="72">
       <g class="hd-corps">
         <!-- jambes -->
