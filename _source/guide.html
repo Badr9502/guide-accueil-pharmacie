@@ -835,65 +835,41 @@ function quoiDeNeuf(){
   window.scrollTo(0, 0);
 }
 
-/* ONGLET PHARMACIEN (test) ---------------------------------------------
-   Tâches du pharmacien par condition. Liste à valider par les pharmaciens. */
-const PHARMACIEN = [
-  { nom: "Infection urinaire", taches: [
-    "Consulter le formulaire Empego reçu de la patiente",
-    "Vérifier les critères de prise en charge (PL 67)",
-    "Évaluer la patiente et décider de la conduite à tenir",
-    "Prescrire le traitement si approprié",
-    "Donner les conseils et expliquer quand consulter",
-    "Aviser le médecin de famille si applicable",
-    "Documenter au dossier patient"
-  ]}
-];
-
+/* ONGLET PHARMACIEN : prise de notes par téléphone (dictée via code QR) */
 function pharmacien(){
   choisirOnglet("pharm");
-  vue = { ecran: "pharmacien" };
-  app.innerHTML = `<div class="card">
-      <h2>Pour quelle condition ?</h2>
-      <div class="options">${PHARMACIEN.map((c, i) => `<button class="opt" data-ph="${i}"><span class="lbl">${esc(c.nom)}</span></button>`).join("")}</div>
-    </div>`;
-  app.querySelectorAll("[data-ph]").forEach(b => b.onclick = () => tachesPharmacien(+b.dataset.ph));
-  window.scrollTo(0, 0);
+  priseDeNotes();
 }
 
-function tachesPharmacien(i){
-  const c = PHARMACIEN[i];
-  vue = { ecran: "pharmacien", titre: c.nom };
+function priseDeNotes(){
+  vue = { ecran: "pharmacien", titre: "Prise de notes par téléphone" };
   app.innerHTML = `<div class="card">
       <div class="step">Pharmacien</div>
-      <h2>${esc(c.nom)}</h2>
-      <h3 class="section">Tâches du pharmacien</h3>
-      <ul class="actions">${c.taches.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
-      <p class="help" style="margin-top:8px">Liste à valider par les pharmaciens.</p>
+      <h2>📱 Prise de notes par téléphone</h2>
+      <p class="help">Appuyez sur « 📱 Dicter avec mon téléphone », scannez le code QR et parlez :
+      le texte s'écrit ici. Copiez-le ensuite dans le dossier patient.</p>
 
       <div class="doc">
-        <h3>📝 Documentation</h3>
-        <textarea id="docTexte" rows="7" placeholder="Écrire la documentation ici, ou la dicter avec votre téléphone."></textarea>
+        <h3>📝 Notes</h3>
+        <textarea id="docTexte" rows="9" placeholder="Les notes dictées avec le téléphone s'écrivent ici. On peut aussi écrire au clavier."></textarea>
         <div id="docInterim" class="doc-interim"></div>
         <div id="telZone" class="tel-zone" hidden></div>
         <div class="nav">
           <button class="btn" id="docTel">📱 Dicter avec mon téléphone</button>
-          <button class="btn primary" id="docCopier">📋 Copier la documentation</button>
+          <button class="btn primary" id="docCopier">📋 Copier les notes</button>
           <button class="btn" id="docEffacer">🗑 Effacer</button>
         </div>
-        <p class="help" id="docInfo">Pour dicter, appuyez sur « 📱 Dicter avec mon téléphone » et scannez le code QR. Le texte n'est pas enregistré dans le guide : il s'efface en quittant la page.</p>
+        <p class="help" id="docInfo">Les notes ne sont pas enregistrées dans le guide : elles s'effacent en quittant la page. Pensez à les copier.</p>
       </div>
-
-      <div class="nav"><button class="btn" id="phRetour">← Conditions</button></div>
     </div>`;
   const zone = document.getElementById("docTexte");
-  document.getElementById("phRetour").onclick = () => { fermerTelephone(); pharmacien(); };
   document.getElementById("docTel").onclick = demarrerTelephone;
   document.getElementById("docEffacer").onclick = () => { zone.value = ""; zone.focus(); };
   document.getElementById("docCopier").onclick = () => {
     const bouton = document.getElementById("docCopier");
     const texte = zone.value.trim();
     if (!texte) { zone.focus(); return; }
-    const ok = () => { bouton.textContent = "✓ Copié !"; setTimeout(() => { bouton.textContent = "📋 Copier la documentation"; }, 2000); };
+    const ok = () => { bouton.textContent = "✓ Copié !"; setTimeout(() => { bouton.textContent = "📋 Copier les notes"; }, 2000); };
     const secours = () => { zone.select(); try { document.execCommand("copy"); ok(); } catch (e) { bouton.textContent = "Copie impossible"; } };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texte).then(ok, secours); else secours();
   };
@@ -1157,7 +1133,7 @@ async function demarrerTelephone(){
       const qr = qrcode(0, "M"); qr.addData(url); qr.make();
       statut(`<div class="tel-qr">${qr.createSvgTag({ cellSize: 4, margin: 2 })}</div>
         <p><b>Scannez ce code avec l'appareil photo du téléphone</b>, puis parlez dans le téléphone :
-        le texte s'ajoutera ici, dans la documentation.</p>
+        le texte s'ajoutera ici, dans les notes.</p>
         <p class="help">Code à usage unique. Texte chiffré, rien n'est sauvegardé.</p>`);
     } else if (etat === "erreur" && !qrAffiche) {
       statut(`<p>Connexion au relais impossible. Vérifiez internet, puis réessayez.</p>`);
@@ -1217,7 +1193,7 @@ async function modeTelephone(sujet, cle){
     canal = await ouvrirCanal(sujet, cle, msg => {
       if (!msg || msg.s !== "pc") return;
       if (msg.t === "ok" && msg.a === moi && !connecte) { connecte = true; clearInterval(minuterie);
-        st("✅ Connecté à l'ordinateur. Le texte apparaîtra dans la documentation."); activer(true); }
+        st("✅ Connecté à l'ordinateur. Le texte apparaîtra dans les notes de l'ordinateur."); activer(true); }
       else if (msg.t === "refus" && msg.a === moi) { clearInterval(minuterie);
         st("Un autre téléphone est déjà connecté à cet ordinateur."); }
       else if (msg.t === "bye") { connecte = false; activer(false); arreterDictee();
