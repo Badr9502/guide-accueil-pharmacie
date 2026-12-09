@@ -14,3 +14,11 @@ MOTDEPASSE="(le mot de passe)" node _outils/chiffrer.js _source/guide.html index
 
 Puis commit et push des deux fichiers. Changer le mot de passe déconnecte tous les appareils
 (ils devront le retaper).
+
+## Dictée par téléphone (fichiers publics, non chiffrés)
+
+- `dictee.js` : correcteur de noms de médicaments, relais chiffré, page de dictée. Chargé par le guide
+  (après déverrouillage) et par `telephone.html`.
+- `telephone.html` : page ouverte par le code QR, **sans mot de passe**. Elle ne contient aucune
+  information du guide et ne fonctionne qu'avec un lien de code QR valide.
+- On modifie ces deux fichiers directement (pas besoin de rechiffrer pour eux).
