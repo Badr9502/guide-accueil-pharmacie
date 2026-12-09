@@ -280,7 +280,7 @@ function recevoirTexte(msg){
   }
   if (msg.t === "final" && msg.x.trim()) {
     const v = doc.value;
-    doc.value = v + (v && !/\s$/.test(v) ? " " : "") + msg.x.trim();
+    doc.value = v + (v && !/\n$/.test(v) ? "\n" : "") + msg.x.trim();
     if (interim) interim.textContent = "";
   }
 }
@@ -295,6 +295,7 @@ async function modeTelephone(sujet, cle){
       <p id="telStatut" class="tel-statut">Connexion à l'ordinateur…</p>
       ${SR ? '<button class="tel-micro" id="telMicro" disabled>🎤<span>Appuyer pour parler</span></button>' : ""}
       <div id="telInterim" class="doc-interim"></div>
+      <p class="help">Astuce : dites « section conseils », « section plan »… pour ranger la suite dans une section.</p>
       <label class="help" for="telTexte">${SR ? "Ou écrire (ou utiliser le micro du clavier), puis envoyer :" : "Écrire ou utiliser le micro du clavier, puis envoyer :"}</label>
       <textarea id="telTexte" rows="4"></textarea>
       <button class="btn primary" id="telEnvoyer" disabled>Envoyer à l'ordinateur</button>
@@ -458,4 +459,70 @@ function arreterDictee(){
   const rec = dictee; dictee = null;
   if (rec) { try { rec.stop(); } catch (e) {} }
   const i = document.getElementById("docInterim"); if (i) i.textContent = "";
+}
+
+
+/* RÉORGANISATEUR DE NOTES (sans IA, local) -------------------------------
+   Range chaque phrase dans une section :
+   1) commande vocale « section conseils » (tout ce qui suit va dans Conseils) ;
+   2) sinon, mots-clés de la phrase ; 3) sinon « Autres ».
+   Relancer sur un texte déjà réorganisé garde les sections (les titres sont relus). */
+const SECTIONS_NOTES = [
+  { cle: "motif", titre: "MOTIF", commandes: ["motif", "raison"],
+    mots: ["motif", "consulte pour", "vient pour", "se presente", "appelle pour", "demande pour", "veut", "raison"] },
+  { cle: "symptomes", titre: "SYMPTÔMES", commandes: ["symptome", "symptomes"],
+    mots: ["douleur", "mal ", "mal a", "fievre", "toux", "nausee", "vomi", "diarrhee", "brulure", "demangeaison", "rougeur", "depuis", "symptome", "saign", "etourdi", "fatigue", "enfl", "ecoulement", "urine", "pique", "plaque", "bouton", "constipation", "crampe"] },
+  { cle: "antecedents", titre: "ANTÉCÉDENTS ET ALLERGIES", commandes: ["antecedent", "antecedents", "allergie", "allergies", "historique"],
+    mots: ["allerg", "antecedent", "atcd", "intoleran", "chirurgie", "connu pour", "historique", "deja eu", "diabetique", "enceinte", "grossesse", "allaite"] },
+  { cle: "medicaments", titre: "MÉDICAMENTS", commandes: ["medicament", "medicaments", "medication", "traitement", "traitements"],
+    mots: [" mg", "mg ", "comprime", "posologie", "prescription", "renouvel", "inhalateur", "creme", "gouttes", "pompe", "capsule", "sirop", "onguent", "injection", "dose"] },
+  { cle: "evaluation", titre: "ÉVALUATION", commandes: ["evaluation", "analyse", "impression"],
+    mots: ["evalu", "impression", "probable", "compatible", "critere", "admissible", "semble", "diagnostic", "condition remplie", "pas de signe"] },
+  { cle: "conseils", titre: "CONSEILS DONNÉS", commandes: ["conseil", "conseils", "recommandation", "recommandations"],
+    mots: ["conseil", "boire", "eviter", "recommand", "explique", "informe", "avise", "hydrat", "repos", "appliquer", "prendre avec", "ne pas"] },
+  { cle: "plan", titre: "PLAN ET SUIVI", commandes: ["plan", "suivi", "suivis"],
+    mots: ["suivi", "rappel", "revoir", "retour", "rendez-vous", "rdv", "referer", "refere", "consulter", "urgence", "prochain", "prescrit", "cesser", "arreter", "continuer"] },
+  { cle: "autres", titre: "AUTRES", commandes: ["autre", "autres", "note", "notes"], mots: [] }
+];
+const normNote = t => sansAccents(" " + t.toLowerCase() + " ").replace(/['’]/g, " ");
+function sectionPourCommande(mot){
+  const m = sansAccents(mot.toLowerCase());
+  return SECTIONS_NOTES.find(sec => sec.commandes.some(c => m.startsWith(c)));
+}
+function contientMedicament(phrase){
+  return phrase.split(/[\s,.;:!?()]+/).some(m => m.length >= 4 && DICO.some(d => d.cle === cleSon(m)));
+}
+function classerPhrase(phrase){
+  const n = normNote(phrase);
+  const ordre = ["motif", "antecedents", "plan", "conseils", "evaluation", "medicaments", "symptomes"];
+  for (const cle of ordre) {
+    const sec = SECTIONS_NOTES.find(x => x.cle === cle);
+    if (sec.mots.some(k => n.includes(k))) return sec;
+    if (cle === "medicaments" && contientMedicament(phrase)) return sec;
+  }
+  return SECTIONS_NOTES.find(x => x.cle === "autres");
+}
+function reorganiserNotes(texte){
+  const groupes = new Map(SECTIONS_NOTES.map(s => [s.cle, []]));
+  let courante = null; // section imposée par une commande vocale ou un titre
+  const titres = new Map(SECTIONS_NOTES.map(s => [sansAccents(s.titre.toLowerCase()), s]));
+  // découpe en lignes puis en phrases
+  const morceaux = texte.split(/\n+/).flatMap(l => l.split(/(?<=[.!?])\s+/));
+  for (let m of morceaux) {
+    m = m.replace(/^\s*[-•]\s*/, "").trim(); if (!m) continue;
+    const t = sansAccents(m.toLowerCase()).replace(/\s*:\s*$/, "");
+    if (titres.has(t)) { courante = titres.get(t); continue; } // titre d'une réorganisation précédente
+    // commandes vocales dans la phrase : « section conseils … »
+    const parts = m.split(/\b(?:nouvelle\s+)?section\s+(?:(?:des|du|de la|de|la|les|le)\s+)?([\p{L}-]+)\s*[:,.]?\s*/iu);
+    // parts = [avant, motCommande1, après1, motCommande2, après2, …]
+    const ajouter = (txt, sec) => { txt = txt.trim().replace(/^[,.;:]\s*/, ""); if (txt) groupes.get((sec || classerPhrase(txt)).cle).push(txt.charAt(0).toUpperCase() + txt.slice(1)); };
+    ajouter(parts[0], courante);
+    for (let k = 1; k < parts.length; k += 2) {
+      const sec = sectionPourCommande(parts[k]);
+      if (sec) { courante = sec; ajouter(parts[k + 1], courante); }
+      else ajouter("section " + parts[k] + " " + parts[k + 1], courante);
+    }
+  }
+  return SECTIONS_NOTES.filter(s => groupes.get(s.cle).length)
+    .map(s => s.titre + " :\n" + groupes.get(s.cle).map(p => "- " + p).join("\n")).join("\n\n");
 }

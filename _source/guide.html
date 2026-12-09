@@ -63,6 +63,8 @@
   .doc textarea:focus{outline:none;border-color:var(--info)}
   .doc-interim{min-height:22px;color:var(--muted);font-style:italic;font-size:15px;margin-top:6px}
   .doc .nav{margin-top:8px}
+  .astuces{margin-top:10px}
+  .astuces summary{cursor:pointer;font-weight:700;color:var(--info)}
   .btn.enregistre{background:var(--stop);color:#fff;border-color:var(--stop);animation:clignote 1.2s ease-in-out infinite}
   @keyframes clignote{50%{opacity:.7}}
   .tel-zone{margin-top:12px;padding:14px;border:2px dashed var(--info);border-radius:12px;background:#fff;text-align:center}
@@ -856,15 +858,36 @@ function priseDeNotes(){
         <div id="telZone" class="tel-zone" hidden></div>
         <div class="nav">
           <button class="btn" id="docTel">📱 Dicter avec mon téléphone</button>
+          <button class="btn" id="docOrganiser">🧩 Réorganiser</button>
+          <button class="btn" id="docOriginal" hidden>↩ Texte original</button>
           <button class="btn primary" id="docCopier">📋 Copier les notes</button>
           <button class="btn" id="docEffacer">🗑 Effacer</button>
         </div>
+        <details class="astuces"><summary>🧩 Réorganiser : comment ça marche</summary>
+          <p class="help">« Réorganiser » range chaque phrase dans une section : Motif, Symptômes, Antécédents et allergies,
+          Médicaments, Évaluation, Conseils donnés, Plan et suivi (ou Autres). On peut corriger le résultat avant de copier.</p>
+          <p class="help">Pour choisir la section en parlant, dites par exemple <b>« section conseils »</b> : tout ce qui suit va dans
+          Conseils, jusqu'à la prochaine commande. Commandes : section motif, symptômes, antécédents (ou allergies),
+          médicaments, évaluation, conseils, plan (ou suivi), autres.</p>
+        </details>
         <p class="help" id="docInfo">Les notes ne sont pas enregistrées dans le guide : elles s'effacent en quittant la page. Pensez à les copier.</p>
       </div>
     </div>`;
   const zone = document.getElementById("docTexte");
   document.getElementById("docTel").onclick = demarrerTelephone;
-  document.getElementById("docEffacer").onclick = () => { zone.value = ""; zone.focus(); };
+  document.getElementById("docEffacer").onclick = () => { zone.value = ""; texteOriginal = null; document.getElementById("docOriginal").hidden = true; zone.focus(); };
+  // Réorganiser en sections (local, sans IA) ; « Texte original » revient au texte d'avant
+  let texteOriginal = null;
+  document.getElementById("docOrganiser").onclick = () => {
+    if (!zone.value.trim()) { zone.focus(); return; }
+    if (texteOriginal === null) texteOriginal = zone.value;
+    zone.value = reorganiserNotes(zone.value);
+    document.getElementById("docOriginal").hidden = false;
+  };
+  document.getElementById("docOriginal").onclick = () => {
+    if (texteOriginal !== null) zone.value = texteOriginal;
+    texteOriginal = null; document.getElementById("docOriginal").hidden = true;
+  };
   document.getElementById("docCopier").onclick = () => {
     const bouton = document.getElementById("docCopier");
     const texte = zone.value.trim();
