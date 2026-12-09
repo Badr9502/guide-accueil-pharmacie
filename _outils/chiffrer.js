@@ -4,7 +4,14 @@ const fs = require("fs"), crypto = require("crypto");
 const [,, src, dst] = process.argv;
 const mdp = process.env.MOTDEPASSE;
 if (!mdp || mdp.length < 8) { console.error("MOTDEPASSE manquant (8 caractères min.)"); process.exit(1); }
-const html = fs.readFileSync(src, "utf8");
+const path = require("path");
+let html = fs.readFileSync(src, "utf8");
+// dictee.js est intégré dans la page chiffrée : le guide ne dépend plus d'un fichier qui pourrait arriver en retard
+const balise = '<script src="dictee.js"></script>';
+if (html.includes(balise)) {
+  const js = fs.readFileSync(path.join(path.dirname(src), "..", "dictee.js"), "utf8").replace(/<\/script/gi, "<\\/script");
+  html = html.replace(balise, () => "<script>\n" + js + "\n</script>"); // fonction : évite que « $& » soit interprété
+}
 const sel = crypto.randomBytes(16), iv = crypto.randomBytes(12), ITER = 600000;
 const cle = crypto.pbkdf2Sync(mdp, sel, ITER, 32, "sha256");
 const c = crypto.createCipheriv("aes-256-gcm", cle, iv);
@@ -37,10 +44,14 @@ const page = `<!DOCTYPE html>
 const D = { sel: "${b64(sel)}", iv: "${b64(iv)}", ct: "${b64(ct)}", iter: ${ITER} };
 const deb = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 const CLE_STOCKEE = "guideCle";
+let ouvert = false;
 async function ouvrir(cleBrute){
   const cle = await crypto.subtle.importKey("raw", cleBrute, "AES-GCM", false, ["decrypt"]);
   const clair = await crypto.subtle.decrypt({ name: "AES-GCM", iv: deb(D.iv) }, cle, deb(D.ct));
   const html = new TextDecoder().decode(clair);
+  // Remplacer la page seulement quand elle est complètement chargée (sinon le guide s'ajoute dessous)
+  if (document.readyState !== "complete") await new Promise(r => window.addEventListener("load", r, { once: true }));
+  if (ouvert) return; ouvert = true;
   document.open(); document.write(html); document.close();
 }
 async function deriver(mdp){
