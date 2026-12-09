@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide d'accueil – Techniciens</title>
+<meta name="theme-color" content="#0b6e4f">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Guide Accueil">
+<style>
+  :root{
+    --bg:#f4f6f8; --card:#fff; --text:#1d2733; --muted:#5b6775; --border:#d9dee4;
+    --brand:#0b6e4f; --brand-2:#e6f3ee;
+    --ok:#0b6e4f; --ok-bg:#e6f3ee;
+    --warn:#a35a00; --warn-bg:#fff3e0;
+    --stop:#b3261e; --stop-bg:#fdeceb;
+    --info:#1f5fa8; --info-bg:#e8f0fb;
+    --p1:#b3261e; --p2:#c26a00; --p3:#1f5fa8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:18px;line-height:1.45}
+  header{z-index:6 !important;background:var(--brand);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+  header .pl{display:inline-block;background:#fff;color:var(--brand);font-weight:800;font-size:15px;letter-spacing:.03em;
+    padding:3px 9px;border-radius:7px;margin-right:6px;vertical-align:middle}
+  .onglets{display:flex;gap:6px;padding:8px 14px 0;background:#e7efeb;border-bottom:2px solid var(--brand);position:relative;z-index:5}
+  .onglet{flex:1;max-width:260px;padding:10px 14px;font-size:17px;font-weight:700;color:var(--brand);background:#fff;
+    border:2px solid var(--brand);border-bottom:none;border-radius:10px 10px 0 0;cursor:pointer;opacity:.75}
+  .onglet.actif{background:var(--brand);color:#fff;opacity:1}
+  header h1{font-size:20px;margin:0;flex:1}
+  header button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:8px 14px;font-size:16px;cursor:pointer}
+  .legend{background:#fff;border-bottom:1px solid var(--border);padding:8px 20px;font-size:14px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  main{max-width:760px;margin:20px auto;padding:0 14px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:16px}
+  .step{color:var(--muted);font-size:15px;margin-bottom:6px}
+  h2{margin:0 0 10px;font-size:23px}
+  h3.section{font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:22px 0 10px}
+  .help{color:var(--muted);margin:0 0 16px}
+  .note{display:flex;gap:14px;align-items:center;background:#eaf2fd;border:2px solid #1f5fa8;border-left-width:10px;border-radius:12px;padding:14px 16px;font-size:18px;font-weight:600;color:#123f8c;margin:0 0 18px;box-shadow:0 2px 6px rgba(31,95,168,.15)}
+  .note svg{flex:none;width:52px;height:52px}
+  .note-ico{font-size:34px;flex:none}
+  .note-t{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#1f5fa8;margin-bottom:2px}
+  .fenetres{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  @media (max-width:640px){.fenetres{grid-template-columns:1fr}}
+  .fen{background:#fff;border:2px solid var(--ok);border-radius:12px;padding:12px 14px}
+  .fen.tel{border-color:var(--info);background:#f3f7fd}
+  .fen.tel h3{color:var(--info)}
+  .cases{display:grid;gap:8px;margin:0 0 18px}
+  .cases label{display:flex;gap:12px;align-items:center;padding:10px 12px;border:2px solid var(--border);border-radius:10px;cursor:pointer;background:#fff}
+  .cases input{width:24px;height:24px;flex:none;accent-color:var(--stop)}
+  .cases label:has(input:checked){border-color:var(--stop);background:var(--stop-bg);font-weight:600}
+  .zone-date{margin-top:14px;padding:14px;border:2px solid var(--brand);border-radius:12px;background:#fff;display:grid;gap:10px}
+  .zone-date[hidden]{display:none}
+  .zone-date input{font-size:19px;padding:10px 12px;border:2px solid #9aa5b1;border-radius:10px;max-width:260px}
+  .zone-date input.erreur{border-color:var(--stop)}
+  .zone-date .nav{margin-top:0}
+  .doc{margin-top:20px;padding:16px;border:2px solid var(--info);border-radius:12px;background:#f3f7fd}
+  .doc h3{margin:0 0 10px;color:var(--info);font-size:19px}
+  .doc textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:2px solid #9aa5b1;border-radius:10px;resize:vertical;background:#fff}
+  .doc textarea:focus{outline:none;border-color:var(--info)}
+  .doc-interim{min-height:22px;color:var(--muted);font-style:italic;font-size:15px;margin-top:6px}
+  .doc .nav{margin-top:8px}
+  .btn.enregistre{background:var(--stop);color:#fff;border-color:var(--stop);animation:clignote 1.2s ease-in-out infinite}
+  @keyframes clignote{50%{opacity:.7}}
+  .tel-zone{margin-top:12px;padding:14px;border:2px dashed var(--info);border-radius:12px;background:#fff;text-align:center}
+  .tel-zone[hidden]{display:none}
+  .tel-qr svg{width:220px;height:220px}
+  .tel-ok{font-weight:700;color:var(--ok)}
+  .tel-page{text-align:center;display:grid;gap:12px}
+  .tel-page textarea{width:100%;font:inherit;font-size:17px;padding:10px;border:2px solid #9aa5b1;border-radius:10px}
+  .tel-statut{font-weight:700;margin:0}
+  .tel-micro{width:170px;height:170px;margin:6px auto;border-radius:50%;border:none;background:var(--brand);color:#fff;font-size:56px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+  .tel-micro span{font-size:15px;font-weight:700;margin-top:4px}
+  .tel-micro:disabled{background:#9aa5b1}
+  .tel-micro.enregistre{background:var(--stop)}
+  .tel-page .actions{text-align:left}
+  .tel-page .mot{font:inherit;background:none;border:none;padding:1px 2px;margin:0;border-radius:5px;cursor:pointer;color:inherit;text-decoration:underline dotted #9aa5b1}
+  .tel-page .mot.choisi{background:#fff3c4;outline:2px solid var(--warn);text-decoration:none}
+  .panneau-corr{border:2px solid var(--warn);background:var(--warn-bg);border-radius:12px;padding:12px;margin:6px 0 10px;text-align:left;list-style:none}
+  .panneau-corr[hidden]{display:none}
+  .panneau-corr p{margin:0 0 8px}
+  .panneau-corr input{width:100%;font-size:17px;padding:10px;border:2px solid #9aa5b1;border-radius:10px;margin:8px 0}
+  .sugg{display:flex;flex-wrap:wrap;gap:6px}
+  .appris{text-align:left;margin-top:8px}
+  .appris summary{font-weight:700;cursor:pointer;color:var(--info)}
+  .btn.petit{padding:2px 8px;font-size:14px}
+  .tel-page .corr{font-size:14px;color:var(--info);margin-top:2px}
+  .fen-intro{margin:14px 0 0;font-weight:700;color:var(--muted);font-size:16px}
+  .fen h3{margin:0 0 4px;font-size:18px;color:var(--ok)}
+  .fen .sous{font-size:15px;color:var(--muted);font-weight:600}
+  .fen .actions{margin-top:8px;font-size:17px}
+  .badge.big{font-size:18px;padding:8px 16px;margin-bottom:6px}
+  ul.list{margin:0 0 18px;padding-left:22px}
+  ul.list li{margin:4px 0}
+  .options{display:grid;gap:12px}
+  .opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:16px 18px;font-size:19px;font-weight:600;color:var(--brand);border-radius:12px;border:2px solid var(--brand);background:var(--brand-2);cursor:pointer;box-shadow:0 2px 0 rgba(11,110,79,.25)}
+  .opt::after{content:"›";font-size:28px;line-height:1}
+  .opt:hover,.opt:focus-visible{background:var(--brand);color:#fff;outline:none}
+  .opt .lbl{flex:1}
+  .opt.grey{color:var(--text);border-color:#9aa5b1;background:#eef1f4;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+  .opt.grey:hover,.opt.grey:focus-visible{background:#5b6775;color:#fff}
+  .opt.red{color:var(--stop);border-color:var(--stop);background:var(--stop-bg);box-shadow:0 2px 0 rgba(179,38,30,.2)}
+  .opt.red:hover,.opt.red:focus-visible{background:var(--stop);color:#fff}
+  .pbadge{flex:none;font-size:14px;font-weight:700;color:#fff;border-radius:999px;padding:3px 10px}
+  .pbadge.P1{background:var(--p1)} .pbadge.P2{background:var(--p2)} .pbadge.P3{background:var(--p3)} .pbadge.NA{background:#8a949e}
+  .search{width:100%;font-size:19px;padding:14px 16px;border-radius:12px;border:2px solid #9aa5b1;margin-bottom:6px}
+  .search:focus{outline:none;border-color:var(--brand)}
+  .small{font-size:14px;color:var(--muted);font-weight:400;display:block}
+  .result{border-left:8px solid}
+  .result.ok{border-color:var(--ok);background:var(--ok-bg)}
+  .result.warn{border-color:var(--warn);background:var(--warn-bg)}
+  .result.stop{border-color:var(--stop);background:var(--stop-bg)}
+  .result.info{border-color:var(--info);background:var(--info-bg)}
+  .badge{display:inline-block;font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px;color:#fff;margin-bottom:10px}
+  .ok .badge{background:var(--ok)} .warn .badge{background:var(--warn)} .stop .badge{background:var(--stop)} .info .badge{background:var(--info)}
+  .facts{background:#fff;border:1px solid var(--border);border-radius:10px;padding:4px 16px;margin:14px 0}
+  .facts div{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #eef1f4;font-size:17px}
+  .facts div:last-child{border-bottom:0}
+  .facts b{min-width:150px;color:var(--muted);font-weight:600}
+  .actions{list-style:disc;padding-left:26px;margin:14px 0 0}
+  .actions li{margin:8px 0;padding-left:4px}
+  .nav{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .btn{padding:10px 16px;font-size:16px;font-weight:600;color:var(--text);border-radius:8px;border:2px solid #9aa5b1;background:#eef1f4;cursor:pointer}
+  .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .recap{margin-top:16px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 16px;font-size:16px}
+  .recap h4{margin:0 0 6px;font-size:15px;color:var(--muted)}
+  .recap ol{margin:0;padding-left:20px}
+  .empty{color:var(--muted);padding:8px 2px}
+  .version{display:inline-block;margin-top:6px;font-weight:600}
+  /* Hot-dog mascotte */
+  #hotdog{position:fixed;left:0;bottom:6px;width:100%;height:140px;pointer-events:none;z-index:20;overflow:hidden}
+  #hotdog.cache{display:none}
+  .hd-marche{position:absolute;bottom:0;display:flex;align-items:flex-end;gap:6px;animation:hd-traverse 26s linear infinite}
+  .bb-corps{animation:hd-rebond .5s ease-in-out infinite}
+  .bb-jambe{transform-box:fill-box;transform-origin:50% 0;animation:hd-pas .5s ease-in-out infinite alternate}
+  .bb-jambe.j2{animation-direction:alternate-reverse}
+  .bb-bras-arr{transform-box:fill-box;transform-origin:70% 0;animation:bb-balance .5s ease-in-out infinite alternate}
+  .bb-bras-av{transform-box:fill-box;transform-origin:30% 0;animation:bb-balance .5s ease-in-out infinite alternate-reverse}
+  .bb-tete{transform-box:fill-box;transform-origin:20% 80%;animation:bb-tete 1s ease-in-out infinite alternate}
+  .bb-nom{transform-box:fill-box;transform-origin:center;animation:hd-contre 26s linear infinite}
+  @keyframes bb-balance{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+  @keyframes bb-tete{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+  .bobby{width:84px;height:84px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.3);object-fit:cover;
+    animation:bobby-pas .6s ease-in-out infinite, hd-contre 26s linear infinite;transform-origin:50% 100%}
+  @keyframes bobby-pas{0%,100%{margin-bottom:0;rotate:-4deg}50%{margin-bottom:6px;rotate:4deg}}
+  .ch-nom{transform-box:fill-box;transform-origin:center;animation:hd-contre 26s linear infinite}
+  @keyframes hd-contre{0%,49.99%{transform:scaleX(1)}50%,100%{transform:scaleX(-1)}}
+  .ch-corps{animation:hd-rebond .6s ease-in-out infinite;animation-delay:.15s}
+  .ch-patte{transform-box:fill-box;transform-origin:50% 0;animation:hd-pas .6s ease-in-out infinite alternate}
+  .ch-patte.p2{animation-direction:alternate-reverse}
+  .ch-queue{transform-box:fill-box;transform-origin:50% 0;animation:hd-salut .8s ease-in-out infinite alternate}
+  /* Hiéroglyphes sur les côtés */
+  .hiero{position:fixed;top:0;bottom:0;width:46px;z-index:0;pointer-events:none;overflow:hidden;
+    font-family:"Noto Sans Egyptian Hieroglyphs","Segoe UI Historic",sans-serif;font-size:30px;line-height:1.35;
+    color:#b8862b;opacity:.55;text-align:center;word-break:break-all;padding-top:8px;
+    background:linear-gradient(90deg,#f6e7c1,#efd9a2);border-color:#c9a14a;border-style:double;border-width:0}
+  .hiero.gauche{left:0;border-right-width:4px}
+  .hiero.droite{right:0;border-left-width:4px}
+  main{position:relative;z-index:1}
+  @media (max-width:860px){.hiero{width:14px;font-size:11px;opacity:.6}}
+  .hd-corps{animation:hd-rebond .5s ease-in-out infinite;transform-origin:60px 80px}
+  .hd-jambe{transform-box:fill-box;transform-origin:50% 0;animation:hd-pas .5s ease-in-out infinite alternate}
+  .hd-jambe.j2{animation-direction:alternate-reverse}
+  .hd-bras{transform-box:fill-box;transform-origin:0 100%;animation:hd-salut 1s ease-in-out infinite alternate}
+  @keyframes hd-traverse{0%{left:-240px;transform:scaleX(1)}49.99%{left:calc(100% + 10px);transform:scaleX(1)}
+    50%{left:calc(100% + 10px);transform:scaleX(-1)}100%{left:-240px;transform:scaleX(-1)}}
+  @keyframes hd-rebond{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  @keyframes hd-pas{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+  @keyframes hd-salut{from{transform:rotate(-10deg)}to{transform:rotate(25deg)}}
+  @media (prefers-reduced-motion:reduce){.hd-marche{left:10px;animation:none}.hd-corps,.hd-jambe,.hd-bras,.ch-corps,.ch-patte,.ch-queue,.ch-nom,.bobby,.bb-corps,.bb-jambe,.bb-bras-arr,.bb-bras-av,.bb-tete,.bb-nom{animation:none}}
+  .qdn-lien{color:var(--brand);font-weight:700;text-decoration:none}
+  .qdn-lien:hover{text-decoration:underline}
+  .qdn-point{display:inline-block;margin-left:6px;background:var(--stop);color:#fff;font-size:11px;font-weight:700;
+    padding:2px 7px;border-radius:999px;vertical-align:middle;text-transform:uppercase}
+  .qdn-point[hidden]{display:none}
+  .suggestion-btn{display:inline-block;margin-top:10px;background:#fff;border:2px solid var(--brand);color:var(--brand);
+    border-radius:999px;padding:7px 16px;font-size:15px;font-weight:700;text-decoration:none}
+  .suggestion-btn:hover{background:var(--brand);color:#fff}
+  .hotdog-btn{margin-top:8px;background:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted);cursor:pointer}
+  .disclaimer{margin-bottom:90px !important;}
+  .disclaimer{color:var(--muted);font-size:14px;margin:10px 14px 30px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="pl">PL 67</span> Guide d'accueil – Techniciens</h1>
+  <button id="homeBtn" type="button">Accueil</button>
+</header>
+<nav class="onglets">
+  <button type="button" id="ongletPL" class="onglet actif">Conditions PL 67</button>
+  <button type="button" id="ongletProlong" class="onglet">Prolongation</button>
+  <button type="button" id="ongletPharm" class="onglet">Pharmacien</button>
+</nav>
+<div class="legend" id="legende">
+  <span><span class="pbadge P1">P1</span> Le jour même</span>
+  <span><span class="pbadge P2">P2</span> 1 à 2 jours</span>
+  <span><span class="pbadge P3">P3</span> 3 à 5 jours</span>
+</div>
+<div class="hiero gauche" aria-hidden="true"></div>
+<div class="hiero droite" aria-hidden="true"></div>
+<main id="app"></main>
+<p class="disclaimer">Outil de triage interne (PL67). Il ne remplace pas le jugement du pharmacien.<br><span class="version">Version du <span id="version"></span></span>
+  · <a href="#" id="quoiDeNeuf" class="qdn-lien">✨ Quoi de neuf ?<span id="qdnPoint" class="qdn-point" hidden>Nouveau</span></a>
+  <br><a id="suggestion" class="suggestion-btn" href="#">💬 Suggérer une amélioration</a>
+  <br><button type="button" id="hotdogBtn" class="hotdog-btn"></button></p>
+<!-- Mascotte : hot-dog qui se promène (ne bloque jamais les clics) -->
+<div id="hotdog" aria-hidden="true">
+  <div class="hd-marche">
+    <!-- Bobby le chameau : debout, en sarrau, lunettes fumées -->
+    <svg class="bobby-svg" viewBox="0 0 140 172" width="108" height="133">
+      <defs>
+        <linearGradient id="bbFourrure" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2ad70"/><stop offset="1" stop-color="#b5763a"/></linearGradient>
+        <radialGradient id="bbMuseau" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#f0c48e"/><stop offset="1" stop-color="#d49a5c"/></radialGradient>
+        <linearGradient id="bbSarrau" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe2e8"/></linearGradient>
+        <linearGradient id="bbPantalon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3756"/><stop offset="1" stop-color="#161e35"/></linearGradient>
+        <linearGradient id="bbVerre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset=".5" stop-color="#0d0f12"/><stop offset="1" stop-color="#22262c"/></linearGradient>
+      </defs>
+      <g class="bb-corps" stroke-linejoin="round" stroke-linecap="round">
+        <!-- jambes -->
+        <g class="bb-jambe j1"><rect x="46" y="128" width="13" height="30" rx="6" fill="url(#bbPantalon)" stroke="#0e1426" stroke-width="1.2"/>
+          <path d="M43 158 q2 -7 12 -6 q10 0 12 6 z" fill="#3a2414" stroke="#1d1209" stroke-width="1.2"/><path d="M50 154 q4 -1 8 0" stroke="#7a5236" stroke-width="1.2" fill="none"/></g>
+        <g class="bb-jambe j2"><rect x="67" y="128" width="13" height="30" rx="6" fill="url(#bbPantalon)" stroke="#0e1426" stroke-width="1.2"/>
+          <path d="M64 158 q2 -7 12 -6 q10 0 12 6 z" fill="#3a2414" stroke="#1d1209" stroke-width="1.2"/><path d="M71 154 q4 -1 8 0" stroke="#7a5236" stroke-width="1.2" fill="none"/></g>
+        <!-- bras arrière + porte-documents -->
+        <g class="bb-bras-arr">
+          <path d="M46 84 Q34 106 40 124" stroke="#9aa1ad" stroke-width="17" fill="none"/>
+          <path d="M46 84 Q34 106 40 124" stroke="url(#bbSarrau)" stroke-width="14" fill="none"/>
+          <g transform="rotate(-14 38 126)">
+            <rect x="24" y="110" width="25" height="32" rx="3" fill="#1c1c1e" stroke="#000" stroke-width="1"/>
+            <rect x="31" y="106" width="11" height="7" rx="2" fill="#c9ccd3" stroke="#6b7280" stroke-width=".8"/>
+            <path d="M28 120 h17" stroke="#3a3a3e" stroke-width="1"/>
+          </g>
+          <ellipse cx="41" cy="126" rx="7" ry="6.5" fill="url(#bbFourrure)" stroke="#6b3f1c" stroke-width="1.2"/>
+        </g>
+        <!-- sarrau -->
+        <path d="M40 76 Q63 66 88 76 L95 132 Q63 140 32 132 Z" fill="url(#bbSarrau)" stroke="#8f96a3" stroke-width="1.4"/>
+        <path d="M63 106 L63 134" stroke="#b8bec9" stroke-width="1.4"/>
+        <path d="M36 118 q10 4 22 3" stroke="#c9ced8" stroke-width="1.2" fill="none"/>
+        <!-- polo marine + col -->
+        <path d="M52 74 L63 100 L74 74 Z" fill="#1f2a44" stroke="#0e1426" stroke-width="1"/>
+        <path d="M54 74 l5 7 l4 -5 l4 5 l5 -7" fill="#2c3a5e" stroke="#0e1426" stroke-width="1"/>
+        <!-- revers -->
+        <path d="M50 74 L62 104 L55 108 L43 79 Z" fill="#f1f2f5" stroke="#8f96a3" stroke-width="1.2"/>
+        <path d="M76 74 L64 104 L71 108 L83 79 Z" fill="#f1f2f5" stroke="#8f96a3" stroke-width="1.2"/>
+        <circle cx="58" cy="116" r="1.8" fill="#c3c8d1" stroke="#8f96a3" stroke-width=".6"/><circle cx="58" cy="126" r="1.8" fill="#c3c8d1" stroke="#8f96a3" stroke-width=".6"/>
+        <!-- poche, crayon, porte-nom -->
+        <path d="M68 108 h17 v13 q-8.5 3 -17 0 z" fill="#eceef2" stroke="#8f96a3" stroke-width="1.1"/>
+        <rect x="80" y="102" width="2.4" height="9" rx="1" fill="#1f3f8a"/>
+        <g class="bb-nom">
+          <rect x="59" y="92" width="27" height="10.5" rx="2.5" fill="#fff" stroke="#6b7280" stroke-width=".9"/>
+          <text x="70.5" y="99.8" text-anchor="middle" font-size="6.6" font-weight="800" font-style="italic" fill="#1f3f8a" font-family="system-ui,sans-serif">Bobby</text>
+          <path d="M82.3 96.2 c.9-1.4 2.6-.5 1.8.8 l-1.8 1.8 l-1.8-1.8 c-.8-1.3.9-2.2 1.8-.8z" fill="#d0021b"/>
+        </g>
+        <!-- bras avant -->
+        <g class="bb-bras-av">
+          <path d="M89 80 Q104 98 100 118" stroke="#9aa1ad" stroke-width="16" fill="none"/>
+          <path d="M89 80 Q104 98 100 118" stroke="url(#bbSarrau)" stroke-width="13" fill="none"/>
+          <ellipse cx="100" cy="123" rx="6.5" ry="6" fill="url(#bbFourrure)" stroke="#6b3f1c" stroke-width="1.2"/>
+          <path d="M96 126 q4 2 8 0" stroke="#8a5428" stroke-width="1" fill="none"/>
+        </g>
+        <!-- cou -->
+        <path d="M55 77 Q52 52 66 36 L84 40 Q72 56 73 77 Z" fill="url(#bbFourrure)" stroke="#6b3f1c" stroke-width="1.3"/>
+        <path d="M62 70 q-2 -12 4 -22" stroke="#e8b984" stroke-width="2" fill="none" opacity=".7"/>
+        <!-- tête -->
+        <g class="bb-tete">
+          <!-- oreilles -->
+          <path d="M58 26 q-12 -10 -8 -16 q7 3 13 12 z" fill="#c4874a" stroke="#6b3f1c" stroke-width="1.2"/>
+          <path d="M57 22 q-5 -5 -4 -9 q4 2 7 7 z" fill="#e8a8a0"/>
+          <!-- crâne -->
+          <path d="M58 32 q-2 -18 18 -20 q18 -1 22 14 q2 8 -4 14 L66 46 q-8 -4 -8 -14 z" fill="url(#bbFourrure)" stroke="#6b3f1c" stroke-width="1.3"/>
+          <!-- museau -->
+          <path d="M80 30 q14 -4 24 2 q7 5 4 13 q-4 9 -18 9 q-12 0 -16 -8 q-3 -10 6 -16 z" fill="url(#bbMuseau)" stroke="#6b3f1c" stroke-width="1.3"/>
+          <ellipse cx="103" cy="35" rx="2" ry="1.4" fill="#4a2a12"/>
+          <!-- sourire en coin -->
+          <path d="M84 45 q10 6 20 -3" stroke="#4a2a12" stroke-width="2" fill="none"/>
+          <path d="M104 42 q2 -1 2 -3" stroke="#4a2a12" stroke-width="1.6" fill="none"/>
+          <path d="M86 47 q8 3 15 -1" stroke="#f6d8b0" stroke-width="1.4" fill="none" opacity=".8"/>
+          <!-- touffe de poils -->
+          <path d="M64 16 l2 -12 l4 8 l3 -12 l3 10 l5 -11 l1 11 l6 -8 l-1 10 l7 -4 l-4 9 z" fill="#9a5726" stroke="#5a3214" stroke-width="1.2"/>
+          <path d="M70 12 l2 -6 M77 11 l2 -7 M84 12 l3 -5" stroke="#c27a3c" stroke-width="1.3"/>
+          <!-- sourcils -->
+          <path d="M66 20 q6 -3 13 -1" stroke="#4a2a12" stroke-width="2.6" fill="none"/>
+          <path d="M84 19 q6 -2 11 1" stroke="#4a2a12" stroke-width="2.6" fill="none"/>
+          <!-- lunettes fumées -->
+          <path d="M64 24 h16 q1.5 10 -7 10 q-9 0 -9 -10 z" fill="url(#bbVerre)" stroke="#000" stroke-width="1.4"/>
+          <path d="M83 23 h14 q1.5 9 -6 9 q-8 0 -8 -9 z" fill="url(#bbVerre)" stroke="#000" stroke-width="1.4"/>
+          <path d="M80 25 q1.5 -1.5 3 0" stroke="#000" stroke-width="2" fill="none"/>
+          <path d="M64 25 l-7 -2" stroke="#000" stroke-width="2.2"/>
+          <path d="M67 27 l5 -1.5" stroke="#9aa3ad" stroke-width="1.4"/><path d="M86 26 l4 -1.2" stroke="#9aa3ad" stroke-width="1.2"/>
+        </g>
+      </g>
+    </svg>
+    <svg viewBox="0 0 120 90" width="96" height="72">
+      <g class="hd-corps">
+        <!-- jambes -->
+        <g class="hd-jambe j1"><rect x="38" y="58" width="6" height="22" rx="3" fill="#7a4a1e"/><ellipse cx="44" cy="81" rx="8" ry="4" fill="#3b2410"/></g>
+        <g class="hd-jambe j2"><rect x="74" y="58" width="6" height="22" rx="3" fill="#7a4a1e"/><ellipse cx="80" cy="81" rx="8" ry="4" fill="#3b2410"/></g>
+        <!-- pain arrière -->
+        <path d="M10 42 Q60 22 110 42 L110 52 Q60 40 10 52 Z" fill="#e3a857"/>
+        <!-- saucisse -->
+        <rect x="4" y="36" width="112" height="20" rx="10" fill="#c0392b"/>
+        <path d="M14 42 q8 -6 16 0 t16 0 t16 0 t16 0 t16 0 t12 0" stroke="#f4d03f" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <!-- pain avant -->
+        <path d="M8 50 Q60 74 112 50 L112 56 Q60 80 8 56 Z" fill="#f0c27b"/>
+        <!-- visage -->
+        <circle cx="94" cy="45" r="5" fill="#fff"/><circle cx="95.5" cy="45" r="2.5" fill="#222"/>
+        <circle cx="82" cy="45" r="5" fill="#fff"/><circle cx="83.5" cy="45" r="2.5" fill="#222"/>
+        <path d="M84 53 q5 5 10 0" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- bras qui salue -->
+        <path class="hd-bras" d="M100 52 q10 -2 14 -12" stroke="#7a4a1e" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   DONNÉES — tableau PL67
+   Format d'une condition : [nom, priorité, patient sur place, options]
+     priorité         : "P1" | "P2" | "P3" | null (non précisée)
+     patient sur place : "O" (oui) | "N" (non / sur rendez-vous)
+     options :
+       si    : exception qui fait passer le patient « sur place »
+               (voir EXCEPTIONS plus bas)
+       inf   : "oui"   -> RDV avec l'infirmière
+               "suivi" -> RDV infirmière si un suivi est en cours
+               "si_possible" -> RDV infirmière, sinon sur place
+       suivi : délai du prochain suivi
+       delai : délai idéal (ex. voyage)
+       darwin: (non utilisé pour le moment)
+       arbre : questions sur mesure (ex. infection urinaire)
+   ===================================================================== */
+// Date de la version : à changer à chaque mise à jour du guide
+const VERSION = "3 décembre 2026";
+
+/* QUOI DE NEUF ? — ajouter les changements en haut de la liste à chaque mise à jour */
+const NOUVEAUTES = [
+  { date: "3 décembre 2026", items: [
+    "Nouvelle page « Quoi de neuf ? » pour voir les derniers changements du guide."
+  ]},
+  { date: "2 décembre 2026", items: [
+    "Nouvel onglet « Prolongation » : quelques questions, puis la durée à faire (3 mois, ou 1 mois seulement pour un médicament contrôlé, narcotique ou benzodiazépine).",
+    "Prolongation : on peut écrire la date du rendez-vous et de la prise de sang quand on répond Oui.",
+    "Prolongation : bouton « Copier le résumé » à coller en 34 dans le dossier patient."
+  ]},
+  { date: "1er décembre 2026", items: [
+    "Bouton « 📋 Copier le résumé » sur tous les écrans de résultat.",
+    "« ⭐ Conditions fréquentes » en haut de l'accueil : elles s'adaptent à ce que chaque poste utilise.",
+    "Empego : on envoie maintenant le formulaire au patient (au lieu de le remplir).",
+    "Ajustement Rx urgent, patient au téléphone : retour du pharmacien le jour même.",
+    "Infection urinaire de plus de 5 ans : l'infirmière fait un retour le jour même.",
+    "Bouton « 💬 Suggérer une amélioration » en bas de page : ouvre un formulaire déjà rempli.",
+    "Étiquette « PL 67 » dans l'en-tête et date de la version en bas de page.",
+    "Écrans avec l'infirmière simplifiés (sans doublons).",
+    "Hot-dog et Bobby le chameau : cachés par défaut, bouton en bas de page pour les afficher. 🌭🐪"
+  ]}
+];
+const PRIORITES = { P1: "Le jour même", P2: "Dans 1 à 2 jours", P3: "Dans 3 à 5 jours" };
+
+const EXCEPTIONS = {
+  rx_due: "La prescription (Rx) est-elle due aujourd'hui ?",
+  rx_due_urgent: "Situation urgente (hypoglycémies ++ ou hyperglycémies ++) OU prescription (Rx) due aujourd'hui ?",
+  mvl: "Un conseil sur un médicament en vente libre (MVL) suffit-il au patient ?",
+};
+
+const AJUST = { si: "rx_due", inf: "suivi" };
+
+const CATEGORIES = [
+  { nom: "Ajout Rx ou substitution Rx non tolérée",
+    note: "Panier bleu pâle dans la chute pour le lendemain.", panier: "#9cc8f0",
+    pre: "mdf",
+    conds: [
+      ["Diabète diagnostiqué", "P3", "N"],
+      ["Dyslipidémie (cholestérol) diagnostiquée", "P3", "N"],
+      ["HTA diagnostiquée", "P3", "N"],
+      ["Migraine diagnostiquée et sous traitement de triptan (ajout prophylaxie 1re ligne)", "P3", "N"]
+    ]},
+  { nom: "Ajustement Rx",
+    note: "Panier bleu foncé avec délai idem aux « passeras » – proposer SNP ou appeler lorsque prêt.", panier: "#123f8c",
+    conds: [
+      ["Ajustement Rx diabète", "P3", "N", { ...AJUST, si: "rx_due_urgent" }],
+      ["Ajustement Rx dépression / anxiété", "P3", "N", AJUST],
+      ["Ajustement Rx douleur chronique (ex. Lyrica)", "P3", "N", AJUST],
+      ["Ajustement Rx dyslipidémie", "P3", "N", AJUST],
+      ["Ajustement Rx HTA", "P3", "N", AJUST],
+      ["Ajustement Rx hypothyroïdie (Synthroid)", "P3", "N", AJUST],
+      ["Ajustement Rx migraine", "P3", "N", AJUST],
+      ["Ajustement Rx TDAH", "P3", "N", AJUST]
+    ]},
+  { nom: "Allergie", conds: [
+      ["EpiPen et Neffy (si allergie au dossier documentée, excluant administration urgente)", "P1", "O", { maj: "Mettre à jour le dossier (inscrire la nature de l'allergie pour laquelle le patient a besoin d'EpiPen / Neffy)" }]
+    ]},
+  { nom: "Bouche", conds: [
+      ["Aphtes buccaux (ulcère)", "P1", "O"],
+      ["Herpès labial (feu sauvage)", "P1", "O"],
+      ["Infection oro-pharyngée (muguet)", "P1", "O"]
+    ]},
+  { nom: "Contraception", conds: [
+      ["Contraception hormonale (prescrire 1 an si patiente < 21 ans, sinon 6 mois)", "P3", "N"],
+      ["Contraception orale d'urgence (COU)", "P1", "O"]
+    ]},
+  { nom: "Douleur", conds: [
+      ["Douleur légère à modérée", "P1", "O"],
+      ["Dysménorrhée (douleur menstruelle)", "P1", "O"]
+    ]},
+  { nom: "Gastro-intestinal", conds: [
+      ["Constipation", "P1", "O"],
+      ["Cytoprotection", "P2", "N"],
+      ["Dyspepsie (brûlure d'estomac et reflux)", "P1", "O"],
+      ["Enseignement colonoscopie", "P3", "N", { inf: "si_possible", empego: false }],
+      ["Hémorroïdes", "P1", "O"],
+      ["Nausées / vomissements de grossesse", "P1", "O"],
+      ["Nausées (si mal des transports : annexe II) / vomissements / diarrhées", "P1", "O"],
+      ["Oxyurose (vers)", "P1", "N", { maj: "Mettre à jour le dossier et le poids de tous les membres de la famille",
+        empego: "Envoyer le formulaire Empego au patient s'il est d'accord (à une seule personne)" }]
+    ]},
+  { nom: "Génital", conds: [
+      ["ITSS (partenaire asymptomatique)", "P1", "N", { confirme: "Le patient est-il un partenaire asymptomatique (aucun symptôme) ?",
+        refus: { badge: "Référer", titre: "Référer à un médecin, une infirmière spécialisée ou une clinique de santé sexuelle",
+          actions: ["Seuls les partenaires asymptomatiques sont pris en charge à la pharmacie"] } }],
+      ["Vaginite à levure", "P1", "O"],
+      ["Vaginose si condition connue et déjà traitée il y a moins de 2 ans", "P1", "O", { exclusion: {
+        question: "Avez-vous un nouveau partenaire depuis moins de 3 à 6 mois ?", aide: "Question à poser à la patiente.",
+        res: { badge: "Consulter un médecin", actions: ["Nouveau partenaire depuis moins de 3 à 6 mois : diriger la patiente vers un médecin"] } } }]
+    ]},
+  { nom: "Gorge", conds: [
+      ["Streptocoque groupe A (traitement et gestion de la douleur)", "P2", "N", { inf: "oui", titreInf: "Prendre un rendez-vous avec l'infirmière pour dépistage", rdvTexte: "Donner un rendez-vous avec l'infirmière et aviser des frais",
+        extra: "Le pharmacien peut conseiller sur place pour la douleur (MVL)" }]
+    ]},
+  { nom: "Infection voies respiratoires supérieures", conds: [
+      ["Influenza et COVID (traitement)", "P1", "O"],
+      ["Rhume (MVL)", "P1", "O"]
+    ]},
+  { nom: "Nez", conds: [
+      ["Rhinite allergique (cortico inhalé et ipratropium)", "P2", "N"]
+    ]},
+  { nom: "Œil", conds: [
+      ["Conjonctivite allergique", "P2", "N"],
+      ["Conjonctivite bactérienne", "P1", "O"]
+    ]},
+  { nom: "Oreille", conds: [
+      ["Irrigation de l'oreille", "P3", "N", { inf: "oui", empego: false }],
+      ["Otite externe (ex. otite du baigneur)", "P1", "O"]
+    ]},
+  { nom: "Peau", conds: [
+      ["Acné mineure", "P3", "N", { si: "mvl" }],
+      ["Candidose cutanée", "P2", "N", { si: "mvl" }],
+      ["Dermatite atopique (ex. eczéma)", "P2", "N", { si: "mvl" }],
+      ["Dermatite de contact (ex. timbres cutanés)", "P2", "N", { si: "mvl" }],
+      ["Dermatite séborrhéique", "P2", "N", { si: "mvl" }],
+      ["Érythème fessier", "P1", "O"],
+      ["Infection cutanée mineure (ex. impétigo, panaris)", "P2", "N", { si: "mvl" }],
+      ["Morsure de chat (prophylaxie)", "P1", "O", { urgence: { question: "La morsure date-t-elle de plus de 24 heures ?", oui: "Plus de 24 heures", non: "Moins de 24 heures" } }],
+      ["Mycose des plis (intertrigo)", "P2", "N", { si: "mvl" }],
+      ["Prophylaxie maladie de Lyme", "P1", "O"],
+      ["Onychomycose déjà diagnostiquée (infection fongique de l'ongle)", "P3", "N"],
+      ["Zona (traitement et soulagement de la douleur)", "P1", "O"],
+      ["Cellulite post-piqûre d'insecte (guêpe)", "P1", "N", { deuxFen: true }]
+    ]},
+  { nom: "Tabac", conds: [
+      ["Cessation tabagique", "P3", "N", { deuxFen: true }]
+    ]},
+  { nom: "Urinaire", conds: [
+      ["Infection urinaire", "P1", "O", { arbre: "infection_urinaire" }]
+    ]},
+  { nom: "Vitamines", conds: [
+      ["Calcium et vitamine D", "P3", "N", { deuxFen: true }],
+      ["Supplément vitaminique périnatal (ex. Materna)", "P3", "O"]
+    ]},
+  { nom: "Voyage", conds: [
+      ["Diarrhée du voyageur", null, "N", { inf: "oui", delai: "4 semaines min. avant le départ" }],
+      ["Prophylaxie mal des montagnes", null, "N", { inf: "oui", delai: "4 semaines min. avant le départ" }],
+      ["Prophylaxie paludisme (malaria)", null, "N", { inf: "oui", delai: "4 semaines min. avant le départ" }],
+      ["Santé voyage complet", null, "N", { inf: "oui", delai: "4 semaines min. avant le départ" }]
+    ]},
+  { nom: "Autres", conds: [
+      ["Pédiculose (poux)", "P1", "O"],
+      ["Prophylaxie antibiotique porteur de valve", "P1", "O"],
+      ["Prophylaxie post-exposition accidentelle VIH", "P1", "O"]
+    ]}
+];
+
+const NON_PRISES_EN_CHARGE = [
+  "Bronchite, pneumonie (prescrire antibiotique)",
+  "Cellulite (non liée à une piqûre d'insecte)",
+  "ITSS (traitement gonorrhée et chlamydia)",
+  "Otite moyenne (antibiotiques oraux)",
+  "Prophylaxie influenza",
+  "Sinusite (cortico nasal et traitement antibiotique)",
+  "Dysfonction érectile (prescrire 1er traitement : Viagra, Cialis, etc.)",
+  "Perte de poids, obésité (prescrire 1er traitement : Ozempic, Mounjaro, etc.)",
+  "Alopécie, perte de cheveux (prescrire 1er traitement : finastéride, minoxidil)"
+];
+
+/* MOTS-CLÉS pour la recherche ----------------------------------------
+   [partie du nom de la condition, "mots du quotidien que le patient peut dire"]
+   Pour ajouter des mots : les écrire dans la liste, séparés par des virgules. */
+const MOTS_CLES = [
+  ["Ajout Rx", ""],
+  ["diabète", "sucre, glycémie, insuline, metformine, hypoglycémie, hyperglycémie"],
+  ["Dyslipidémie", "cholestérol, statine, lipides, gras dans le sang"],
+  ["HTA", "pression, haute pression, tension, hypertension"],
+  ["Migraine", "mal de tête, céphalée, triptan"],
+  ["dépression", "déprime, stress, angoisse, antidépresseur, humeur, panique"],
+  ["douleur chronique", "lyrica, prégabaline, douleur nerveuse, fibromyalgie, neuropathie"],
+  ["hypothyroïdie", "thyroïde, synthroid, lévothyroxine, tsh"],
+  ["TDAH", "déficit d'attention, hyperactivité, concerta, vyvanse, ritalin"],
+  ["EpiPen", "allergie, anaphylaxie, auto-injecteur, épinéphrine, adrénaline, arachides, noix, abeille"],
+  ["Aphtes", "ulcère dans la bouche, plaie dans la bouche, bobo dans la bouche, lésion bouche"],
+  ["Herpès labial", "feu sauvage, bouton de fièvre, bouton sur la lèvre, lèvre"],
+  ["muguet", "candidose bouche, champignon bouche, langue blanche, plaques blanches"],
+  ["Contraception hormonale", "pilule, anovulant, contraceptif, timbre, anneau, stérilet"],
+  ["Contraception orale d'urgence", "pilule du lendemain, plan b, relation non protégée, condom brisé"],
+  ["Douleur légère", "mal, douleur, mal de dos, mal de tête, tylenol, advil, ibuprofène, acétaminophène, entorse"],
+  ["Dysménorrhée", "menstruations, règles, crampes menstruelles, mal de ventre"],
+  ["Constipation", "selles dures, pas capable d'aller à la selle, laxatif"],
+  ["Cytoprotection", "protection de l'estomac, anti-inflammatoire, ains, ulcère d'estomac"],
+  ["Dyspepsie", "brûlures d'estomac, reflux, acidité, rgo, indigestion"],
+  ["colonoscopie", "coloscopie, préparation, purgatif, examen de l'intestin"],
+  ["Hémorroïdes", "anus, fesses, saignement anal, démangeaisons anales"],
+  ["de grossesse", "enceinte, mal de cœur, vomissements"],
+  ["diarrhées", "gastro, mal de cœur, vomir, mal des transports, mal de mer, dramamine, mal de ventre"],
+  ["Oxyurose", "vers, démangeaisons anales, parasites, enfant"],
+  ["ITSS", "chlamydia, gonorrhée, mts, its, partenaire, infection transmise sexuellement"],
+  ["Vaginite", "infection vaginale, champignon, candidose vaginale, démangeaisons vaginales, pertes blanches"],
+  ["Vaginose", "infection vaginale, pertes, odeur, vaginose bactérienne"],
+  ["Streptocoque", "mal de gorge, pharyngite, amygdalite, strep"],
+  ["Influenza", "grippe, covid, fièvre, paxlovid, tamiflu, virus"],
+  ["Rhume", "mal de gorge, nez qui coule, congestion, nez bouché, toux, éternuements, virus"],
+  ["Rhinite allergique", "allergies saisonnières, pollen, rhume des foins, nez qui coule, éternuements, congestion"],
+  ["Conjonctivite allergique", "yeux rouges, yeux qui piquent, allergie aux yeux, œil"],
+  ["Conjonctivite bactérienne", "yeux rouges, œil collé, pus dans l'œil, infection de l'œil"],
+  ["Irrigation", "bouchon de cire, cérumen, oreille bouchée, lavage d'oreille"],
+  ["Otite externe", "oreille du baigneur, mal d'oreille, infection d'oreille, oreille qui coule"],
+  ["Acné", "boutons, points noirs, peau"],
+  ["Candidose cutanée", "champignon sur la peau, infection de la peau, rougeur dans les plis"],
+  ["Dermatite atopique", "eczéma, peau sèche, démangeaisons, plaques rouges"],
+  ["Dermatite de contact", "allergie de peau, réaction de peau, rougeur, irritation, rash"],
+  ["Dermatite séborrhéique", "pellicules, croûtes de lait, cuir chevelu, peau grasse"],
+  ["Érythème fessier", "fesses de bébé, irritation de couche, rougeur bébé"],
+  ["Infection cutanée", "infection de la peau, impétigo, panaris, plaie infectée, croûtes, bouton infecté, doigt infecté"],
+  ["Morsure de chat", "morsure, chat, animal"],
+  ["Mycose des plis", "champignon, plis, aine, sous les seins, rougeur"],
+  ["Lyme", "tique, morsure de tique, piqûre de tique"],
+  ["Onychomycose", "ongle, champignon d'ongle, ongle jaune, pied"],
+  ["Zona", "bardeaux, éruption douloureuse, cloques, varicelle"],
+  ["Cellulite post", "infection de la peau, piqûre, guêpe, abeille, insecte, rougeur, enflure"],
+  ["Cessation tabagique", "fumer, cigarette, arrêter de fumer, nicotine, timbres, champix, vapoteuse"],
+  ["Infection urinaire", "brûlure en urinant, pipi, cystite, vessie, envie fréquente d'uriner"],
+  ["Calcium", "os, ostéoporose, vitamine, supplément"],
+  ["périnatal", "grossesse, enceinte, vitamines prénatales, acide folique"],
+  ["Diarrhée du voyageur", "turista, diarrhée, vacances"],
+  ["mal des montagnes", "altitude, montagne"],
+  ["paludisme", "malaria, moustiques, sud, afrique"],
+  ["Santé voyage", "vaccins voyage, consultation voyage, vacances"],
+  ["Pédiculose", "poux, lentes, cheveux, école"],
+  ["valve", "dentiste, prothèse valvulaire, cœur, antibiotique avant le dentiste"],
+  ["VIH", "sida, exposition, piqûre d'aiguille, aiguille, relation à risque"],
+  // Conditions non prises en charge
+  ["Bronchite", "toux, poumons, crachats, infection pulmonaire"],
+  ["Cellulite (non liée", "infection de la peau, rougeur, enflure"],
+  ["gonorrhée", "chlamydia, mts, its"],
+  ["Otite moyenne", "mal d'oreille, infection d'oreille, otite, enfant"],
+  ["Prophylaxie influenza", "grippe, prévention"],
+  ["Sinusite", "sinus, nez bouché, mal de tête"],
+  ["Dysfonction érectile", "érection, impuissance, viagra, cialis, sildénafil, tadalafil, sexuel"],
+  ["Perte de poids", "maigrir, obésité, poids, ozempic, mounjaro, wegovy, sémaglutide, tirzépatide"],
+  ["Alopécie", "perte de cheveux, calvitie, chute de cheveux, cheveux, finastéride, minoxidil, rogaine"]
+];
+
+/* PROLONGATION ---------------------------------------------------------
+   Questionnaire de l'onglet « Prolongation ». Chaque question a un « court »
+   (texte utilisé dans le résumé copié). Les chemins pas encore définis mènent
+   à « Voir avec le pharmacien ». */
+const A_DEFINIR = { type: "resultat", niveau: "info", badge: "À définir", titre: "Voir avec le pharmacien",
+  actions: ["Cette situation n'est pas encore définie dans le guide"] };
+const PROLONGATION = {
+  depart: "chronique",
+  noeuds: {
+    chronique: { type: "question", court: "Maladie chronique", titre: "Est-ce une prolongation en lien avec une maladie chronique ?",
+      options: [{ texte: "Oui", suivant: "controle" }, { texte: "Non", suivant: "controle" }] },
+    controle: { type: "question", court: "Contrôlé / narcotique / benzo", titre: "Est-ce un médicament contrôlé, narcotique ou benzodiazépine ?",
+      aide: "Inclut les médicaments contrôlés qui ne sont ni narcotiques ni benzos (ex. Vyvanse, Concerta).",
+      options: [{ texte: "Oui", suivant: "rdv_controle" }, { texte: "Non", suivant: "rdv" }] },
+    // Médicament contrôlé : on documente seulement le rendez-vous, puis prolongation d'1 mois seulement
+    rdv_controle: { type: "question", court: "Rendez-vous prévu", titre: "Le patient a-t-il un rendez-vous ?", aide: "Pour documenter au dossier.",
+      options: [{ texte: "Oui", date: "Date du rendez-vous :", suivant: "un_mois" }, { texte: "Non", suivant: "un_mois" }] },
+    un_mois: { type: "resultat", niveau: "warn", badge: "Prolongation – médicament contrôlé", titre: "Faire une prolongation d'1 mois seulement",
+      prolongation: "1 mois (médicament contrôlé)",
+      actions: ["Faire la prolongation d'1 mois seulement", "Copier le résumé et le coller en 34 dans le dossier patient"] },
+    rdv: { type: "question", court: "Rendez-vous prévu", titre: "Le patient a-t-il un rendez-vous ?", aide: "Pour documenter au dossier.",
+      options: [{ texte: "Oui", date: "Date du rendez-vous :", suivant: "sang" }, { texte: "Non", suivant: "sang" }] },
+    sang: { type: "question", court: "Prise de sang prévue", titre: "Le patient a-t-il une prise de sang de prévue ?", aide: "Pour documenter au dossier.",
+      options: [{ texte: "Oui", date: "Date de la prise de sang :", suivant: "trois_mois" }, { texte: "Non", suivant: "trois_mois" }] },
+    trois_mois: { type: "resultat", niveau: "ok", badge: "Prolongation", titre: "Faire une prolongation de 3 mois",
+      prolongation: "3 mois",
+      actions: ["Faire la prolongation de 3 mois", "Copier le résumé et le coller en 34 dans le dossier patient"] },
+    a_definir: A_DEFINIR
+  }
+};
+
+/* Arbres sur mesure ------------------------------------------------- */
+const ARBRES = {
+  infection_urinaire: {
+    depart: "sexe",
+    noeuds: {
+      sexe: { type: "question", titre: "Le patient est-il une femme ou un homme ?",
+        options: [
+          { texte: "Femme", suivant: "alarme" },
+          { texte: "Homme", suivant: "res_homme" }
+        ]},
+      alarme: { type: "question", titre: "La patiente présente-t-elle un de ces signes ?",
+        cases: true, aide: "Cocher le signe présent : le guide continue automatiquement.",
+        liste: ["Fièvre ou frissons", "Douleur au dos ou au flanc", "Nausées ou vomissements",
+                "Grossesse (ou possibilité)", "Infection urinaire dans les 30 derniers jours", "Moins de 14 ans"],
+        options: [
+          { texte: "Oui, au moins un signe", suivant: "res_alarme" },
+          { texte: "Non, aucun", suivant: "delai" }
+        ]},
+      delai: { type: "question",
+        titre: "La dernière infection urinaire diagnostiquée remonte-t-elle à moins de 5 ans ?",
+        aide: "Demander à la patiente ou vérifier le dossier.",
+        options: [
+          { texte: "Oui, moins de 5 ans", suivant: "res_pharmacien" },
+          { texte: "Non, plus de 5 ans", suivant: "res_infirmiere" },
+          { texte: "Jamais eu d'infection urinaire / ne sait pas", suivant: "res_infirmiere" }
+        ]},
+      res_pharmacien: { type: "resultat", niveau: "ok", badge: "Condition remplie – prise en charge par le pharmacien",
+        titre: "", priorite: true, surPlace: true, fenetres: [
+          { titre: "Patiente sur place", actions: ["Mettre à jour le dossier", "Envoyer le formulaire Empego à la patiente si elle est d'accord",
+              "Si la patiente ne peut pas attendre : l'aviser que le pharmacien lui fera un retour le jour même"] },
+          { titre: "Patiente au téléphone", sous: "Prise en charge par le pharmacien", actions: ["Mettre à jour le dossier",
+              "Envoyer le formulaire Empego à la patiente si elle est d'accord", "Retour du pharmacien d'ici 24 heures"] } ] },
+      res_infirmiere: { type: "resultat", niveau: "warn", badge: "Condition non remplie – test urinaire avec l'infirmière",
+        titre: "", priorite: true, delaiAffiche: "le jour même (infirmière)", fenetres: [
+          { titre: "Patiente sur place", actions: ["Mettre à jour le dossier", "Envoyer le formulaire Empego à la patiente si elle est d'accord",
+              "Aviser la patiente que l'infirmière lui fera un retour le jour même pour le test urinaire"] },
+          { titre: "Patiente au téléphone", actions: ["Mettre à jour le dossier", "Envoyer le formulaire Empego à la patiente si elle est d'accord",
+              "Aviser la patiente que l'infirmière lui fera un retour le jour même pour le test urinaire"] } ] },
+      res_alarme: { type: "resultat", niveau: "stop", badge: "Signe d'alarme ou contre-indication", titre: "", priorite: true, fenetres: [
+          { titre: "Patiente sur place", actions: ["Mettre à jour le dossier", "Envoyer le formulaire Empego à la patiente si elle est d'accord",
+              "Faire attendre la patiente sur place", "Le pharmacien décide de la suite"] },
+          { titre: "Patiente au téléphone", actions: ["Mettre à jour le dossier", "Envoyer le formulaire Empego à la patiente si elle est d'accord",
+              "Aviser le pharmacien immédiatement : il décide de la suite"] } ] },
+      res_homme: { ...RES_NON_PEC(), titre: "Infection urinaire chez l'homme : non prise en charge" }
+    }
+  }
+};
+
+function RES_NON_PEC(){
+  return { type: "resultat", niveau: "stop", badge: "Non prise en charge", sansEmpego: true, priorite: false,
+    titre: "Condition non prise en charge à la pharmacie",
+    actions: ["Référer le patient sur Clic Santé (liste des pharmacies qui offrent ce service) ou vers un médecin"] };
+}
+
+/* ===================== GÉNÉRATION DES PARCOURS ===================== */
+// Construit l'arbre de questions d'une condition à partir de ses colonnes.
+function construireArbre(cat, c){
+  const [nom, p, sp, o = {}] = c;
+  if (o.arbre) return ARBRES[o.arbre];
+  const n = {};
+  const fin = (cle, res) => { n[cle] = { type: "resultat", ...res }; return cle; };
+
+  const MAJ = o.maj || "Mettre à jour le dossier";
+  // empego: false -> ne s'applique pas ; texte -> formulation propre à la condition
+  const EMPEGO = o.empego === false ? null : (o.empego || "Envoyer le formulaire Empego au patient s'il est d'accord");
+  const sansEmp = o.empego === false;
+  const L = (...a) => a.filter(Boolean);
+  const MDF = "Le patient a-t-il un médecin de famille ? Si oui, l'ajouter au dossier. Sinon, cocher « Aucun MDF »";
+  const ajust = o.inf === "suivi"; // section Ajustement Rx
+
+  // Pas de rendez-vous avec le pharmacien : il fait un retour au patient.
+  // P1 (ou non précisée) : d'ici 24 heures. P2 : dans 1 à 2 jours. P3 : dans 3 à 5 jours.
+  const delaiRetour = p === "P3" ? "dans 3 à 5 jours" : p === "P2" ? "dans 1 à 2 jours" : "d'ici 24 heures";
+
+  // Patient pris en charge : 2 fenêtres côte à côte (sur place / au téléphone)
+  const surPlace = () => fin("r_place", { niveau: "ok", badge: "Prise en charge par le pharmacien", titre: "",
+    surPlace: true, priorite: true, fenetres: [
+      { titre: "Patient sur place", sous: o.si === "mvl" ? "Conseil sur place par le pharmacien (MVL)" : "",
+        actions: L(MAJ, EMPEGO, "Si le patient ne peut pas attendre : l'aviser que le pharmacien lui fera un retour le jour même") },
+      { titre: "Patient au téléphone", sous: "Prise en charge par le pharmacien",
+        actions: L(MAJ, EMPEGO, "Retour du pharmacien d'ici 24 heures") }
+    ] });
+  const PANIER = p === "P3" || p === "P2" ? "Mettre dans le panier bleu pâle dans la chute pour le lendemain" : null;
+  const rdvPharm = () => o.deuxFen
+    ? fin("r_retour", { niveau: "warn", badge: "Prise en charge par le pharmacien", titre: "", priorite: true, delaiAffiche: delaiRetour, fenetres: [
+        { titre: "Patient sur place", actions: L(MAJ, EMPEGO, "Si le patient ne peut pas attendre : l'aviser que le pharmacien lui fera un retour " + delaiRetour, PANIER) },
+        { titre: "Patient au téléphone", actions: L(MAJ, EMPEGO, "Retour du pharmacien " + delaiRetour, PANIER) } ] })
+    : fin("r_retour", { niveau: "warn", titre: "", priorite: true, delaiAffiche: delaiRetour, sansEmpego: sansEmp,
+        actions: L(MAJ, EMPEGO, "Aviser le patient que le pharmacien lui fera un retour " + delaiRetour, PANIER) });
+  const rdvInf = () => fin("r_inf", { niveau: "warn", sansEmpego: sansEmp,
+    titre: o.titreInf || "Prendre un rendez-vous avec l'infirmière", priorite: true,
+    actions: L(MAJ, EMPEGO, (o.rdvTexte || "Donner un rendez-vous avec l'infirmière") + (o.delai ? " — idéalement " + o.delai : ""), o.extra) });
+
+  // Résultat « non sur place » : infirmière ou pharmacien
+  const pasSurPlace = () => o.inf === "oui" ? rdvInf() : rdvPharm();
+
+  let depart;
+  if (ajust) {
+    // Ajustement Rx : urgent / Rx due -> sur place ; sinon suivi déjà en cours ? -> infirmière : pharmacien
+    const EMP_AJ = EMPEGO + " (formulaire d'ajustement)";
+    n.q_si = { type: "question", titre: EXCEPTIONS[o.si], options: [
+      { texte: "Oui", suivant: fin("r_place", { niveau: "ok", badge: "Prise en charge par le pharmacien", titre: "",
+          surPlace: true, priorite: true, fenetres: [
+            { titre: "Patient sur place", actions: [MAJ, MDF, EMPEGO, "Si le patient ne peut pas attendre : l'aviser que le pharmacien lui fera un retour le jour même"] },
+            { titre: "Patient au téléphone", actions: [MAJ, MDF, EMPEGO, "Retour du pharmacien le jour même"] } ] }) },
+      { texte: "Non", suivant: "q_suivi" } ] };
+    n.q_suivi = { type: "question", titre: "Un suivi est-il déjà en cours avec la pharmacie (ex. prise de pression, glycémie) ?", options: [
+      { texte: "Oui, suivi en cours", suivant: fin("r_suivi", { niveau: "warn", titre: "", priorite: true, delaiAffiche: delaiRetour,
+          actions: [MAJ, MDF, EMP_AJ, "Aviser le patient que l'infirmière lui fera un retour " + delaiRetour, "Panier bleu foncé dans le bureau de l'infirmière"] }) },
+      { texte: "Non", suivant: fin("r_retour", { niveau: "warn", titre: "", priorite: true, delaiAffiche: delaiRetour,
+          actions: [MAJ, MDF, EMP_AJ, "Aviser le patient que le pharmacien lui fera un retour " + delaiRetour] }) } ] };
+    depart = "q_si";
+  } else if (o.inf === "si_possible") {
+    n.q_inf = { type: "question", titre: "Un rendez-vous avec l'infirmière est-il possible ?",
+      options: [{ texte: "Oui", suivant: rdvInf() }, { texte: "Non", suivant: surPlace() }] };
+    depart = "q_inf";
+  } else if (o.si) {
+    n.q_si = { type: "question", titre: EXCEPTIONS[o.si],
+      options: [{ texte: "Oui", suivant: surPlace() }, { texte: "Non", suivant: pasSurPlace() }] };
+    depart = "q_si";
+  } else {
+    depart = sp === "O" ? surPlace() : pasSurPlace();
+  }
+
+  // Question d'exclusion (ex. vaginose : nouveau partenaire -> médecin)
+  if (o.exclusion) {
+    n.q_excl = { type: "question", titre: o.exclusion.question, aide: o.exclusion.aide,
+      options: [{ texte: "Oui", suivant: fin("r_excl", { niveau: "stop", titre: "", sansEmpego: true, priorite: false, ...o.exclusion.res }) },
+                { texte: "Non", suivant: depart }] };
+    depart = "q_excl";
+  }
+
+  // Question de confirmation (ex. cellulite liée à une piqûre d'insecte)
+  if (o.confirme) {
+    n.q_conf = { type: "question", titre: o.confirme,
+      options: [{ texte: "Oui", suivant: depart }, { texte: "Non", suivant: fin("r_npec",
+        o.refus ? { niveau: "stop", sansEmpego: true, priorite: false, ...o.refus } : RES_NON_PEC()) }] };
+    depart = "q_conf";
+  }
+
+  // Question d'urgence (ex. morsure de chat > 24 h)
+  if (o.urgence) {
+    n.q_urg = { type: "question", titre: o.urgence.question,
+      options: [
+        { texte: o.urgence.oui, suivant: fin("r_urg", { niveau: "stop", badge: "Urgence", sansEmpego: true, priorite: false,
+            titre: "Diriger le patient vers l'urgence",
+            actions: ["Expliquer au patient qu'il doit se rendre à l'urgence", "Aviser le pharmacien"] }) },
+        { texte: o.urgence.non, suivant: depart }
+      ]};
+    depart = "q_urg";
+  }
+
+  // Médecin de famille (Ajout Rx)
+  if (cat.pre === "mdf") {
+    n.q_mdf = { type: "question", titre: "Le patient a-t-il un médecin de famille ?",
+      options: [
+        { texte: "Oui", suivant: fin("r_fax", { niveau: "info", badge: "Patient avec MDF", titre: "",
+            priorite: true, delaiAffiche: delaiRetour,
+            actions: ["Mettre à jour le dossier",
+                      "Inscrire le nom du médecin de famille au dossier",
+                      "Envoyer le formulaire Empego au patient s'il est d'accord",
+                      "Retour du pharmacien " + delaiRetour.replace("dans", "d'ici") + ", à moins d'une condition urgente",
+                      "Le pharmacien enverra la demande par fax au médecin de famille (si cela s'applique)"] }) },
+        { texte: "Non (patient orphelin ou GAP)", suivant: fin("r_orph", { niveau: "warn", badge: "Patient orphelin ou GAP", titre: "",
+            priorite: true, delaiAffiche: delaiRetour,
+            actions: ["Mettre à jour le dossier",
+                      "Cocher « Aucun MDF » dans le complément",
+                      "Envoyer le formulaire Empego au patient s'il est d'accord",
+                      "Retour du pharmacien " + delaiRetour.replace("dans", "d'ici") + ", à moins d'une condition urgente"] }) }
+      ]};
+    depart = "q_mdf";
+  }
+  return { depart, noeuds: n };
+}
+
+/* ===================== AFFICHAGE ===================== */
+const app = document.getElementById("app");
+let vue = { ecran: "accueil" };
+
+function esc(s){ return String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
+// Petit panier de la couleur indiquée (rappel des paniers de la pharmacie)
+const panierSVG = c => `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 26 L28 10 M44 26 L36 10" stroke="#5b6775" stroke-width="4" stroke-linecap="round"/><path d="M6 26h52l-6 28a4 4 0 0 1-4 3H16a4 4 0 0 1-4-3z" fill="${c}" stroke="#123f8c" stroke-width="2.5"/><path d="M22 34v14M32 34v14M42 34v14" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>`;
+const pb = p => `<span class="pbadge ${p || "NA"}">${p || "—"}</span>`;
+// Recherche : mots du quotidien -> conditions
+const MOTS_VIDES = new Set("de la le les du des d l un une a au aux et ou pour avec en j ai mon ma mes il elle a est sur dans qui".split(" "));
+const decoupe = s => norm(s).replace(/[^a-z0-9]+/g, " ").split(" ").filter(m => m && !MOTS_VIDES.has(m));
+const racine = m => m.length > 4 ? m.replace(/s$/, "") : m;
+const motsRecherche = s => decoupe(s).map(racine);
+const texteRecherche = (nom, cat) => {
+  const extra = MOTS_CLES.filter(([cle]) => norm(nom).includes(norm(cle))).map(([, m]) => m).join(" ");
+  return " " + decoupe(nom + " " + cat + " " + extra).join(" ") + " ";
+};
+const score = (mots, texte) => mots.filter(m => texte.includes(" " + m)).length;
+const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+function boutonCond(ci, i){
+  const c = CATEGORIES[ci].conds[i];
+  return `<button class="opt" data-c="${ci}:${i}"><span class="lbl">${esc(c[0])}</span>${pb(c[1])}</button>`;
+}
+function brancher(){
+  app.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
+    const [ci, i] = b.dataset.c.split(":").map(Number); demarrer(ci, i);
+  });
+  app.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => categorie(+b.dataset.cat));
+  app.querySelectorAll("[data-npec]").forEach(b => b.onclick = () => nonPec(b.dataset.npec));
+  const nl = document.getElementById("nonListee"); if (nl) nl.onclick = nonListee;
+}
+
+function choisirOnglet(nom){
+  document.getElementById("ongletPL").classList.toggle("actif", nom === "pl");
+  document.getElementById("ongletProlong").classList.toggle("actif", nom === "prolong");
+  document.getElementById("ongletPharm").classList.toggle("actif", nom === "pharm");
+  arreterDictee();
+  fermerTelephone();
+  document.getElementById("legende").style.display = nom === "pl" ? "" : "none";
+}
+function quoiDeNeuf(){
+  choisirOnglet("");
+  vue = { ecran: "nouveautes" };
+  try { localStorage.setItem("versionVue", VERSION); } catch (e) {}
+  document.getElementById("qdnPoint").hidden = true;
+  app.innerHTML = `<div class="card">
+      <h2>✨ Quoi de neuf ?</h2>
+      <p class="help">Les derniers changements du guide, du plus récent au plus ancien.</p>
+      ${NOUVEAUTES.map(b => `<h3 class="section">${esc(b.date)}</h3>
+        <ul class="actions">${b.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`).join("")}
+      <div class="nav"><button class="btn primary" id="qdnRetour">← Retour au guide</button></div>
+    </div>`;
+  document.getElementById("qdnRetour").onclick = accueil;
+  window.scrollTo(0, 0);
+}
+
+/* ONGLET PHARMACIEN (test) ---------------------------------------------
+   Tâches du pharmacien par condition. Liste à valider par les pharmaciens. */
+const PHARMACIEN = [
+  { nom: "Infection urinaire", taches: [
+    "Consulter le formulaire Empego reçu de la patiente",
+    "Vérifier les critères de prise en charge (PL 67)",
+    "Évaluer la patiente et décider de la conduite à tenir",
+    "Prescrire le traitement si approprié",
+    "Donner les conseils et expliquer quand consulter",
+    "Aviser le médecin de famille si applicable",
+    "Documenter au dossier patient"
+  ]}
+];
+
+function pharmacien(){
+  choisirOnglet("pharm");
+  vue = { ecran: "pharmacien" };
+  app.innerHTML = `<div class="card">
+      <h2>Pour quelle condition ?</h2>
+      <div class="options">${PHARMACIEN.map((c, i) => `<button class="opt" data-ph="${i}"><span class="lbl">${esc(c.nom)}</span></button>`).join("")}</div>
+    </div>`;
+  app.querySelectorAll("[data-ph]").forEach(b => b.onclick = () => tachesPharmacien(+b.dataset.ph));
+  window.scrollTo(0, 0);
+}
+
+function tachesPharmacien(i){
+  const c = PHARMACIEN[i];
+  vue = { ecran: "pharmacien", titre: c.nom };
+  app.innerHTML = `<div class="card">
+      <div class="step">Pharmacien</div>
+      <h2>${esc(c.nom)}</h2>
+      <h3 class="section">Tâches du pharmacien</h3>
+      <ul class="actions">${c.taches.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+      <p class="help" style="margin-top:8px">Liste à valider par les pharmaciens.</p>
+
+      <div class="doc">
+        <h3>📝 Documentation</h3>
+        <textarea id="docTexte" rows="7" placeholder="Écrire la documentation ici, ou la dicter avec votre téléphone."></textarea>
+        <div id="docInterim" class="doc-interim"></div>
+        <div id="telZone" class="tel-zone" hidden></div>
+        <div class="nav">
+          <button class="btn" id="docTel">📱 Dicter avec mon téléphone</button>
+          <button class="btn primary" id="docCopier">📋 Copier la documentation</button>
+          <button class="btn" id="docEffacer">🗑 Effacer</button>
+        </div>
+        <p class="help" id="docInfo">Pour dicter, appuyez sur « 📱 Dicter avec mon téléphone » et scannez le code QR. Le texte n'est pas enregistré dans le guide : il s'efface en quittant la page.</p>
+      </div>
+
+      <div class="nav"><button class="btn" id="phRetour">← Conditions</button></div>
+    </div>`;
+  const zone = document.getElementById("docTexte");
+  document.getElementById("phRetour").onclick = () => { fermerTelephone(); pharmacien(); };
+  document.getElementById("docTel").onclick = demarrerTelephone;
+  document.getElementById("docEffacer").onclick = () => { zone.value = ""; zone.focus(); };
+  document.getElementById("docCopier").onclick = () => {
+    const bouton = document.getElementById("docCopier");
+    const texte = zone.value.trim();
+    if (!texte) { zone.focus(); return; }
+    const ok = () => { bouton.textContent = "✓ Copié !"; setTimeout(() => { bouton.textContent = "📋 Copier la documentation"; }, 2000); };
+    const secours = () => { zone.select(); try { document.execCommand("copy"); ok(); } catch (e) { bouton.textContent = "Copie impossible"; } };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texte).then(ok, secours); else secours();
+  };
+  window.scrollTo(0, 0);
+}
+
+/* CORRECTEUR DE NOMS DE MÉDICAMENTS (dictée par téléphone) -------------
+   1) ENTENDUS : corrections exactes des erreurs signalées (le plus fiable).
+   2) MOLECULES : on compare le « son » des mots dictés à cette liste.
+   Pour empêcher une fausse correction : ajouter le mot dans MOTS_COURANTS. */
+const MOLECULES = ("aripiprazole, brexpiprazole, cariprazine, quétiapine, olanzapine, rispéridone, palipéridone, lurasidone, clozapine, halopéridol, "
+ + "escitalopram, citalopram, sertraline, fluoxétine, paroxétine, fluvoxamine, venlafaxine, desvenlafaxine, duloxétine, vortioxétine, bupropion, mirtazapine, trazodone, amitriptyline, nortriptyline, "
+ + "lorazépam, clonazépam, alprazolam, diazépam, oxazépam, témazépam, zopiclone, zolpidem, buspirone, hydroxyzine, mélatonine, "
+ + "méthylphénidate, lisdexamfétamine, amphétamine, dexamfétamine, atomoxétine, guanfacine, lithium, lamotrigine, divalproex, carbamazépine, lévétiracétam, topiramate, gabapentine, prégabaline, "
+ + "sémaglutide, tirzépatide, dulaglutide, liraglutide, metformine, empagliflozine, dapagliflozine, canagliflozine, ertugliflozine, sitagliptine, linagliptine, saxagliptine, gliclazide, glyburide, insuline, glargine, dégludec, détémir, lispro, asparte, "
+ + "atorvastatine, rosuvastatine, simvastatine, pravastatine, ézétimibe, fénofibrate, évolocumab, alirocumab, "
+ + "amlodipine, nifédipine, diltiazem, vérapamil, ramipril, périndopril, lisinopril, énalapril, losartan, valsartan, irbésartan, candésartan, telmisartan, olmésartan, sacubitril, "
+ + "bisoprolol, métoprolol, aténolol, carvédilol, propranolol, nadolol, sotalol, hydrochlorothiazide, chlorthalidone, indapamide, furosémide, spironolactone, éplérénone, "
+ + "apixaban, rivaroxaban, dabigatran, édoxaban, warfarine, clopidogrel, ticagrélor, digoxine, amiodarone, nitroglycérine, isosorbide, ivabradine, "
+ + "lévothyroxine, liothyronine, méthimazole, prednisone, méthylprednisolone, dexaméthasone, hydrocortisone, "
+ + "pantoprazole, oméprazole, ésoméprazole, rabéprazole, lansoprazole, dexlansoprazole, famotidine, dompéridone, métoclopramide, ondansétron, dimenhydrinate, lopéramide, docusate, sennosides, lactulose, bisacodyl, mésalamine, "
+ + "salbutamol, terbutaline, fluticasone, budésonide, béclométhasone, ciclésonide, mométasone, formotérol, salmétérol, vilantérol, tiotropium, umeclidinium, glycopyrronium, montélukast, "
+ + "acétaminophène, ibuprofène, naproxène, célécoxib, diclofénac, méloxicam, cyclobenzaprine, tramadol, codéine, morphine, hydromorphone, oxycodone, tapentadol, fentanyl, méthadone, buprénorphine, naloxone, naltrexone, "
+ + "sumatriptan, rizatriptan, zolmitriptan, élétriptan, almotriptan, naratriptan, propranolol, "
+ + "amoxicilline, clavulanate, céfalexine, céfuroxime, céfadroxil, azithromycine, clarithromycine, doxycycline, minocycline, ciprofloxacine, lévofloxacine, moxifloxacine, nitrofurantoïne, fosfomycine, triméthoprime, sulfaméthoxazole, métronidazole, clindamycine, pénicilline, "
+ + "fluconazole, terbinafine, kétoconazole, clotrimazole, miconazole, valacyclovir, acyclovir, famciclovir, oseltamivir, nirmatrelvir, ritonavir, "
+ + "cétirizine, loratadine, desloratadine, fexofénadine, bilastine, rupatadine, diphenhydramine, "
+ + "hydroxychloroquine, méthotrexate, allopurinol, fébuxostat, colchicine, alendronate, risédronate, dénosumab, "
+ + "tamsulosine, silodosine, finastéride, dutastéride, oxybutynine, mirabégron, solifénacine, toltérodine, sildénafil, tadalafil, "
+ + "lévonorgestrel, éthinylestradiol, drospirénone, désogestrel, norgestimate, noréthindrone, diénogest, estradiol, progestérone, médroxyprogestérone, testostérone, "
+ + "isotrétinoïne, trétinoïne, adapalène, clobétasol, bétaméthasone, triamcinolone, mupirocine, perméthrine, ivermectine, mébendazole, "
+ + "varénicline, nicotine, donépézil, mémantine, galantamine, rivastigmine, adalimumab, étanercept, dupilumab, ustékinumab, épinéphrine, cyanocobalamine, "
+ // noms commerciaux souvent prononcés
+ + "Ozempic, Wegovy, Rybelsus, Mounjaro, Trulicity, Victoza, Saxenda, Jardiance, Forxiga, Invokana, Januvia, Janumet, Trajenta, Synjardy, Xigduo, Glucophage, Diamicron, Lantus, Toujeo, Basaglar, Tresiba, Humalog, NovoRapid, "
+ + "Eliquis, Xarelto, Pradaxa, Lixiana, Coumadin, Plavix, Brilinta, Entresto, Lipitor, Crestor, Ezetrol, Lipidil, Repatha, Praluent, "
+ + "Norvasc, Altace, Coversyl, Diovan, Cozaar, Atacand, Micardis, Olmetec, Avapro, Concor, Lopresor, Lasix, Aldactone, "
+ + "Synthroid, Eltroxin, Cytomel, Tapazole, Abilify, Rexulti, Vraylar, Seroquel, Zyprexa, Risperdal, Invega, Latuda, Clozaril, "
+ + "Cipralex, Celexa, Zoloft, Prozac, Paxil, Effexor, Pristiq, Cymbalta, Trintellix, Wellbutrin, Remeron, Desyrel, Elavil, "
+ + "Ativan, Rivotril, Xanax, Valium, Imovane, Sublinox, Atarax, Buspar, Vyvanse, Concerta, Ritalin, Biphentin, Foquest, Adderall, Dexedrine, Strattera, Intuniv, "
+ + "Lamictal, Epival, Tegretol, Keppra, Topamax, Neurontin, Lyrica, Imitrex, Maxalt, Zomig, Relpax, "
+ + "Nexium, Pantoloc, Tecta, Losec, Pariet, Dexilant, Pepcid, Zofran, Gravol, Diclectin, Imodium, Colace, Senokot, Restoralax, Dulcolax, Pentasa, Salofalk, "
+ + "Ventolin, Flovent, Pulmicort, Symbicort, Advair, Breo, Trelegy, Spiriva, Singulair, Qvar, Alvesco, "
+ + "Tylenol, Advil, Motrin, Aleve, Naprosyn, Celebrex, Voltaren, Arthrotec, Mobicox, Flexeril, Tramacet, Dilaudid, OxyNEO, Percocet, Suboxone, Metadol, Narcan, "
+ + "Amoxil, Clavulin, Keflex, Ceftin, Biaxin, Zithromax, Cipro, Levaquin, Avelox, Macrobid, Monurol, Septra, Flagyl, Dalacin, Diflucan, Lamisil, Valtrex, Zovirax, Famvir, Tamiflu, Paxlovid, "
+ + "Reactine, Claritin, Aerius, Allegra, Blexten, Rupall, Benadryl, Plaquenil, Zyloprim, Uloric, Fosamax, Actonel, Prolia, "
+ + "Flomax, Rapaflo, Avodart, Proscar, Propecia, Ditropan, Myrbetriq, Vesicare, Detrol, Viagra, Cialis, "
+ + "Alesse, Yaz, Yasmin, Marvelon, Diane, Micronor, Slinda, Visanne, Estrogel, Prometrium, Provera, Androgel, "
+ + "Accutane, Epuria, Clarus, Differin, Dermovate, Elocom, Bactroban, Fucidin, Nix, Kwellada, Stromectol, Vermox, "
+ + "Champix, Nicorette, Habitrol, Aricept, Ebixa, Humira, Enbrel, Dupixent, Stelara, EpiPen, Neffy, "
+ // liste élargie (environ 1 000 noms au total)
+ + "acide acétylsalicylique, aliskirène, captopril, fosinopril, quinapril, trandolapril, bénazépril, cilazapril, éprosartan, azilsartan, félodipine, nicardipine, labétalol, acébutolol, pindolol, timolol, nébivolol, hydralazine, minoxidil, méthyldopa, clonidine, prazosine, doxazosine, térazosine, torsémide, bumétanide, métolazone, triamtérène, amiloride, flécaïnide, propafénone, dronédarone, mexilétine, ranolazine, prasugrel, dipyridamole, héparine, énoxaparine, daltéparine, tinzaparine, fondaparinux, colestipol, cholestyramine, niacine, bézafibrate, gemfibrozil, icosapent, inclisiran, acide bempédoïque, lovastatine, fluvastatine, pitavastatine, finérénone, vériciguat, glimépiride, répaglinide, natéglinide, pioglitazone, acarbose, alogliptine, exénatide, lixisénatide, glucagon, orlistat, naltrexone-bupropion, ipratropium, aclidinium, indacatérol, olodatérol, théophylline, roflumilast, omalizumab, mépolizumab, benralizumab, tézépélumab, zafirlukast, sucralfate, misoprostol, picosulfate, macrogol, polyéthylèneglycol, psyllium, siméthicone, trimébutine, dicyclomine, hyoscine, butylscopolamine, prucalopride, linaclotide, méthylnaltrexone, naloxégol, azathioprine, mercaptopurine, infliximab, védolizumab, ursodiol, pancrélipase, lactase, bismuth, nizatidine, cimétidine, ranitidine, sulfasalazine, baclofène, tizanidine, méthocarbamol, orphénadrine, phénytoïne, phénobarbital, primidone, oxcarbazépine, eslicarbazépine, lacosamide, brivaracétam, pérampanel, zonisamide, clobazam, éthosuximide, vigabatrine, cannabidiol, nabilone, dronabinol, lévodopa, carbidopa, bensérazide, pramipexole, ropinirole, rasagiline, sélégiline, amantadine, entacapone, rotigotine, benztropine, trihexyphénidyle, tétrabénazine, riluzole, pyridostigmine, érénumab, galcanézumab, frémanézumab, eptinézumab, ubrogépant, rimégépant, atogépant, flunarizine, pizotifène, désipramine, imipramine, clomipramine, doxépine, trimipramine, maprotiline, moclobémide, phénelzine, tranylcypromine, lévomilnacipran, vilazodone, eskétamine, kétamine, chlorpromazine, perphénazine, fluphénazine, flupentixol, zuclopenthixol, loxapine, pimozide, ziprasidone, asénapine, lumatépérone, méthotriméprazine, chlordiazépoxide, clorazépate, bromazépam, nitrazépam, flurazépam, triazolam, suvorexant, lemborexant, daridorexant, doxylamine, modafinil, armodafinil, pitolisant, solriamfétol, dextroamphétamine, cytisine, acamprosate, disulfirame, hydrocodone, kétorolac, indométhacine, kétoprofène, flurbiprofène, étodolac, nabumétone, piroxicam, sulindac, ténoxicam, acide méfénamique, diflunisal, capsaïcine, lidocaïne, prilocaïne, benzocaïne, menthol, ampicilline, cloxacilline, pipéracilline, céfazoline, cefprozil, céfixime, ceftriaxone, cefdinir, érythromycine, tétracycline, linézolide, vancomycine, rifampicine, isoniazide, pyrazinamide, éthambutol, dapsone, méthénamine, norfloxacine, ofloxacine, tobramycine, gentamicine, néomycine, polymyxine, bacitracine, acide fusidique, ozénoxacine, fidaxomicine, nystatine, itraconazole, voriconazole, posaconazole, éconazole, ciclopirox, éfinaconazole, tolnaftate, griséofulvine, valganciclovir, baloxavir, zanamivir, remdésivir, ténofovir, emtricitabine, abacavir, lamivudine, dolutégravir, bictégravir, raltégravir, éfavirenz, rilpivirine, darunavir, atazanavir, cobicistat, cabotégravir, sofosbuvir, velpatasvir, glécaprévir, pibrentasvir, entécavir, atovaquone, proguanil, méfloquine, chloroquine, primaquine, artéméther, luméfantrine, albendazole, praziquantel, pyrantel, tinidazole, crotamiton, spinosad, diméticone, calcitriol, alfacalcidol, cholécalciférol, ergocalciférol, calcium, magnésium, potassium, sulfate ferreux, fumarate ferreux, gluconate ferreux, acide zolédronique, ibandronate, tériparatide, romosozumab, raloxifène, bazédoxifène, estrogènes conjugués, estriol, ospémifène, prastérone, alfuzosine, darifénacine, fésotérodine, trospium, desmopressine, cabergoline, bromocriptine, somatropine, létrozole, anastrozole, exémestane, tamoxifène, clomifène, ulipristal, mifépristone, étonogestrel, cyprotérone, fludrocortisone, prednisolone, déflazacort, latanoprost, bimatoprost, travoprost, tafluprost, dorzolamide, brinzolamide, brimonidine, apraclonidine, pilocarpine, acétazolamide, cyclopentolate, tropicamide, atropine, kétotifène, olopatadine, épinastine, bépotastine, lodoxamide, cromoglycate, naphazoline, phéniramine, tétrahydrozoline, oxymétazoline, xylométazoline, azélastine, gatifloxacine, fluorométholone, lotéprednol, difluprednate, cyclosporine, lifitegrast, ranibizumab, aflibercept, faricimab, bévacizumab, hydroquinone, acide azélaïque, calcipotriol, tacrolimus, pimécrolimus, crisaborole, ruxolitinib, abrocitinib, upadacitinib, baricitinib, tofacitinib, aprémilast, sécukinumab, ixékizumab, guselkumab, risankizumab, tildrakizumab, certolizumab, golimumab, abatacept, tocilizumab, sarilumab, rituximab, léflunomide, podophyllotoxine, imiquimod, fluorouracile, acide salicylique, désonide, fluocinonide, halcinonide, amcinonide, diflucortolone, prednicarbate, pseudoéphédrine, phényléphrine, dextrométhorphane, guaifénésine, chlorphéniramine, bromphéniramine, triprolidine, prométhazine, méclizine, scopolamine, lévocétirizine, glucosamine, chondroïtine, probénécide, thiamine, pyridoxine, acide folique, acide ascorbique, biotine, bicarbonate de sodium, chlorure de potassium, capécitabine, imatinib, hydroxyurée, mégestrol, bicalutamide, enzalutamide, abiratérone, apalutamide, darolutamide, leuprolide, goséréline, dégarélix, palbociclib, ribociclib, abémaciclib, olaparib, osimertinib, ibrutinib, lénalidomide, pomalidomide, Contrave, Xenical, Steglatro, Invokamet, Jentadueto, Komboglyze, Nesina, Actos, Amaryl, GlucoNorm, Glumetza, Xultophy, Soliqua, Adlyxine, Byetta, Bydureon, Levemir, Fiasp, Lyumjev, Admelog, Apidra, Humulin, Novolin, Baqsimi, Multaq, Rythmol, Tambocor, Cardizem, Isoptin, Plendil, Adalat, Inderal, Tenormin, Sectral, Visken, Bystolic, Trandate, Apresoline, Catapres, Minipress, Cardura, Hytrin, Edarbi, Edarbyclor, Teveten, Monopril, Accupril, Mavik, Vasotec, Zestril, Inhibace, Lotensin, Vaseretic, Hyzaar, Exforge, Twynsta, Caduet, Viacoram, Tekturna, Zocor, Pravachol, Lescol, Livalo, Lopid, Vascepa, Nustendi, Nilemdo, Leqvio, Effient, Aggrenox, Fragmin, Lovenox, Innohep, Arixtra, Ranexa, Corlanor, Verquvo, Kerendia, Inspra, Midamor, Moduret, Zaroxolyn, Burinex, Multaq, Lanoxin, Cordarone, Imdur, Atrovent, Combivent, Bricanyl, Oxeze, Foradil, Serevent, Arnuity, Asmanex, Zenhale, Duaklir, Anoro, Ultibro, Inspiolto, Seebri, Onbrez, Tudorza, Incruse, Striverdi, Breztri, Enerzair, Atectura, Xolair, Nucala, Fasenra, Tezspire, Daxas, Accolate, Uniphyl, Avamys, Nasonex, Flonase, Omnaris, Rhinocort, Nasacort, Dymista, Otrivin, Dristan, Sinutab, Benylin, Robitussin, Buckley, NyQuil, DayQuil, Tempra, Mucinex, Prevacid, Zantac, Axid, Sulcrate, Cytotec, Motilium, Modulon, Buscopan, Bentylol, Resotran, Constella, Movantik, Relistor, Picosalax, PegLyte, Colyte, Metamucil, Ovol, Pepto-Bismol, Gaviscon, Rolaids, Diovol, Maalox, Asacol, Mezavant, Salazopyrin, Cortenema, Entocort, Imuran, Purinethol, Remicade, Entyvio, Urso, Creon, Cotazym, Lactaid, Dificid, Hiprex, Lioresal, Zanaflex, Robaxin, Robaxacet, Dilantin, Trileptal, Vimpat, Briviact, Fycompa, Frisium, Zarontin, Sabril, Epidiolex, Cesamet, Sinemet, Prolopa, Duodopa, Mirapex, Requip, Azilect, Eldepryl, Comtan, Stalevo, Neupro, Cogentin, Nitoman, Rilutek, Mestinon, Aimovig, Emgality, Ajovy, Vyepti, Ubrelvy, Nurtec, Qulipta, Sibelium, Sandomigran, Norpramin, Tofranil, Anafranil, Sinequan, Silenor, Surmontil, Ludiomil, Manerix, Nardil, Parnate, Fetzima, Spravato, Largactil, Trilafon, Modecate, Fluanxol, Clopixol, Loxapac, Orap, Zeldox, Saphris, Nozinan, Librium, Tranxene, Lectopam, Mogadon, Dalmane, Halcion, Restoril, Belsomra, Dayvigo, Quviviq, Unisom, Alertec, Wakix, Sunosi, Adhansia, Antabuse, Campral, Revia, Zyban, Nicoderm, Thrive, Toradol, Indocid, Orudis, Ansaid, Ultradol, Relafen, Feldene, Clinoril, Ponstan, Dolobid, MS Contin, Statex, Kadian, M-Eslon, Hydromorph Contin, Jurnista, Supeudol, Targin, Nucynta, Durogesic, Butrans, Sublocade, Ralivia, Durela, Zytram, Emla, Maxilene, Xylocaine, Ancef, Cefzil, Suprax, Rocephin, Eryc, Tygacil, Zyvoxam, Vancocin, Rifadin, Isotamine, Tebrazid, Myambutol, Tobrex, Garamycin, Polysporin, Neosporin, Fucithalmic, Ozanex, Nyaderm, Mycostatin, Sporanox, Vfend, Posanol, Penlac, Jublia, Tinactin, Valcyte, Xofluza, Relenza, Veklury, Truvada, Descovy, Biktarvy, Triumeq, Genvoya, Stribild, Complera, Odefsey, Symtuza, Prezista, Reyataz, Isentress, Tivicay, Juluca, Dovato, Cabenuva, Vocabria, Epclusa, Maviret, Harvoni, Sovaldi, Vosevi, Zepatier, Baraclude, Vemlidy, Viread, Malarone, Lariam, Coartem, Albenza, Biltricide, Combantrin, Resultz, Rocaltrol, Aclasta, Forteo, Evenity, Evista, Duavive, Premarin, Estrace, Estradot, Climara, Oesclim, Divigel, Vagifem, Imvexxy, Intrarosa, Osphena, Angeliq, Activelle, Estalis, Xatral, Enablex, Toviaz, Trosec, DDAVP, Nocdurna, Dostinex, Parlodel, Femara, Arimidex, Aromasin, Nolvadex, Serophene, Mifegymiso, Nexplanon, NuvaRing, Mirena, Kyleena, Jaydess, Evra, Seasonale, Seasonique, Min-Ovral, Linessa, Cyestra, Tri-Cyclen, Synphasic, Brevicon, Lolo, Loestrin, Aviane, Testim, Florinef, Pediapred, Emflaza, Cortef, Xalatan, Lumigan, Travatan, Monopost, Timoptic, Cosopt, Trusopt, Azopt, Alphagan, Combigan, Simbrinza, Iopidine, Diamox, Mydriacyl, Cyclogyl, Zaditor, Pataday, Patanol, Alomide, Opticrom, Visine, Naphcon, Lumify, Maxidex, Lotemax, Pred Forte, Durezol, Restasis, Xiidra, Lucentis, Eylea, Vabysmo, Avastin, Vigamox, Zymar, Ciloxan, Tobradex, Finacea, Clindoxyl, BenzaClin, Dalacin T, Tactuo, Biacna, Zenatane, Absorica, Arazlo, Aczone, Soolantra, Rosiver, Mirvaso, Rhofade, Metrogel, Noritate, Dovobet, Enstilar, Protopic, Elidel, Eucrisa, Opzelura, Cibinqo, Rinvoq, Olumiant, Xeljanz, Otezla, Cosentyx, Taltz, Tremfya, Skyrizi, Ilumya, Cimzia, Simponi, Orencia, Actemra, Kevzara, Rituxan, Arava, Rogaine, Aldara, Efudex, Duofilm, Canesten, Monistat, Micatin, Lotriderm, Hyderm, Hydroval, Westcort, Desocort, Lyderm, Topsyn, Topicort, Nerisone, Betaderm, Celestoderm, Diprosone, Diprosalic, Valisone, Prevex, Ultravate, Cyclocort, Halog, Aristocort, Kenalog, Sudafed, Neo Citran, Zaditen, Chlor-Tripolon, Phenergan, Bonamine, Transderm-V, Allerject, Emerade, Xeloda, Gleevec, Hydrea, Megace, Casodex, Xtandi, Zytiga, Erleada, Nubeqa, Lupron, Eligard, Zoladex, Firmagon, Ibrance, Kisqali, Verzenio, Lynparza, Tagrisso, Imbruvica, Revlimid, Pomalyst, Materna, Centrum, Palafer, Feramax, Ferodan, Slow-K, K-Dur, Caltrate").split(/,\s*/).map(x => x.trim()).filter((x, i, t) => x && t.findIndex(y => y.toLowerCase() === x.toLowerCase()) === i);
+
+// Mots courants : une suite composée uniquement de ces mots n'est jamais remplacée
+const MOTS_COURANTS = new Set(("le la les l un une des du de d au aux a à et ou en dans sur sous par pour avec sans chez ce cet cette ces c ça " +
+ "je j tu il elle on nous vous ils elles me m te t se s lui leur y son sa ses mon ma mes ton ta tes notre votre qui que qu quoi dont " +
+ "est sont était être avoir ai as avait ont fait faire va vont aller peut doit veut prend prendre pris prise prends donne donner dit " +
+ "pas plus moins très bien mal non oui si ne n tout tous toute toutes même aussi encore déjà toujours jamais depuis pendant avant après " +
+ "jour jours semaine semaines mois an ans fois matin midi soir nuit hier demain aujourd hui heure heures minute " +
+ "patient patiente médicament médicaments médecin pharmacien infirmière dose doses comprimé comprimés pilule mg ml fois " +
+ "douleur fièvre mort fine vie vit voir vu temps bon bonne petit petite grand grande gros eau sang tête dos ventre cœur coeur rien " +
+ "faut falloir doit devrait pourrait peut veux vais vas allons allez viens vient venir partir sortir rester reste passer passe mettre met dire dis savoir sais pense crois trouve regarde parle appelle demande attend besoin chose choses gens " +
+ "femme fille fils mere pere ami amie maison travail ecole ville rue place main mains pied pieds bras jambe jambes oeil yeux nez bouche gorge oreille oreilles peau cou epaule genou " +
+ "quand comment pourquoi combien ou parce jusqu vers entre contre selon chaque quelque quelques plusieurs beaucoup peu trop assez ici la maintenant ensuite enfin souvent parfois vraiment sur vrai faux nouveau nouvelle vieux jeune long court haut bas chaud froid mieux pire merci bonjour seulement personne quelqu annee annees journee moment cas part cote debut suite " +
+ "leurs eux moi toi soi celui celle ceux cela ceci voici voila ete eu faite dite mis venu alle sorti parti reste passe bu mange dormi " +
+ "prenne prennent prenez prenons prendra prendrait prenait prend prends pris prise prises " +
+ "vomi vomir vomit vomis vomissement vomissements urine uriner tousse tousser mange manger boit boire dort dormir saigne respire sent senti avait aura " +
+ "commence commencer continue continuer arrête arrêter cesse cesser change changer augmente augmenter diminue diminuer recommence reprend reprendre " +
+ "deux trois quatre cinq six sept huit neuf dix premier première dernier dernière autre autres comme car mais donc alors puis").split(" ").map(w => w.normalize("NFD").replace(/[\u0300-\u036f]/g, "")));
+// Mots appris sur CE téléphone (corrections faites par l'utilisateur) : [["entendu", "bon"], …]
+function motsAppris(){ try { return JSON.parse(localStorage.getItem("motsAppris") || "[]"); } catch (e) { return []; } }
+function sauverMotsAppris(liste){ try { localStorage.setItem("motsAppris", JSON.stringify(liste)); } catch (e) {} }
+function apprendreMot(entendu, bon){
+  const cle = entendu.trim().toLowerCase();
+  sauverMotsAppris([[entendu.trim(), bon]].concat(motsAppris().filter(([e]) => e.toLowerCase() !== cle)));
+}
+// Suggestions de médicaments pour un mot mal reconnu (les plus proches par le son)
+function suggestionsPour(texte, n = 6){
+  const cle = cleSon(texte);
+  return DICO.map(d => ({ nom: d.nom, d: distanceMax(cle, d.cle, 6) }))
+    .filter(x => x.d <= 6).sort((a, b) => a.d - b.d).slice(0, n).map(x => x.nom);
+}
+// Mots ENTENDUS par la reconnaissance vocale → bon nom (corrections exactes).
+// Ajouter ici chaque erreur signalée : ["ce que le téléphone a écrit", "le bon nom"]
+const ENTENDUS = [
+  ["aux 12 pies", "Ozempic"], ["aux douze pies", "Ozempic"], ["au 12 pic", "Ozempic"], ["aux 12 piques", "Ozempic"],
+  ["aux empires", "Ozempic"], ["aux hommes piquent", "Ozempic"], ["c'est ma glucide", "sémaglutide"], ["harry pi prazole", "aripiprazole"]
+];
+const sansAccents = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+// Clé « phonétique » simplifiée pour le français
+function cleSon(texte){
+  const mots = sansAccents(texte.toLowerCase()).replace(/\bc'?est\b|\bces\b|\bses\b|\bsait\b/g, "se")
+    .split(/[^a-z]+/).filter(Boolean);
+  let s = "";
+  mots.forEach((m, k) => {
+    const suivant = mots[k + 1] || "";
+    // liaison : « aux hommes » se dit « o-z-om »
+    const liaison = /[sxz]$/.test(m) && /^[aeiouyh]/.test(suivant) ? "s" : "";
+    // lettres finales muettes : -ent (verbes), -es, -e, -s, -x, -t, -d
+    if (m.length > 4) m = m.replace(/ent$/, ""); 
+    m = m.replace(/(es|e|s|x|t|d)$/, "");
+    s += m + liaison;
+  });
+  s = s.replace(/ph/g, "f").replace(/th/g, "t").replace(/qu/g, "k").replace(/ck/g, "k").replace(/gu(?=[ei])/g, "g")
+       .replace(/c(?=[eiy])/g, "s").replace(/c/g, "k").replace(/z/g, "s").replace(/x/g, "ks").replace(/y/g, "i")
+       .replace(/w/g, "v").replace(/h/g, "").replace(/eau|au/g, "o").replace(/ai|ei/g, "e").replace(/(.)\1+/g, "$1");
+  return s;
+}
+function distanceMax(a, b, max){ // distance d'édition, abandon dès que > max
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prec = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let min = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prec[j] + 1, cur[j-1] + 1, prec[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+      if (cur[j] < min) min = cur[j];
+    }
+    if (min > max) return max + 1;
+    prec = cur;
+  }
+  return prec[b.length];
+}
+function distance(a, b){
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+const DICO = MOLECULES.map(m => ({ nom: m, cle: cleSon(m) })).filter(x => x.cle.length >= 4);
+
+// Corrige les noms de médicaments mal reconnus. Retourne { texte, corrections: [[avant, après]] }
+function corrigerMedicaments(texte){
+  // 1) corrections exactes (mots entendus)
+  const exactes = [];
+  for (const [entendu, bon] of motsAppris().concat(ENTENDUS)) {
+    const motif = entendu.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+    texte = texte.replace(new RegExp("(^|[^\\p{L}\\d])(" + motif + ")(?![\\p{L}\\d])", "giu"), (m, avant, trouve) => {
+      exactes.push([trouve, bon]); return avant + bon; });
+  }
+  // 2) comparaison des sons
+  const ZW = "\u200B"; // séparateur invisible après l', d', j', qu'… (retiré à la fin)
+  texte = texte.replace(/\b(qu|[ldjmnst])['’](?=[a-zà-ÿ])/gi, "$&" + ZW);
+  const mots = texte.split(/([\s\u200B]+)/); // garde les espaces
+  const idx = []; mots.forEach((m, i) => { if (m.trim()) idx.push(i); });
+  const cands = [];
+  for (let a = 0; a < idx.length; a++) {
+    for (let n = 1; n <= 4 && a + n <= idx.length; n++) {
+      const brut = idx.slice(a, a + n).map(i => mots[i]).join(" ");
+      const toks = idx.slice(a, a + n).map(i => sansAccents(mots[i].toLowerCase()).replace(/[^a-z']/g, "").split("'")).flat().filter(Boolean);
+      if (n > 1 && toks.every(t => MOTS_COURANTS.has(t) || MOTS_COURANTS.has(sansAccents(t)))) continue;
+      const cle = cleSon(brut);
+      if (cle.length < 5) continue;
+      for (const d of DICO) {
+        if (Math.abs(d.cle.length - cle.length) > 2) continue;
+        // un seul mot : on corrige seulement s'il est presque identique (évite de changer de vrais mots)
+        const tol = n === 1 ? (d.cle.length >= 8 ? 1 : 0) : d.cle.length >= 9 ? 2 : d.cle.length >= 5 ? 1 : 0;
+        const dist = distanceMax(cle, d.cle, tol);
+        if (dist <= tol) cands.push({ a, n, d: dist, nom: d.nom, brut });
+      }
+    }
+  }
+  cands.sort((x, y) => x.d - y.d || x.n - y.n);
+  const pris = new Set(), choisis = [];
+  for (const c of cands) {
+    const zone = Array.from({ length: c.n }, (_, k) => c.a + k);
+    if (zone.some(z => pris.has(z))) continue;
+    zone.forEach(z => pris.add(z)); choisis.push(c);
+  }
+  const corrections = [];
+  choisis.sort((x, y) => y.a - x.a).forEach(c => {
+    const debut = idx[c.a], fin = idx[c.a + c.n - 1];
+    const ponct = (mots[fin].match(/[.,;:!?)]+$/) || [""])[0];
+    const avant = mots.slice(debut, fin + 1).join("");
+    if (sansAccents(avant.replace(/[.,;:!?)]+$/, "")).toLowerCase() === sansAccents(c.nom).toLowerCase()) { 
+      mots.splice(debut, fin - debut + 1, c.nom + ponct); return; } // simple mise en forme
+    mots.splice(debut, fin - debut + 1, c.nom + ponct);
+    corrections.unshift([avant.replace(/[.,;:!?)]+$/, ""), c.nom]);
+  });
+  return { texte: mots.join("").split(ZW).join(""), corrections: exactes.concat(corrections) };
+}
+
+/* DICTÉE AVEC LE TÉLÉPHONE ----------------------------------------------
+   L'ordinateur affiche un code QR. Le téléphone qui le scanne envoie le texte
+   dicté par un relais (ntfy.sh), CHIFFRÉ de bout en bout (AES-GCM) : la clé est
+   seulement dans le code QR (après le #), jamais envoyée au relais.
+   Le relais ne garde rien (cache=no). Rien n'est stocké dans le guide. */
+const RELAIS = "https://ntfy.sh/";
+const libs = {};
+function chargerScript(src){
+  return libs[src] || (libs[src] = new Promise((ok, ko) => {
+    const sc = document.createElement("script"); sc.src = src; sc.onload = ok;
+    sc.onerror = () => { delete libs[src]; ko(new Error("chargement")); };
+    document.head.appendChild(sc);
+  }));
+}
+const idAleatoire = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const deb64 = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+
+// Canal chiffré sur un sujet du relais
+async function ouvrirCanal(sujet, cleB64, surMessage, surEtat){
+  const cle = await crypto.subtle.importKey("raw", deb64(cleB64), "AES-GCM", false, ["encrypt", "decrypt"]);
+  const src = new EventSource(RELAIS + sujet + "/sse");
+  src.onopen = () => surEtat("ouvert");
+  src.onerror = () => surEtat("erreur");
+  src.onmessage = async ev => {
+    try {
+      const m = JSON.parse(ev.data); if (m.event !== "message") return;
+      const brut = deb64(m.message);
+      const clair = await crypto.subtle.decrypt({ name: "AES-GCM", iv: brut.slice(0, 12) }, cle, brut.slice(12));
+      surMessage(JSON.parse(new TextDecoder().decode(clair)));
+    } catch (e) { /* message illisible : ignoré */ }
+  };
+  return {
+    async envoyer(obj){
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, cle, new TextEncoder().encode(JSON.stringify(obj)));
+      const tout = new Uint8Array(12 + ct.byteLength); tout.set(iv); tout.set(new Uint8Array(ct), 12);
+      return fetch(RELAIS + sujet + "?cache=no&firebase=no", { method: "POST", body: b64(tout) });
+    },
+    fermer(){ src.close(); }
+  };
+}
+
+let telCanal = null, telPartenaire = null;
+
+function fermerTelephone(){
+  if (telCanal) { telCanal.envoyer({ s: "pc", t: "bye" }).catch(() => {}); telCanal.fermer(); telCanal = null; }
+  telPartenaire = null;
+  const z = document.getElementById("telZone"); if (z) { z.hidden = true; z.innerHTML = ""; }
+  const b = document.getElementById("docTel"); if (b) b.textContent = "📱 Dicter avec mon téléphone";
+}
+
+async function demarrerTelephone(){
+  const zone = document.getElementById("telZone"), bouton = document.getElementById("docTel");
+  if (telCanal) { fermerTelephone(); return; }
+  zone.hidden = false; zone.innerHTML = "<p>Préparation du code QR…</p>";
+  bouton.textContent = "✖ Arrêter le téléphone";
+  try { await chargerScript("lib/qrcode-generator-2.0.4.js"); }
+  catch (e) { zone.innerHTML = "<p>Impossible de préparer le code QR. Vérifiez internet et réessayez.</p>"; return; }
+  const sujet = "gac-" + idAleatoire(24);
+  const cle = b64(crypto.getRandomValues(new Uint8Array(32)));
+  const statut = html => { if (telCanal === canal) zone.innerHTML = html; };
+  let qrAffiche = false;
+  const canal = await ouvrirCanal(sujet, cle, msg => {
+    if (!msg || msg.s !== "tel") return;
+    if (msg.t === "hello") {
+      if (telPartenaire && telPartenaire !== msg.id) { canal.envoyer({ s: "pc", t: "refus", a: msg.id }); return; } // un seul téléphone
+      telPartenaire = msg.id;
+      canal.envoyer({ s: "pc", t: "ok", a: msg.id });
+      statut(`<p class="tel-ok">📱 Téléphone connecté : parlez dans le téléphone.</p>`);
+    } else if (msg.id === telPartenaire) {
+      if (msg.t === "bye") { telPartenaire = null;
+        statut(`<p>📱 Téléphone déconnecté. Appuyez sur « ✖ Arrêter le téléphone », puis recommencez pour un nouveau code.</p>`); }
+      else recevoirTexte(msg);
+    }
+  }, etat => {
+    if (etat === "ouvert" && !qrAffiche) {
+      qrAffiche = true;
+      const url = location.origin + location.pathname + "?tel=" + sujet + "#" + cle;
+      const qr = qrcode(0, "M"); qr.addData(url); qr.make();
+      statut(`<div class="tel-qr">${qr.createSvgTag({ cellSize: 4, margin: 2 })}</div>
+        <p><b>Scannez ce code avec l'appareil photo du téléphone</b>, puis parlez dans le téléphone :
+        le texte s'ajoutera ici, dans la documentation.</p>
+        <p class="help">Code à usage unique. Texte chiffré, rien n'est sauvegardé.</p>`);
+    } else if (etat === "erreur" && !qrAffiche) {
+      statut(`<p>Connexion au relais impossible. Vérifiez internet, puis réessayez.</p>`);
+    }
+  });
+  telCanal = canal;
+}
+
+function recevoirTexte(msg){
+  const doc = document.getElementById("docTexte"), interim = document.getElementById("docInterim");
+  if (!doc || !msg || typeof msg.x !== "string") return;
+  if (msg.t === "remplacer" && typeof msg.ancien === "string") {
+    const k = doc.value.lastIndexOf(msg.ancien);
+    if (k >= 0) doc.value = doc.value.slice(0, k) + msg.x + doc.value.slice(k + msg.ancien.length);
+    return;
+  }
+  if (msg.t === "final" && msg.x.trim()) {
+    const v = doc.value;
+    doc.value = v + (v && !/\s$/.test(v) ? " " : "") + msg.x.trim();
+    if (interim) interim.textContent = "";
+  }
+}
+
+// Page affichée sur le téléphone après avoir scanné le code QR
+async function modeTelephone(sujet, cle){
+  document.querySelector(".onglets").style.display = "none";
+  document.getElementById("legende").style.display = "none";
+  document.getElementById("homeBtn").style.display = "none";
+  vue = { ecran: "telephone" };
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  app.innerHTML = `<div class="card tel-page">
+      <h2>📱 Dictée vers l'ordinateur</h2>
+      <p id="telStatut" class="tel-statut">Connexion à l'ordinateur…</p>
+      ${SR ? '<button class="tel-micro" id="telMicro" disabled>🎤<span>Appuyer pour parler</span></button>' : ""}
+      <div id="telInterim" class="doc-interim"></div>
+      <label class="help" for="telTexte">${SR ? "Ou écrire (ou utiliser le micro du clavier), puis envoyer :" : "Écrire ou utiliser le micro du clavier, puis envoyer :"}</label>
+      <textarea id="telTexte" rows="4"></textarea>
+      <button class="btn primary" id="telEnvoyer" disabled>Envoyer à l'ordinateur</button>
+      <h3 class="section">Envoyé</h3>
+      <p class="help" id="telAideCorr" hidden>Un nom mal reconnu ? Touchez le mot (ou les mots) pour le corriger : le téléphone s'en souviendra.</p>
+      <ul id="telEnvoyes" class="actions"></ul>
+      <div id="panneauCorr" class="panneau-corr" hidden></div>
+      <details class="appris"><summary>🧠 Mots appris sur ce téléphone (<span id="nbAppris">0</span>)</summary>
+        <ul id="listeAppris" class="actions"></ul>
+        <button class="btn" id="partagerAppris">📤 Envoyer mes mots appris à l'équipe</button>
+      </details>
+    </div>`;
+  const st = t => { document.getElementById("telStatut").textContent = t; };
+  const moi = "t" + idAleatoire(10);
+  let connecte = false, essais = 0, minuterie = null;
+  const activer = on => {
+    const m = document.getElementById("telMicro"); if (m) m.disabled = !on;
+    document.getElementById("telEnvoyer").disabled = !on;
+  };
+  let canal;
+  try {
+    canal = await ouvrirCanal(sujet, cle, msg => {
+      if (!msg || msg.s !== "pc") return;
+      if (msg.t === "ok" && msg.a === moi && !connecte) { connecte = true; clearInterval(minuterie);
+        st("✅ Connecté à l'ordinateur. Le texte apparaîtra dans la documentation."); activer(true); }
+      else if (msg.t === "refus" && msg.a === moi) { clearInterval(minuterie);
+        st("Un autre téléphone est déjà connecté à cet ordinateur."); }
+      else if (msg.t === "bye") { connecte = false; activer(false); arreterDictee();
+        st("Déconnecté. Pour recommencer, scannez un nouveau code QR sur l'ordinateur."); }
+    }, etat => {
+      if (etat === "ouvert" && !minuterie && !connecte) {
+        // on se présente à l'ordinateur (quelques essais)
+        const bonjour = () => { if (connecte) return;
+          if (++essais > 6) { clearInterval(minuterie);
+            st("L'ordinateur ne répond pas. Affichez un nouveau code QR sur l'ordinateur, puis rescannez."); return; }
+          canal.envoyer({ s: "tel", t: "hello", id: moi }).catch(() => {}); };
+        setTimeout(bonjour, 300); minuterie = setInterval(bonjour, 4000);
+      } else if (etat === "erreur" && !connecte) st("Connexion au relais impossible. Vérifiez internet (Wi-Fi ou données cellulaires).");
+    });
+  } catch (e) { st("Code QR invalide. Affichez un nouveau code sur l'ordinateur."); return; }
+  const envoyer = (t, x) => connecte && canal.envoyer({ s: "tel", t, x, id: moi }).catch(() => st("Envoi impossible. Vérifiez internet."));
+  window.addEventListener("pagehide", () => { if (connecte) canal.envoyer({ s: "tel", t: "bye", id: moi }); });
+  // Envoi d'un texte final : correction des noms de médicaments, puis envoi et trace à l'écran
+  // Affiche une phrase envoyée : chaque mot peut être touché pour le corriger
+  const afficherEnvoi = (li, texte, corrections) => {
+    li.dataset.texte = texte;
+    li.innerHTML = `<span class="mots">${texte.split(/(\s+)/).map((m, i) => m.trim()
+      ? `<button type="button" class="mot" data-i="${i}">${esc(m)}</button>` : m).join("")}</span>`;
+    if (corrections && corrections.length) { const c = document.createElement("div"); c.className = "corr";
+      c.textContent = "✏️ " + corrections.map(([a, b]) => "« " + a + " » → " + b).join(" · "); li.appendChild(c); }
+    li.querySelectorAll(".mot").forEach(b => b.onclick = () => choisirMot(li, +b.dataset.i));
+  };
+  const envoyerFinal = brut => {
+    const r = corrigerMedicaments(brut.trim()); if (!r.texte) return;
+    envoyer("final", r.texte);
+    const li = document.createElement("li");
+    afficherEnvoi(li, r.texte, r.corrections);
+    document.getElementById("telEnvoyes").prepend(li);
+    document.getElementById("telAideCorr").hidden = false;
+  };
+  // Sélection d'un ou plusieurs mots qui se suivent, puis choix du bon médicament
+  let selLi = null, sel = [];
+  const choisirMot = (li, i) => {
+    const parts = li.dataset.texte.split(/(\s+)/);
+    if (selLi !== li || !(sel.length && (i === sel[0] - 2 || i === sel[sel.length - 1] + 2)) || sel.length >= 4) {
+      if (selLi === li && sel.length === 1 && sel[0] === i) { fermerPanneau(); return; }
+      selLi = li; sel = [i];
+    } else { sel.push(i); sel.sort((a, b) => a - b); }
+    document.querySelectorAll(".mot.choisi").forEach(b => b.classList.remove("choisi"));
+    sel.forEach(k => li.querySelector(`.mot[data-i="${k}"]`).classList.add("choisi"));
+    const entendu = parts.slice(sel[0], sel[sel.length - 1] + 1).join("").replace(/[.,;:!?]+$/, "");
+    const p = document.getElementById("panneauCorr");
+    p.hidden = false; li.after(p);
+    p.innerHTML = `<p><b>« ${esc(entendu)} »</b> devrait être :</p>
+      <div class="sugg">${suggestionsPour(entendu).map(n => `<button type="button" class="btn" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>
+      <input type="search" id="rechercheMed" placeholder="🔍 Chercher un autre médicament" autocomplete="off">
+      <div class="sugg" id="resultatsMed"></div>
+      <p class="help">Astuce : touchez aussi le mot d'à côté pour corriger plusieurs mots ensemble.</p>
+      <button type="button" class="btn" id="annulerCorr">Annuler</button>`;
+    const brancherChoix = zone => zone.querySelectorAll("[data-n]").forEach(b => b.onclick = () => corrigerAvec(entendu, b.dataset.n));
+    brancherChoix(p);
+    const rech = document.getElementById("rechercheMed");
+    rech.oninput = () => {
+      const t = sansAccents(rech.value.trim().toLowerCase());
+      const res = t.length < 2 ? [] : MOLECULES.filter(m => sansAccents(m.toLowerCase()).includes(t)).slice(0, 8);
+      const z = document.getElementById("resultatsMed");
+      z.innerHTML = res.map(n => `<button type="button" class="btn" data-n="${esc(n)}">${esc(n)}</button>`).join("")
+        + (t.length >= 2 ? `<button type="button" class="btn" data-n="${esc(rech.value.trim())}">Utiliser « ${esc(rech.value.trim())} »</button>` : "");
+      brancherChoix(z);
+    };
+    document.getElementById("annulerCorr").onclick = fermerPanneau;
+  };
+  const fermerPanneau = () => {
+    document.querySelectorAll(".mot.choisi").forEach(b => b.classList.remove("choisi"));
+    const p = document.getElementById("panneauCorr"); p.hidden = true; p.innerHTML = ""; selLi = null; sel = [];
+  };
+  const corrigerAvec = (entendu, bon) => {
+    const li = selLi, parts = li.dataset.texte.split(/(\s+)/);
+    const dernier = parts[sel[sel.length - 1]], ponct = (dernier.match(/[.,;:!?]+$/) || [""])[0];
+    const ancien = li.dataset.texte;
+    parts.splice(sel[0], sel[sel.length - 1] - sel[0] + 1, bon + ponct);
+    const nouveau = parts.join("");
+    apprendreMot(entendu, bon);
+    if (connecte) canal.envoyer({ s: "tel", t: "remplacer", ancien, x: nouveau, id: moi }).catch(() => {});
+    fermerPanneau();
+    afficherEnvoi(li, nouveau, [[entendu, bon]]);
+    li.querySelector(".corr").textContent = "🧠 Appris : « " + entendu + " » → " + bon;
+    afficherAppris();
+  };
+  // Liste des mots appris (avec suppression) et partage à l'équipe
+  const afficherAppris = () => {
+    const l = motsAppris();
+    document.getElementById("nbAppris").textContent = l.length;
+    document.getElementById("listeAppris").innerHTML = l.length ? l.map(([e, b], k) =>
+      `<li>« ${esc(e)} » → <b>${esc(b)}</b> <button type="button" class="btn petit" data-k="${k}" aria-label="Oublier">🗑</button></li>`).join("")
+      : "<li>Aucun mot appris pour l'instant.</li>";
+    document.querySelectorAll("#listeAppris [data-k]").forEach(b => b.onclick = () => {
+      const liste = motsAppris(); liste.splice(+b.dataset.k, 1); sauverMotsAppris(liste); afficherAppris(); });
+    document.getElementById("partagerAppris").hidden = !FORMULAIRE || !l.length;
+  };
+  document.getElementById("partagerAppris").onclick = () => {
+    const texte = "Mots appris (dictée) :\n" + motsAppris().map(([e, b]) => "« " + e + " » → " + b).join("\n");
+    window.open(FORMULAIRE + "?usp=pp_url&" + CHAMP_ECRAN + "=" + encodeURIComponent(texte), "_blank");
+  };
+  afficherAppris();
+  const arreterMicro = () => {
+    if (dictee) arreterDictee();
+    const m = document.getElementById("telMicro");
+    if (m) { m.classList.remove("enregistre"); m.innerHTML = "🎤<span>Appuyer pour parler</span>"; }
+    document.getElementById("telInterim").textContent = "";
+  };
+  document.getElementById("telEnvoyer").onclick = () => {
+    const t = document.getElementById("telTexte"); const x = t.value.trim();
+    // « Envoyer » arrête aussi l'enregistrement : le micro du guide et le clavier (dictée du clavier)
+    arreterMicro(); t.blur();
+    if (!x) return;
+    envoyerFinal(x); t.value = "";
+  };
+  const micro = document.getElementById("telMicro");
+  if (micro) micro.onclick = () => {
+    if (dictee) { arreterDictee(); micro.classList.remove("enregistre"); micro.innerHTML = "🎤<span>Appuyer pour parler</span>"; return; }
+    const rec = new SR(); rec.lang = "fr-CA"; rec.continuous = true; rec.interimResults = true; dictee = rec;
+    micro.classList.add("enregistre"); micro.innerHTML = "⏹<span>Arrêter</span>";
+    rec.onresult = e => {
+      let prov = "";
+      for (let k = e.resultIndex; k < e.results.length; k++) {
+        const x = e.results[k][0].transcript;
+        if (e.results[k].isFinal) { if (x.trim()) envoyerFinal(x); } else prov += x;
+      }
+      document.getElementById("telInterim").textContent = prov ? "🎤 " + prov : "";
+    };
+    rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") st("Le micro est bloqué : autorisez le micro pour ce site, puis réessayez."); };
+    rec.onend = () => { if (dictee === rec) { try { rec.start(); } catch (err) { dictee = null; } } };
+    try { rec.start(); } catch (err) { dictee = null; }
+  };
+}
+
+// Dictée vocale (Web Speech API)
+let dictee = null;
+function arreterDictee(){
+  const rec = dictee; dictee = null;
+  if (rec) { try { rec.stop(); } catch (e) {} }
+  const i = document.getElementById("docInterim"); if (i) i.textContent = "";
+}
+
+function prolongation(){
+  choisirOnglet("prolong");
+  vue = { ecran: "parcours", onglet: "prolong", titre: "Prolongation", arbre: PROLONGATION, historique: [], courant: PROLONGATION.depart };
+  afficher();
+}
+
+function accueil(){
+  choisirOnglet("pl");
+  vue = { ecran: "accueil" };
+  app.innerHTML = `<div class="card">
+      <h2>Pourquoi le patient se présente-t-il ?</h2>
+      <input id="q" class="search" type="search" placeholder="🔍 Rechercher une condition (ex. zona, feu sauvage)" autocomplete="off">
+      <div id="resultats"></div>
+      <h3 class="section">⭐ Conditions fréquentes</h3>
+      <div class="options">${frequentes().map(([ci, i]) => boutonCond(ci, i)).join("")}</div>
+      <h3 class="section">Catégories</h3>
+      <div class="options">${CATEGORIES.map((c, i) =>
+        `<button class="opt" data-cat="${i}"><span class="lbl">${esc(c.nom)}<span class="small">${c.conds.length} condition${c.conds.length > 1 ? "s" : ""}</span></span></button>`).join("")}
+        <button class="opt grey" id="nonListee"><span class="lbl">Conditions non listées</span></button>
+      </div>
+      <h3 class="section">Conditions non prises en charge</h3>
+      <div class="options">${NON_PRISES_EN_CHARGE.map(t => `<button class="opt red" data-npec="${esc(t)}"><span class="lbl">${esc(t)}</span></button>`).join("")}</div>
+    </div>`;
+  brancher();
+  const q = document.getElementById("q"), r = document.getElementById("resultats");
+  q.oninput = () => {
+    derniereRecherche = q.value.trim();
+    const mots = motsRecherche(q.value);
+    if (!mots.length) { r.innerHTML = ""; return; }
+    // On garde les conditions qui contiennent TOUS les mots ; sinon, les plus proches.
+    const items = [];
+    CATEGORIES.forEach((cat, ci) => cat.conds.forEach((c, i) =>
+      items.push({ score: score(mots, texteRecherche(c[0], cat.nom)), html: boutonCond(ci, i) })));
+    NON_PRISES_EN_CHARGE.forEach(n => items.push({ score: score(mots, texteRecherche(n, "non prise en charge")),
+      html: `<button class="opt red" data-npec="${esc(n)}"><span class="lbl">${esc(n)}<span class="small">Non prise en charge</span></span></button>` }));
+    const max = Math.max(...items.map(x => x.score));
+    let h = "";
+    if (max === mots.length || (max > 0 && max >= mots.length - 1 && mots.length > 2))
+      h = items.filter(x => x.score === max).map(x => x.html).join("");
+    r.innerHTML = h ? `<div class="options" style="margin-top:10px">${h}</div>`
+      : `<p class="empty">Aucune condition trouvée. <button class="btn" id="nonListee">Conditions non listées</button></p>`;
+    brancher();
+  };
+}
+
+function categorie(ci){
+  vue = { ecran: "categorie", ci };
+  const cat = CATEGORIES[ci];
+  app.innerHTML = `<div class="card">
+      <div class="step">Catégorie</div>
+      <h2>${esc(cat.nom)}</h2>
+      ${cat.note ? `<div class="note">${cat.panier ? panierSVG(cat.panier) : '<span class="note-ico">⚠️</span>'}<div><div class="note-t">IMPORTANT</div>${esc(cat.note)}</div></div>` : ""}
+      <div class="options">${cat.conds.map((_, i) => boutonCond(ci, i)).join("")}
+        <button class="opt grey" id="nonListee"><span class="lbl">Conditions non listées</span></button></div>
+      <div class="nav"><button class="btn" id="retour">← Catégories</button></div>
+    </div>`;
+  brancher();
+  document.getElementById("retour").onclick = accueil;
+}
+
+// Conditions fréquentes : liste de départ, puis selon l'utilisation sur ce poste
+const FREQUENTES_DEPART = ["Infection urinaire", "Rhume", "Herpès labial", "Contraception orale d'urgence",
+                           "Conjonctivite bactérienne", "Nausées (si mal des transports"];
+const NB_FREQUENTES = 6;
+function lireCompteurs(){ try { return JSON.parse(localStorage.getItem("compteurs") || "{}"); } catch (e) { return {}; } }
+function compter(nom){
+  const c = lireCompteurs(); c[nom] = (c[nom] || 0) + 1;
+  try { localStorage.setItem("compteurs", JSON.stringify(c)); } catch (e) {}
+}
+function frequentes(){
+  const toutes = [];
+  CATEGORIES.forEach((cat, ci) => cat.conds.forEach((c, i) => toutes.push([ci, i, c[0]])));
+  const compteurs = lireCompteurs();
+  const rangDepart = nom => { const k = FREQUENTES_DEPART.findIndex(d => nom.startsWith(d)); return k < 0 ? 99 : k; };
+  return toutes
+    .filter(([, , nom]) => compteurs[nom] || rangDepart(nom) < 99)
+    .sort((a, b) => (compteurs[b[2]] || 0) - (compteurs[a[2]] || 0) || rangDepart(a[2]) - rangDepart(b[2]))
+    .slice(0, NB_FREQUENTES);
+}
+
+function demarrer(ci, i){
+  const cat = CATEGORIES[ci], c = cat.conds[i];
+  compter(c[0]);
+  const arbre = construireArbre(cat, c);
+  vue = { ecran: "parcours", ci, i, arbre, historique: [], courant: arbre.depart };
+  afficher();
+}
+
+function nonPec(nom){
+  vue = { ecran: "parcours", titre: nom, arbre: { noeuds: { r: RES_NON_PEC() } }, historique: [], courant: "r", retourAccueil: true };
+  afficher();
+}
+function nonListee(){
+  vue = { ecran: "parcours", titre: "Conditions non listées", historique: [], courant: "r", retourAccueil: true,
+    arbre: { noeuds: { r: { type: "resultat", niveau: "info", badge: "Conditions non listées",
+      titre: "Voir avec le pharmacien",
+      actions: ["Si la condition n'est pas dans la liste, référer au pharmacien", "En cas de doute, vérifier avec le pharmacien"] } } } };
+  afficher();
+}
+
+function afficher(){
+  const c = vue.ci !== undefined ? CATEGORIES[vue.ci].conds[vue.i] : null;
+  const titre = c ? c[0] : vue.titre;
+  const n = vue.arbre.noeuds[vue.courant];
+  const retourTxt = vue.historique.length ? "← Question précédente" : vue.onglet === "prolong" ? "" : (vue.retourAccueil ? "← Accueil" : "← " + CATEGORIES[vue.ci].nom);
+  const nav = `<div class="nav">
+      ${retourTxt ? `<button class="btn" id="retour">${esc(retourTxt)}</button>` : ""}
+      ${n.type === "resultat" ? '<button class="btn" id="copier">📋 Copier le résumé</button>' : ""}
+      <button class="btn${n.type === "resultat" ? " primary" : ""}" id="nouveau">✓ Terminé</button>
+    </div>`;
+
+  if (n.type === "question") {
+    app.innerHTML = `<div class="card">
+        <div class="step">${esc(titre)} · Question ${vue.historique.length + 1}</div>
+        <h2>${esc(n.titre)}</h2>
+        ${n.liste ? (n.cases
+          ? `<div class="cases">${n.liste.map(l => `<label><input type="checkbox"> <span>${esc(l)}</span></label>`).join("")}</div>`
+          : `<ul class="list">${n.liste.map(l => `<li>${esc(l)}</li>`).join("")}</ul>`) : ""}
+        ${n.aide ? `<p class="help">${esc(n.aide)}</p>` : ""}
+        <div class="options">${n.options.map((o, k) => `<button class="opt" data-k="${k}"><span class="lbl">${esc(o.texte)}</span></button>`).join("")}</div>
+        <div id="zoneDate" class="zone-date" hidden></div>
+        ${nav}
+      </div>`;
+    const repondre = (o, reponse) => {
+      vue.historique.push({ noeud: vue.courant, reponse });
+      vue.courant = o.suivant;
+      afficher();
+    };
+    app.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+      const o = n.options[+b.dataset.k];
+      if (!o.date) return repondre(o, o.texte);
+      // Réponse avec date : on demande la date avant de continuer
+      const zone = document.getElementById("zoneDate");
+      zone.innerHTML = `<label for="champDate"><b>${esc(o.date)}</b></label>
+        <input type="date" id="champDate">
+        <div class="nav"><button class="btn primary" id="dateOk">Continuer</button>
+        <button class="btn" id="dateInconnue">Date inconnue</button></div>`;
+      zone.hidden = false;
+      const champ = document.getElementById("champDate"); champ.focus();
+      document.getElementById("dateOk").onclick = () => {
+        if (!champ.value) { champ.classList.add("erreur"); champ.focus(); return; }
+        repondre(o, o.texte + " – " + champ.value);
+      };
+      document.getElementById("dateInconnue").onclick = () => repondre(o, o.texte + " – date inconnue");
+    });
+    // Liste à cocher : dès qu'une case est cochée, le guide continue seul (réponse « Oui »)
+    if (n.cases) app.querySelectorAll(".cases input").forEach(cb => cb.onchange = () => {
+      if (!cb.checked) return;
+      const signe = cb.parentElement.textContent.trim();
+      setTimeout(() => {
+        vue.historique.push({ noeud: vue.courant, reponse: "Oui — " + signe });
+        vue.courant = n.options[0].suivant;
+        afficher();
+      }, 350);
+    });
+  } else {
+    // Patient vu sur place = toujours P1 (le jour même)
+    const p = n.surPlace ? "P1" : (c ? c[1] : null), o = c ? (c[3] || {}) : {};
+    let facts = "";
+    if (c) {
+      if (n.priorite !== false && (p || !o.delai)) facts += `<div><b>Priorité</b><span>${p ? pb(p) + " " + (n.delaiAffiche ? "Retour " + n.delaiAffiche : PRIORITES[p]) : (n.delaiAffiche ? "Retour " + n.delaiAffiche : "Non précisée")}</span></div>`;
+      if (o.delai) facts += `<div><b>Délai idéal</b><span>${esc(o.delai)}</span></div>`;
+      if (o.suivi) facts += `<div><b>Prochain suivi</b><span>${esc(o.suivi)}</span></div>`;
+    }
+    const recap = vue.historique.map(h => `<li>${esc(vue.arbre.noeuds[h.noeud].titre)} <strong>${esc(h.reponse)}</strong></li>`).join("");
+    app.innerHTML = `<div class="card result ${n.niveau}">
+        <div class="step">${esc(titre)}</div>
+        ${n.badge ? `<span class="badge${n.titre ? "" : " big"}">${esc(n.badge)}</span>` : ""}
+        ${n.titre ? `<h2>${esc(n.titre)}</h2>` : ""}
+        ${facts ? `<div class="facts">${facts}</div>` : ""}
+        ${n.fenetres ? `<p class="fen-intro">Selon la situation du patient :</p><div class="fenetres">${n.fenetres.map(f => `<div class="fen${/téléphone/.test(f.titre) ? " tel" : ""}"><h3>${/téléphone/.test(f.titre) ? "📞 " : "🧍 "}${esc(f.titre)}</h3><ul class="actions">${f.actions.map(a => `<li>${esc(a)}</li>`).join("")}</ul></div>`).join("")}</div>`
+          : `<ul class="actions">${(c && !n.sansEmpego && !n.actions.some(a => a.includes("Empego")) ? ["Mettre à jour le dossier", "Envoyer le formulaire Empego au patient s'il est d'accord", ...n.actions] : n.actions).map(a => `<li>${esc(a)}</li>`).join("")}</ul>`}
+        ${recap ? `<div class="recap"><h4>Résumé des réponses</h4><ol>${recap}</ol></div>` : ""}
+        ${nav}
+      </div>`;
+  }
+  const btnRetour = document.getElementById("retour");
+  if (btnRetour) btnRetour.onclick = () => {
+    if (vue.historique.length) { vue.courant = vue.historique.pop().noeud; afficher(); }
+    else if (vue.retourAccueil) accueil();
+    else categorie(vue.ci);
+  };
+  document.getElementById("nouveau").onclick = vue.onglet === "prolong" ? prolongation : accueil;
+  const cp = document.getElementById("copier");
+  if (cp) cp.onclick = () => copierResume(cp, titre, n);
+  window.scrollTo(0, 0);
+}
+
+// Bouton « Copier le résumé » : texte prêt à coller dans Empego ou au dossier
+function texteResume(titre, n){
+  if (vue.onglet === "prolong") {
+    const d = new Date().toLocaleDateString("fr-CA");
+    const reponses = vue.historique.map(h => (vue.arbre.noeuds[h.noeud].court || vue.arbre.noeuds[h.noeud].titre) + " : " + h.reponse);
+    return (n.prolongation ? "Prolongation de " + n.prolongation : "Prolongation – " + n.titre) + " (" + d + ")\n" + reponses.join(" · ");
+  }
+  const lignes = [titre];
+  document.querySelectorAll(".facts > div").forEach(d =>
+    lignes.push(d.querySelector("b").textContent + " : " + d.querySelector("span").textContent.replace(/\s+/g, " ").trim()));
+  const orientation = [n.badge, n.titre].filter(Boolean).join(" – ")
+    || (n.actions || []).find(x => /retour|rendez-vous/i.test(x)) || "";
+  if (orientation) lignes.push("Orientation : " + orientation);
+  if (vue.historique.length) {
+    lignes.push("Réponses :");
+    vue.historique.forEach(h => lignes.push("- " + vue.arbre.noeuds[h.noeud].titre + " " + h.reponse));
+  }
+  return lignes.join("\n");
+}
+function copierResume(bouton, titre, n){
+  const texte = texteResume(titre, n);
+  const ok = () => { bouton.textContent = "✓ Copié !"; setTimeout(() => { bouton.textContent = "📋 Copier le résumé"; }, 2000); };
+  const secours = () => {
+    const t = document.createElement("textarea"); t.value = texte; document.body.appendChild(t); t.select();
+    try { document.execCommand("copy"); ok(); } catch (e) { bouton.textContent = "Copie impossible"; }
+    t.remove();
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texte).then(ok, secours);
+  else secours();
+}
+
+// Bouton « Suggérer une amélioration » : formulaire Google prérempli selon l'écran affiché
+const FORMULAIRE = "https://docs.google.com/forms/d/e/1FAIpQLSeSfCtSDZTpRKW2-ZMVsGkz3Ll2zisH8zwUzDd67v_bIZJYVg/viewform";
+const CHAMP_ECRAN = "entry.2129783848"; // question « Écran du guide »
+let derniereRecherche = "";
+document.getElementById("suggestion").onclick = e => {
+  e.preventDefault();
+  let contexte = "";
+  if (vue.ecran === "parcours") {
+    const c = vue.ci !== undefined ? CATEGORIES[vue.ci].conds[vue.i] : null;
+    const n = vue.arbre.noeuds[vue.courant];
+    const titre = c ? c[0] : vue.titre;
+    contexte = n.type === "resultat" ? texteResume(titre, n) : titre + "\nQuestion : " + n.titre;
+  } else if (vue.ecran === "categorie") contexte = "Catégorie : " + CATEGORIES[vue.ci].nom;
+  else if (derniereRecherche) contexte = "Mot cherché : « " + derniereRecherche + " »";
+  const ecran = (contexte || "Accueil") + "\nVersion du " + VERSION;
+  const url = FORMULAIRE + "?usp=pp_url&" + CHAMP_ECRAN + "=" + encodeURIComponent(ecran);
+  const w = window.open(url, "_blank");
+  if (w) w.opener = null; else location.href = url;
+};
+
+document.getElementById("version").textContent = VERSION;
+document.getElementById("quoiDeNeuf").onclick = e => { e.preventDefault(); quoiDeNeuf(); };
+// Pastille « Nouveau » tant que ce poste n'a pas consulté la page pour cette version
+try { document.getElementById("qdnPoint").hidden = localStorage.getItem("versionVue") === VERSION; } catch (e) {}
+
+// Hiéroglyphes décoratifs sur les côtés
+(() => {
+  const signes = "𓀀𓁐𓂀𓃒𓃠𓅓𓆣𓇋𓇳𓈖𓉐𓊃𓋹𓌳𓍯𓎛𓏏𓐍𓃭𓆓𓅱𓄿𓂋𓆑𓊪𓇯";
+  const liste = [...signes];
+  const colonne = n => Array.from({ length: n }, (_, i) => liste[(i * 7 + n) % liste.length]).join("");
+  document.querySelector(".hiero.gauche").textContent = colonne(80);
+  document.querySelector(".hiero.droite").textContent = colonne(81);
+})();
+
+// Hot-dog : afficher / cacher (choix gardé sur ce poste)
+(() => {
+  const hd = document.getElementById("hotdog"), btn = document.getElementById("hotdogBtn");
+  let cache = false;
+  // Caché par défaut : on l'affiche seulement si quelqu'un a appuyé sur le bouton
+  cache = true;
+  try { cache = localStorage.getItem("hotdogCache") !== "0"; } catch (e) {}
+  const maj = () => { hd.classList.toggle("cache", cache); btn.textContent = cache ? "🌭🐪 Afficher le hot-dog et Bobby" : "🌭🐪 Cacher le hot-dog et Bobby"; };
+  btn.onclick = () => { cache = !cache; try { localStorage.setItem("hotdogCache", cache ? "1" : "0"); } catch (e) {} maj(); };
+  maj();
+})();
+document.getElementById("homeBtn").onclick = accueil;
+const TEL_ID = new URLSearchParams(location.search).get("tel");
+document.getElementById("ongletPL").onclick = accueil;
+document.getElementById("ongletProlong").onclick = prolongation;
+document.getElementById("ongletPharm").onclick = pharmacien;
+const TEL_CLE = location.hash.slice(1);
+if (TEL_ID && /^gac-[a-z0-9]{24}$/.test(TEL_ID) && /^[A-Za-z0-9_-]{43}$/.test(TEL_CLE)) modeTelephone(TEL_ID, TEL_CLE); else accueil();
+
+// Application installable + hors ligne (ignoré si non supporté)
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
+}
+</script>
+</body>
+</html>
