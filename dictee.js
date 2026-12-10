@@ -83,7 +83,7 @@ function suggestionsPour(texte, n = 6){
 // Ajouter ici chaque erreur signalée : ["ce que le téléphone a écrit", "le bon nom"]
 const ENTENDUS = [
   ["aux 12 pies", "Ozempic"], ["aux douze pies", "Ozempic"], ["au 12 pic", "Ozempic"], ["aux 12 piques", "Ozempic"],
-  ["aux empires", "Ozempic"], ["aux hommes piquent", "Ozempic"], ["c'est ma glucide", "sémaglutide"], ["harry pi prazole", "aripiprazole"]
+  ["aux empires", "Ozempic"], ["aux hommes piquent", "Ozempic"], ["c'est ma glucide", "sémaglutide"], ["avec la mer", "avec la mère"], ["à la mer de", "à la mère de"], ["harry pi prazole", "aripiprazole"]
 ];
 const sansAccents = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
 // Clé « phonétique » simplifiée pour le français
@@ -475,13 +475,15 @@ const SECTIONS_NOTES = [
   { cle: "antecedents", titre: "ANTÉCÉDENTS ET ALLERGIES", commandes: ["antecedent", "antecedents", "allergie", "allergies", "historique"],
     mots: ["allerg", "antecedent", "atcd", "intoleran", "chirurgie", "connu pour", "historique", "deja eu", "diabetique", "enceinte", "grossesse", "allaite"] },
   { cle: "medicaments", titre: "MÉDICAMENTS", commandes: ["medicament", "medicaments", "medication", "traitement", "traitements"],
-    mots: [" mg", "mg ", "comprime", "posologie", "prescription", "renouvel", "inhalateur", "creme", "gouttes", "pompe", "capsule", "sirop", "onguent", "injection", "dose"] },
+    mots: [" mg", "mg ", "comprime", "posologie", "prescription", "inhalateur", "creme", "gouttes", "pompe", "capsule", "sirop", "onguent", "injection", "dose"] },
   { cle: "evaluation", titre: "ÉVALUATION", commandes: ["evaluation", "analyse", "impression"],
-    mots: ["evalu", "impression", "probable", "compatible", "critere", "admissible", "semble", "diagnostic", "condition remplie", "pas de signe"] },
+    mots: ["evalu", "impression", "probable", "compatible", "critere", "admissible", "semble", "diagnostic", "condition remplie", "pas de signe",
+      "tolere", "toleree", "tolerance", "reponse", "efficac", "amelior", "effet", "stable", "controle"] },
   { cle: "conseils", titre: "CONSEILS DONNÉS", commandes: ["conseil", "conseils", "recommandation", "recommandations"],
     mots: ["conseil", "boire", "eviter", "recommand", "explique", "informe", "avise", "hydrat", "repos", "appliquer", "prendre avec", "ne pas"] },
   { cle: "plan", titre: "PLAN ET SUIVI", commandes: ["plan", "suivi", "suivis"],
-    mots: ["suivi", "rappel", "revoir", "retour", "rendez-vous", "rdv", "referer", "refere", "consulter", "urgence", "prochain", "prescrit", "cesser", "arreter", "continuer"] },
+    mots: ["suivi", "rappel", "revoir", "retour", "rendez-vous", "rdv", "referer", "refere", "consulter", "urgence", "prochain", "prescrit", "cesser", "arreter", "continuer",
+      "augment", "diminu", "ajust", "on fera", "on va", "a revoir", "renouvel"] },
   { cle: "autres", titre: "AUTRES", commandes: ["autre", "autres", "note", "notes"], mots: [] }
 ];
 const normNote = t => sansAccents(" " + t.toLowerCase() + " ").replace(/['’]/g, " ");
@@ -494,13 +496,31 @@ function contientMedicament(phrase){
 }
 function classerPhrase(phrase){
   const n = normNote(phrase);
-  const ordre = ["motif", "antecedents", "plan", "conseils", "evaluation", "medicaments", "symptomes"];
+  const ordre = ["motif", "antecedents", "conseils", "plan", "evaluation", "medicaments", "symptomes"];
   for (const cle of ordre) {
     const sec = SECTIONS_NOTES.find(x => x.cle === cle);
     if (sec.mots.some(k => n.includes(k))) return sec;
     if (cle === "medicaments" && contientMedicament(phrase)) return sec;
   }
   return SECTIONS_NOTES.find(x => x.cle === "autres");
+}
+// Découpe une longue phrase dictée sans ponctuation en idées, avant les mots qui commencent souvent une idée
+const DEBUTS_IDEE = new Set(["on", "il", "ils", "elle", "elles", "je", "nous", "aucun", "aucune", "pas", "mais", "puis",
+  "ensuite", "donc", "jusqu", "conseille", "conseillee", "recommande", "prochain", "prochaine", "rappel", "rappeler", "suivi", "allergie", "allergique"]);
+// ...mais jamais juste après un petit mot de liaison (« si pas d'amélioration » reste ensemble)
+const PAS_DE_COUPE_APRES = new Set(["si", "ne", "n", "et", "ou", "de", "d", "a", "au", "aux", "la", "le", "les", "l", "un", "une",
+  "des", "du", "que", "qu", "en", "pour", "avec", "sans", "par", "est", "sont", "y"]);
+function decouperIdees(phrase){
+  const mots = phrase.split(/\s+/).filter(Boolean), idees = [];
+  let cur = [];
+  const normal = m => sansAccents(m.toLowerCase()).replace(/['’].*$/, "").replace(/[^a-z]/g, "");
+  for (const m of mots) {
+    const n = normal(m), avant = cur.length ? normal(cur[cur.length - 1]) : "";
+    if (cur.length >= 3 && DEBUTS_IDEE.has(n) && !PAS_DE_COUPE_APRES.has(avant)) { idees.push(cur.join(" ")); cur = []; }
+    cur.push(m);
+  }
+  if (cur.length) idees.push(cur.join(" "));
+  return idees;
 }
 function reorganiserNotes(texte){
   const groupes = new Map(SECTIONS_NOTES.map(s => [s.cle, []]));
@@ -515,7 +535,18 @@ function reorganiserNotes(texte){
     // commandes vocales dans la phrase : « section conseils … »
     const parts = m.split(/\b(?:nouvelle\s+)?section\s+(?:(?:des|du|de la|de|la|les|le)\s+)?([\p{L}-]+)\s*[:,.]?\s*/iu);
     // parts = [avant, motCommande1, après1, motCommande2, après2, …]
-    const ajouter = (txt, sec) => { txt = txt.trim().replace(/^[,.;:]\s*/, ""); if (txt) groupes.get((sec || classerPhrase(txt)).cle).push(txt.charAt(0).toUpperCase() + txt.slice(1)); };
+    const maj = t => t.charAt(0).toUpperCase() + t.slice(1);
+    const ajouter = (txt, sec) => {
+      txt = txt.trim().replace(/^[,.;:]\s*/, ""); if (!txt) return;
+      if (sec) { groupes.get(sec.cle).push(maj(txt)); return; }
+      let derniere = null; // [clé de section, index de la puce]
+      for (const idee of decouperIdees(txt)) {
+        const s = classerPhrase(idee);
+        if (s.cle === "autres" && derniere) { const l = groupes.get(derniere[0]); l[derniere[1]] += " " + idee; continue; }
+        const l = groupes.get(s.cle);
+        l.push(maj(idee)); derniere = [s.cle, l.length - 1];
+      }
+    };
     ajouter(parts[0], courante);
     for (let k = 1; k < parts.length; k += 2) {
       const sec = sectionPourCommande(parts[k]);
