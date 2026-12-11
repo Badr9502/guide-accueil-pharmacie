@@ -337,10 +337,13 @@
        arbre : questions sur mesure (ex. infection urinaire)
    ===================================================================== */
 // Date de la version : à changer à chaque mise à jour du guide
-const VERSION = "3 décembre 2026";
+const VERSION = "11 décembre 2026";
 
 /* QUOI DE NEUF ? — ajouter les changements en haut de la liste à chaque mise à jour */
 const NOUVEAUTES = [
+  { date: "11 décembre 2026", items: [
+    "Nouvelle condition « Psoriasis » (catégorie Peau) : si le patient a déjà un diagnostic d'un médecin, le pharmacien peut prescrire ; sinon, référer à un médecin ou sur Clic Santé."
+  ]},
   { date: "3 décembre 2026", items: [
     "Nouvelle page « Quoi de neuf ? » pour voir les derniers changements du guide."
   ]},
@@ -461,7 +464,11 @@ const CATEGORIES = [
       ["Prophylaxie maladie de Lyme", "P1", "O"],
       ["Onychomycose déjà diagnostiquée (infection fongique de l'ongle)", "P3", "N"],
       ["Zona (traitement et soulagement de la douleur)", "P1", "O"],
-      ["Cellulite post-piqûre d'insecte (guêpe)", "P1", "N", { deuxFen: true }]
+      ["Cellulite post-piqûre d'insecte (guêpe)", "P1", "N", { deuxFen: true }],
+      ["Psoriasis", "P1", "O", { confirme: "Le patient a-t-il déjà eu un diagnostic de psoriasis par un médecin ?",
+        refus: { badge: "Référer", titre: "Référer à un médecin ou sur Clic Santé",
+          actions: ["Sans diagnostic d'un médecin, le pharmacien ne peut pas prescrire pour le psoriasis",
+                    "Référer le patient à un médecin, ou sur Clic Santé (liste des pharmacies qui offrent ce service)"] } }]
     ]},
   { nom: "Tabac", conds: [
       ["Cessation tabagique", "P3", "N", { deuxFen: true }]
@@ -550,6 +557,7 @@ const MOTS_CLES = [
   ["Lyme", "tique, morsure de tique, piqûre de tique"],
   ["Onychomycose", "ongle, champignon d'ongle, ongle jaune, pied"],
   ["Zona", "bardeaux, éruption douloureuse, cloques, varicelle"],
+  ["Psoriasis", "plaques, squames, peau qui pèle, pèlent, desquamation, plaques rouges, cuir chevelu, coudes, genoux"],
   ["Cellulite post", "infection de la peau, piqûre, guêpe, abeille, insecte, rougeur, enflure"],
   ["Cessation tabagique", "fumer, cigarette, arrêter de fumer, nicotine, timbres, champix, vapoteuse"],
   ["Infection urinaire", "brûlure en urinant, pipi, cystite, vessie, envie fréquente d'uriner"],
