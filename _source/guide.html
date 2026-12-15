@@ -63,6 +63,7 @@
   .doc textarea:focus{outline:none;border-color:var(--info)}
   .doc-interim{min-height:22px;color:var(--muted);font-style:italic;font-size:15px;margin-top:6px}
   .doc .nav{margin-top:8px}
+  .prol-notes{margin-top:14px}
   .astuces{margin-top:10px}
   .astuces summary{cursor:pointer;font-weight:700;color:var(--info)}
   .btn.enregistre{background:var(--stop);color:#fff;border-color:var(--stop);animation:clignote 1.2s ease-in-out infinite}
@@ -337,10 +338,13 @@
        arbre : questions sur mesure (ex. infection urinaire)
    ===================================================================== */
 // Date de la version : à changer à chaque mise à jour du guide
-const VERSION = "11 décembre 2026";
+const VERSION = "15 décembre 2026";
 
 /* QUOI DE NEUF ? — ajouter les changements en haut de la liste à chaque mise à jour */
 const NOUVEAUTES = [
+  { date: "15 décembre 2026", items: [
+    "Prolongation : une case « Notes » à la fin du questionnaire. Les notes sont ajoutées au texte copié avec « Copier le résumé »."
+  ]},
   { date: "11 décembre 2026", items: [
     "Nouvelle condition « Psoriasis » (catégorie Peau) : si le patient a déjà un diagnostic d'un médecin, le pharmacien peut prescrire ; sinon, référer à un médecin ou sur Clic Santé."
   ]},
@@ -1084,6 +1088,8 @@ function afficher(){
         ${n.fenetres ? `<p class="fen-intro">Selon la situation du patient :</p><div class="fenetres">${n.fenetres.map(f => `<div class="fen${/téléphone/.test(f.titre) ? " tel" : ""}"><h3>${/téléphone/.test(f.titre) ? "📞 " : "🧍 "}${esc(f.titre)}</h3><ul class="actions">${f.actions.map(a => `<li>${esc(a)}</li>`).join("")}</ul></div>`).join("")}</div>`
           : `<ul class="actions">${(c && !n.sansEmpego && !n.actions.some(a => a.includes("Empego")) ? ["Mettre à jour le dossier", "Envoyer le formulaire Empego au patient s'il est d'accord", ...n.actions] : n.actions).map(a => `<li>${esc(a)}</li>`).join("")}</ul>`}
         ${recap ? `<div class="recap"><h4>Résumé des réponses</h4><ol>${recap}</ol></div>` : ""}
+        ${vue.onglet === "prolong" ? `<div class="doc prol-notes"><h3>📝 Notes</h3>
+          <textarea id="prolNotes" rows="4" placeholder="Ajouter des notes (facultatif) : elles seront incluses dans « Copier le résumé »."></textarea></div>` : ""}
         ${nav}
       </div>`;
   }
@@ -1104,7 +1110,9 @@ function texteResume(titre, n){
   if (vue.onglet === "prolong") {
     const d = new Date().toLocaleDateString("fr-CA");
     const reponses = vue.historique.map(h => (vue.arbre.noeuds[h.noeud].court || vue.arbre.noeuds[h.noeud].titre) + " : " + h.reponse);
-    return (n.prolongation ? "Prolongation de " + n.prolongation : "Prolongation – " + n.titre) + " (" + d + ")\n" + reponses.join(" · ");
+    const notes = (document.getElementById("prolNotes")?.value || "").trim();
+    return (n.prolongation ? "Prolongation de " + n.prolongation : "Prolongation – " + n.titre) + " (" + d + ")\n" + reponses.join(" · ")
+      + (notes ? "\nNotes : " + notes : "");
   }
   const lignes = [titre];
   document.querySelectorAll(".facts > div").forEach(d =>
