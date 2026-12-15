@@ -92,6 +92,28 @@
   .appris summary{font-weight:700;cursor:pointer;color:var(--info)}
   .btn.petit{padding:2px 8px;font-size:14px}
   .tel-page .corr{font-size:14px;color:var(--info);margin-top:2px}
+  /* Accueil en tuiles */
+  .accueil h2{font-size:25px;margin:4px 0 14px}
+  .recherche{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--brand);border-radius:16px;padding:12px 16px;box-shadow:0 4px 14px rgba(11,110,79,.12)}
+  .recherche span{font-size:22px}
+  .recherche input{flex:1;border:none;font-size:19px;outline:none;background:none;min-width:0}
+  .recentes{display:flex;gap:8px;flex-wrap:wrap;margin:10px 4px 0;font-size:14px;color:var(--muted);align-items:center}
+  .puce-r{background:#fff;border:1px solid var(--border);border-radius:999px;padding:4px 11px;font-size:14px;color:var(--text);cursor:pointer}
+  .puce-r:hover{border-color:var(--brand);color:var(--brand)}
+  .chips{display:flex;gap:10px;flex-wrap:wrap}
+  .chip{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--border);border-radius:999px;padding:8px 14px 8px 9px;font-size:16px;font-weight:600;color:var(--text);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .chip:hover{border-color:var(--brand);background:var(--brand-2)}
+  .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}
+  .tuile{position:relative;overflow:hidden;background:#fff;border:1.5px solid var(--border);border-radius:18px;padding:16px 15px 13px;display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-height:128px;
+    text-align:left;font:inherit;color:var(--text);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.05);transition:transform .12s,box-shadow .12s}
+  .tuile:hover,.tuile:focus-visible{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.09);border-color:var(--c);outline:none}
+  .tuile::after{content:"";position:absolute;right:-18px;top:-18px;width:70px;height:70px;border-radius:50%;opacity:.13;background:var(--c)}
+  .tuile .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:25px}
+  .tuile .nom{font-size:16.5px;font-weight:700;line-height:1.2}
+  .tuile .nb{font-size:13px;color:var(--muted);margin-top:auto}
+  .tuile.grise{background:#f1f3f5;border-style:dashed}.tuile.grise .nom{color:var(--muted)}
+  .tuile.rouge{border-color:#f2c4c1;background:#fff7f6}
+  @media (max-width:600px){.grille{grid-template-columns:repeat(2,1fr);gap:10px}.tuile{min-height:116px;padding:13px 12px 11px}.accueil h2{font-size:21px}}
   .fen-intro{margin:14px 0 0;font-weight:700;color:var(--muted);font-size:16px}
   .fen h3{margin:0 0 4px;font-size:18px;color:var(--ok)}
   .fen .sous{font-size:15px;color:var(--muted);font-weight:600}
@@ -343,6 +365,7 @@ const VERSION = "15 décembre 2026";
 /* QUOI DE NEUF ? — ajouter les changements en haut de la liste à chaque mise à jour */
 const NOUVEAUTES = [
   { date: "15 décembre 2026", items: [
+    "Nouvel écran d'accueil : catégories en tuiles avec icônes, conditions fréquentes en pastilles (P1, P2, P3) et recherches récentes.",
     "Prolongation : une case « Notes » à la fin du questionnaire. Les notes sont ajoutées au texte copié avec « Copier le résumé »."
   ]},
   { date: "11 décembre 2026", items: [
@@ -921,23 +944,51 @@ function prolongation(){
   afficher();
 }
 
+// Icône et couleur de chaque catégorie (tuiles de l'accueil)
+const STYLE_CAT = {
+  "Ajout Rx": ["💊", "#1f5fa8", "#e8f0fb"], "Ajustement Rx": ["⚖️", "#123f8c", "#e3e9f6"], "Allergie": ["🐝", "#b3261e", "#fdeceb"],
+  "Bouche": ["👄", "#c2185b", "#fce4ec"], "Contraception": ["🌸", "#8e24aa", "#f3e5f5"], "Douleur": ["⚡", "#e65100", "#fff3e0"],
+  "Gastro": ["🫃", "#6d4c41", "#efebe9"], "Génital": ["⚕️", "#ad1457", "#fce4ec"], "Gorge": ["🗣️", "#d84315", "#fbe9e7"],
+  "Infection voies": ["🤧", "#0277bd", "#e1f5fe"], "Nez": ["👃", "#00897b", "#e0f2f1"], "Œil": ["👁️", "#3949ab", "#e8eaf6"],
+  "Oreille": ["👂", "#5e35b1", "#ede7f6"], "Peau": ["🧴", "#f9a825", "#fff8e1"], "Tabac": ["🚭", "#546e7a", "#eceff1"],
+  "Urinaire": ["💧", "#fbc02d", "#fffde7"], "Vitamines": ["🍊", "#43a047", "#e8f5e9"], "Voyage": ["✈️", "#039be5", "#e1f5fe"],
+  "Autres": ["➕", "#757575", "#f5f5f5"]
+};
+const styleCat = nom => { const k = Object.keys(STYLE_CAT).find(k => nom.startsWith(k)); return k ? STYLE_CAT[k] : ["📁", "#0b6e4f", "#e6f3ee"]; };
+const nomCourt = n => n.replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
+// Recherches récentes (sur ce poste)
+function recherchesRecentes(){ try { return JSON.parse(localStorage.getItem("recherches") || "[]"); } catch (e) { return []; } }
+function noterRecherche(t){
+  t = (t || "").trim(); if (t.length < 2) return;
+  const l = [t].concat(recherchesRecentes().filter(x => x.toLowerCase() !== t.toLowerCase())).slice(0, 4);
+  try { localStorage.setItem("recherches", JSON.stringify(l)); } catch (e) {}
+}
+
 function accueil(){
   choisirOnglet("pl");
   vue = { ecran: "accueil" };
-  app.innerHTML = `<div class="card">
+  const rec = recherchesRecentes();
+  app.innerHTML = `<div class="accueil">
       <h2>Pourquoi le patient se présente-t-il ?</h2>
-      <input id="q" class="search" type="search" placeholder="🔍 Rechercher une condition (ex. zona, feu sauvage)" autocomplete="off">
+      <div class="recherche"><span aria-hidden="true">🔍</span>
+        <input id="q" type="search" placeholder="Rechercher : symptôme, médicament, condition… (ex. feu sauvage)" autocomplete="off"></div>
+      ${rec.length ? `<div class="recentes"><b>Récentes :</b>${rec.map(t => `<button type="button" class="puce-r" data-r="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : ""}
       <div id="resultats"></div>
-      <h3 class="section">⭐ Conditions fréquentes</h3>
-      <div class="options">${frequentes().map(([ci, i]) => boutonCond(ci, i)).join("")}</div>
+      <h3 class="section">⭐ Fréquentes</h3>
+      <div class="chips">${frequentes().map(([ci, i]) => { const c = CATEGORIES[ci].conds[i];
+        return `<button type="button" class="chip" data-c="${ci}:${i}">${pb(c[1])}<span>${esc(nomCourt(c[0]))}</span></button>`; }).join("")}</div>
       <h3 class="section">Catégories</h3>
-      <div class="options">${CATEGORIES.map((c, i) =>
-        `<button class="opt" data-cat="${i}"><span class="lbl">${esc(c.nom)}<span class="small">${c.conds.length} condition${c.conds.length > 1 ? "s" : ""}</span></span></button>`).join("")}
-        <button class="opt grey" id="nonListee"><span class="lbl">Conditions non listées</span></button>
+      <div class="grille">${CATEGORIES.map((c, i) => { const [ico, coul, fond] = styleCat(c.nom);
+        return `<button type="button" class="tuile" data-cat="${i}" style="--c:${coul}"><span class="ico" style="background:${fond}">${ico}</span>
+          <span class="nom">${esc(c.nom)}</span><span class="nb">${c.conds.length} condition${c.conds.length > 1 ? "s" : ""}</span></button>`; }).join("")}
+        <button type="button" class="tuile grise" id="nonListee" style="--c:#9e9e9e"><span class="ico" style="background:#fff">❔</span>
+          <span class="nom">Conditions non listées</span><span class="nb">Voir avec le pharmacien</span></button>
+        <button type="button" class="tuile rouge" id="tuileNpec" style="--c:#b3261e"><span class="ico" style="background:#fdeceb">⛔</span>
+          <span class="nom">Non prises en charge</span><span class="nb">${NON_PRISES_EN_CHARGE.length} conditions · référer</span></button>
       </div>
-      <h3 class="section">Conditions non prises en charge</h3>
-      <div class="options">${NON_PRISES_EN_CHARGE.map(t => `<button class="opt red" data-npec="${esc(t)}"><span class="lbl">${esc(t)}</span></button>`).join("")}</div>
     </div>`;
+  document.getElementById("tuileNpec").onclick = listeNonPec;
+  app.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { const q = document.getElementById("q"); q.value = b.dataset.r; q.oninput(); q.focus(); });
   brancher();
   const q = document.getElementById("q"), r = document.getElementById("resultats");
   q.oninput = () => {
@@ -957,7 +1008,22 @@ function accueil(){
     r.innerHTML = h ? `<div class="options" style="margin-top:10px">${h}</div>`
       : `<p class="empty">Aucune condition trouvée. <button class="btn" id="nonListee">Conditions non listées</button></p>`;
     brancher();
+    r.querySelectorAll("[data-c],[data-npec]").forEach(b => b.addEventListener("click", () => noterRecherche(q.value), true));
   };
+}
+
+function listeNonPec(){
+  vue = { ecran: "categorie" };
+  app.innerHTML = `<div class="card">
+      <div class="step">Catégorie</div>
+      <h2>⛔ Conditions non prises en charge</h2>
+      <p class="help">Référer le patient sur Clic Santé (pharmacies qui offrent ce service) ou vers un médecin.</p>
+      <div class="options">${NON_PRISES_EN_CHARGE.map(t => `<button class="opt red" data-npec="${esc(t)}"><span class="lbl">${esc(t)}</span></button>`).join("")}</div>
+      <div class="nav"><button class="btn" id="retour">← Catégories</button></div>
+    </div>`;
+  brancher();
+  document.getElementById("retour").onclick = accueil;
+  window.scrollTo(0, 0);
 }
 
 function categorie(ci){
