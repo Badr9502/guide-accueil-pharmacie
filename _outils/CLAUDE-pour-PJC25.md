@@ -1,0 +1,133 @@
+# CLAUDE.md — Porter les nouveautés du guide « modèle » vers Guide-accueil-PJC25
+
+Ce document est destiné à une session Claude Code qui travaille sur le dépôt
+**Badr9502/Guide-accueil-PJC25** (guide d'accueil PL 67 d'une 2e pharmacie).
+Il décrit les nouveautés ajoutées au guide d'origine **depuis la copie du 4 décembre 2026**,
+pour les reproduire dans PJC25.
+
+La personne qui demande les changements n'est pas développeuse : répondre en **français simple**,
+expliquer ce qui change à l'écran, ne pas inventer de critères cliniques, et **demander** quand une
+règle propre à la pharmacie manque (couleur de panier, délais, formulaires, etc.).
+
+---
+
+## 1. Où se trouve le guide d'origine (la référence)
+
+- Dépôt **public** : https://github.com/Badr9502/guide-accueil-pharmacie (lecture seulement : l'attacher
+  avec `add_repo` en accès « read », ou `git clone --depth 1`).
+- Fichiers à lire :
+  - `_source/guide.html` : le vrai guide (HTML + CSS + JS, un seul fichier).
+  - `dictee.js` : dictée par téléphone, correcteur de noms de médicaments, réorganisateur de notes.
+  - `telephone.html` : page ouverte par le code QR (sans mot de passe).
+  - `_outils/chiffrer.js` + `_outils/LISEZMOI.md` : protection par mot de passe.
+  - `sw.js` : fonctionnement hors ligne.
+- **Ne pas copier tel quel** `_source/guide.html` dans PJC25 : la structure est la même, mais
+  **les données de PJC25 (CATEGORIES, PROLONGATION, notes de catégories, paniers, formulaires,
+  nouveautés) peuvent être différentes**. Porter les **fonctionnalités** et garder les **données** de PJC25.
+  Avant de modifier une donnée clinique, demander à la personne.
+
+## 2. Différences propres à PJC25 à conserver
+
+- Les clés `localStorage` sont préfixées **`pjc25_`** (ex. `pjc25_compteurs`, `pjc25_hotdogCache`,
+  `pjc25_versionVue`) et le cache hors ligne est préfixé **`pjc25-`**, car les deux guides sont sur le
+  même domaine `badr9502.github.io`. **Toute nouvelle clé** (`recherches`, `motsAppris`, `guideCle`, …)
+  doit aussi être préfixée `pjc25_` dans PJC25.
+- `sw.js` de PJC25 : ne supprimer que les caches commençant par `pjc25-` ; ne jamais intercepter
+  d'autres domaines (voir §3.9).
+- `FORMULAIRE` / `CHAMP_ECRAN` (suggestions Google Forms) : propres à chaque pharmacie. Vides = bouton caché.
+  Ne **pas** réutiliser le formulaire du guide d'origine.
+- Site publié : https://badr9502.github.io/Guide-accueil-PJC25/ (majuscules importantes).
+
+## 3. Nouveautés à porter (dans l'ordre conseillé)
+
+Pour chacune : chercher le code correspondant dans le guide d'origine, l'adapter, tester (§5).
+
+### 3.1 Écran d'accueil en tuiles
+- Recherche agrandie (`.recherche`), **recherches récentes** (4 max, `localStorage` → `pjc25_recherches`),
+  **⭐ Fréquentes** en pastilles avec **P1/P2/P3** (`.chip`, nom court sans parenthèses),
+  **catégories en tuiles** avec icône + couleur (`STYLE_CAT`, `.grille`, `.tuile`),
+  tuiles spéciales **« Conditions non listées »** (gris) et **« Non prises en charge »** (rouge → écran
+  `listeNonPec()` ; la liste rouge n'est plus sur l'accueil).
+- Grille : 4 tuiles par rangée sur ordinateur, 2 sur téléphone.
+
+### 3.2 Écran de résultat en bannière
+- Chemin « Catégorie › Condition », **bannière colorée** (✅ vert ok, 🕒 orange warn, ⛔ rouge stop,
+  ℹ️ bleu info ; 🚨 si « alarme », 🚑 si « urgence »), verdict = `titre` sinon `badge` sinon
+  « Le pharmacien / L'infirmière fera un retour ».
+- Priorité **P1/P2/P3** (garder ces libellés, la personne y tient).
+- **Étapes numérotées** (`ol.etapes`) ; encadrés « sur place / au téléphone » devenus **deux onglets**
+  (`.sits` / `.sit-panneau`).
+- « Résumé des réponses » replié (`<details>`), **barre d'actions** collante en bas (Retour / Copier / Terminé).
+- Classe `.card.result.v2` (fond blanc).
+
+### 3.3 Onglets « Conditions PL 67 / Prolongation / Pharmacien »
+- **Prolongation** (questionnaire, données `PROLONGATION`) — vérifier avec la personne que les règles de
+  PJC25 sont les mêmes :
+  maladie chronique ? → médicament **contrôlé, narcotique ou benzodiazépine** (aide : « ex. Vyvanse, Concerta ») ?
+  → Oui : RDV ? → **1 mois seulement** ; Non : RDV ? → prise de sang ? → **3 mois**.
+  Les réponses Oui au RDV / prise de sang demandent une **date** (ou « Date inconnue »).
+  Case **📝 Notes** à la fin, incluse dans « Copier » ; texte copié court pour le champ **34** du dossier.
+- **Pharmacien** = **📱 Prise de notes par téléphone** seulement (pas de liste de conditions).
+
+### 3.4 Dictée par téléphone (code QR)
+- L'ordinateur affiche un **code QR** ; le téléphone ouvre `telephone.html?tel=<sujet>#<clé>` **sans mot de passe**.
+- Le texte passe par le relais **ntfy.sh**, **chiffré de bout en bout** (AES-GCM, clé seulement après le `#`),
+  `?cache=no&firebase=no` : rien n'est stocké. Un seul téléphone par code (les autres reçoivent « refus »).
+- « Envoyer à l'ordinateur » arrête aussi l'enregistrement. Chaque phrase dictée arrive **sur sa propre ligne**.
+- Bibliothèque `lib/qrcode-generator-2.0.4.js` (MIT) à copier. **Ne pas** utiliser PeerJS (connexion directe
+  bloquée sur les réseaux de pharmacie).
+
+### 3.5 Correcteur de noms de médicaments (dans `dictee.js`)
+- `ENTENDUS` (corrections exactes, ex. « aux 12 pies » → Ozempic), `MOLECULES` (~1 460 noms),
+  `MOTS_COURANTS` (anti-faux-positifs), comparaison phonétique (`cleSon`, `distanceMax`), élisions l'/d'/qu'.
+- **Apprentissage** sur le téléphone : toucher un mot → suggestions → choix ; mémorisé
+  (`pjc25_motsAppris`) ; « 📤 Envoyer mes mots appris à l'équipe » (si FORMULAIRE configuré).
+- Après chaque modification du correcteur : relancer les tests de faux positifs (phrases ordinaires
+  inchangées) et de rappel (exemples corrigés).
+
+### 3.6 Réorganiseur de notes (sans IA, local)
+- Bouton **🧩 Réorganiser** / **↩ Texte original** ; sections : Motif, Symptômes, Antécédents et allergies,
+  Médicaments, Évaluation, Conseils donnés, Plan et suivi, Autres.
+- Commandes vocales « **section conseils** », « section plan »… (valent jusqu'à la commande suivante).
+- Découpe des longues phrases sans ponctuation en idées (`decouperIdees`, `DEBUTS_IDEE`, `PAS_DE_COUPE_APRES`) ;
+  une idée sans mot-clé complète la précédente. Relancer sur un texte réorganisé donne le même résultat.
+
+### 3.7 Protection par mot de passe (seulement si la personne le demande pour PJC25)
+- Le vrai guide va dans `_source/guide.html` (dossier non publié par GitHub Pages/Jekyll car il commence par `_`).
+- `index.html` publié = écran « Mot de passe » + guide **chiffré** (PBKDF2-SHA256 600 000 + AES-256-GCM),
+  généré par `MOTDEPASSE="…" node _outils/chiffrer.js _source/guide.html index.html`.
+- Le mot de passe **n'est jamais** écrit dans le dépôt ni dans un commit : le **demander** à la personne
+  (il est **différent** de celui du guide d'origine).
+- Points importants (bugs déjà corrigés dans l'original — reprendre la version actuelle de `chiffrer.js`) :
+  attendre `load` avant `document.open/write` ; intégrer `dictee.js` **dans** la page chiffrée
+  (remplacement par fonction, pas par chaîne, à cause de `$&`) ; « Se souvenir sur cet appareil »
+  stocke la clé dérivée (`pjc25_guideCle`).
+- Vérifier que `…/_source/guide.html` donne **404** sur le site publié.
+
+### 3.8 Autres petites nouveautés
+- Condition **Psoriasis** (Peau) : diagnostic d'un médecin ? Oui → prise en charge ; Non → référer
+  médecin / Clic Santé. **Confirmer** avec la personne si PJC25 la veut et avec quelle priorité.
+- Hot-dog et Bobby : **toujours cachés à l'ouverture**, visibles seulement après un clic (pas mémorisé).
+  Bobby = chameau dessiné (SVG) en sarrau, sans pouce levé. Demander si PJC25 veut les mascottes.
+- Page **« Quoi de neuf ? »** : ajouter une ligne pour chaque nouveauté portée + mettre à jour `VERSION`.
+
+### 3.9 Service worker (important)
+- Ne **jamais** intercepter d'autres domaines (sinon le flux du relais ntfy est mis en cache) :
+  `if (new URL(e.request.url).origin !== location.origin) return;`
+- Requêtes avec `{ cache: "no-cache" }` et `register("sw.js", { updateViaCache: "none" })`.
+- Changer le nom du cache (`pjc25-vN`) quand la structure change.
+
+## 4. Publier
+1. Modifier, tester (§5), mettre à jour `VERSION` + `NOUVEAUTES`.
+2. (Si mot de passe) rechiffrer `index.html`.
+3. Commit + push sur `main`, puis vérifier que **GitHub Pages a bien publié le dernier commit** :
+   `gh api repos/Badr9502/Guide-accueil-PJC25/deployments --jq '.[0].sha'`.
+   Il est arrivé que GitHub republie l'ancien commit : dans ce cas, un commit vide (`--allow-empty`) relance la publication.
+
+## 5. Tester (Playwright, Chromium déjà installé)
+- Servir le dossier en local (`python3 -m http.server`) et parcourir : accueil, chaque catégorie,
+  **tous les arbres de `CATEGORIES` mènent à un résultat**, copie du résumé, Prolongation (+ notes),
+  dictée (simuler `EventSource`/`fetch` du relais et `SpeechRecognition` dans un `addInitScript`).
+- Si mot de passe : mauvais / bon mot de passe, **plusieurs réouvertures** (aussi avec ressources
+  ralenties), lien du code QR sans mot de passe, contenu illisible sans mot de passe.
+- Prendre des captures d'écran ordinateur **et** téléphone avant de publier.
