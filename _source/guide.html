@@ -114,6 +114,31 @@
   .tuile.grise{background:#f1f3f5;border-style:dashed}.tuile.grise .nom{color:var(--muted)}
   .tuile.rouge{border-color:#f2c4c1;background:#fff7f6}
   @media (max-width:600px){.grille{grid-template-columns:repeat(2,1fr);gap:10px}.tuile{min-height:116px;padding:13px 12px 11px}.accueil h2{font-size:21px}}
+  /* Résultat en bannière */
+  .card.result.v2{border-left:none;border-color:var(--border);background:#fff;padding:18px 18px 0}
+  .result.v2 .banniere{display:flex;gap:14px;align-items:center;border-radius:16px;padding:18px;color:#fff;margin:6px 0 12px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+  .result.v2.ok .banniere{background:linear-gradient(135deg,#0b6e4f,#159a6f)}
+  .result.v2.warn .banniere{background:linear-gradient(135deg,#b25e00,#e08a1e)}
+  .result.v2.stop .banniere{background:linear-gradient(135deg,#a3221b,#d0473f)}
+  .result.v2.info .banniere{background:linear-gradient(135deg,#1f5fa8,#3d82cf)}
+  .b-ico{font-size:40px;line-height:1;flex:none}
+  .b-verdict{font-size:22px;font-weight:800;line-height:1.2}
+  .b-sous{font-size:15px;opacity:.92;margin-top:4px}
+  .result.v2 .facts{background:#f6f8fa;margin:0 0 6px}
+  .result.v2{--e:var(--ok)}.result.v2.warn{--e:var(--warn)}.result.v2.stop{--e:var(--stop)}.result.v2.info{--e:var(--info)}
+  .etapes{list-style:none;margin:8px 0 4px;padding:0;counter-reset:e}
+  .etapes li{counter-increment:e;display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--border);font-size:17px;line-height:1.35}
+  .etapes li:last-child{border-bottom:none}
+  .etapes li::before{content:counter(e);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;background:var(--e)}
+  .sits{display:flex;gap:8px;margin:10px 0 2px}
+  .sit{flex:1;font:inherit;font-size:15px;font-weight:700;padding:10px;border-radius:11px;border:2px solid var(--border);background:#fff;color:var(--muted);cursor:pointer}
+  .sit.actif{border-color:var(--e);background:#f3f7f5;color:var(--e)}
+  .sit-panneau[hidden]{display:none}
+  details.recap{margin-top:10px}
+  details.recap summary{cursor:pointer;font-weight:700;color:var(--muted);font-size:15px}
+  .barre-actions{position:sticky;bottom:0;margin:14px -18px 0;padding:10px 14px;background:#fbfcfd;border-top:1px solid var(--border);border-radius:0 0 14px 14px;z-index:3}
+  .barre-actions .nav{margin:0;flex-wrap:nowrap}
+  .barre-actions .btn{flex:1;padding:12px 8px;font-size:15px;border-radius:11px}
   .fen-intro{margin:14px 0 0;font-weight:700;color:var(--muted);font-size:16px}
   .fen h3{margin:0 0 4px;font-size:18px;color:var(--ok)}
   .fen .sous{font-size:15px;color:var(--muted);font-weight:600}
@@ -365,6 +390,8 @@ const VERSION = "15 décembre 2026";
 /* QUOI DE NEUF ? — ajouter les changements en haut de la liste à chaque mise à jour */
 const NOUVEAUTES = [
   { date: "15 décembre 2026", items: [
+    "Nouvel écran de résultat : grande bannière colorée (vert = prise en charge, orange = retour, rouge = référer), étapes numérotées, onglets « sur place / au téléphone » et boutons toujours en bas.",
+    "Le hot-dog et Bobby sont toujours cachés à l'ouverture : on les affiche avec le bouton en bas de page.",
     "Nouvel écran d'accueil : catégories en tuiles avec icônes, conditions fréquentes en pastilles (P1, P2, P3) et recherches récentes.",
     "Prolongation : une case « Notes » à la fin du questionnaire. Les notes sont ajoutées au texte copié avec « Copier le résumé »."
   ]},
@@ -1085,10 +1112,10 @@ function afficher(){
   const c = vue.ci !== undefined ? CATEGORIES[vue.ci].conds[vue.i] : null;
   const titre = c ? c[0] : vue.titre;
   const n = vue.arbre.noeuds[vue.courant];
-  const retourTxt = vue.historique.length ? "← Question précédente" : vue.onglet === "prolong" ? "" : (vue.retourAccueil ? "← Accueil" : "← " + CATEGORIES[vue.ci].nom);
+  const retourTxt = vue.historique.length ? (n.type === "resultat" ? "← Retour" : "← Question précédente") : vue.onglet === "prolong" ? "" : (vue.retourAccueil ? "← Accueil" : "← " + CATEGORIES[vue.ci].nom);
   const nav = `<div class="nav">
       ${retourTxt ? `<button class="btn" id="retour">${esc(retourTxt)}</button>` : ""}
-      ${n.type === "resultat" ? '<button class="btn" id="copier">📋 Copier le résumé</button>' : ""}
+      ${n.type === "resultat" ? '<button class="btn" id="copier">📋 Copier</button>' : ""}
       <button class="btn${n.type === "resultat" ? " primary" : ""}" id="nouveau">✓ Terminé</button>
     </div>`;
 
@@ -1146,18 +1173,31 @@ function afficher(){
       if (o.suivi) facts += `<div><b>Prochain suivi</b><span>${esc(o.suivi)}</span></div>`;
     }
     const recap = vue.historique.map(h => `<li>${esc(vue.arbre.noeuds[h.noeud].titre)} <strong>${esc(h.reponse)}</strong></li>`).join("");
-    app.innerHTML = `<div class="card result ${n.niveau}">
-        <div class="step">${esc(titre)}</div>
-        ${n.badge ? `<span class="badge${n.titre ? "" : " big"}">${esc(n.badge)}</span>` : ""}
-        ${n.titre ? `<h2>${esc(n.titre)}</h2>` : ""}
+    // Bannière : la décision en un coup d'œil
+    const etapes = n.fenetres ? null : (c && !n.sansEmpego && !n.actions.some(a => a.includes("Empego"))
+      ? ["Mettre à jour le dossier", "Envoyer le formulaire Empego au patient s'il est d'accord", ...n.actions] : n.actions);
+    const toutes = (n.fenetres ? n.fenetres.flatMap(f => f.actions) : etapes).join(" ");
+    const verdict = n.titre || n.badge || (/l'infirmière lui fera un retour/.test(toutes) ? "L'infirmière fera un retour" : "Le pharmacien fera un retour");
+    const sous = n.delaiAffiche ? "Retour " + n.delaiAffiche : (n.fenetres ? "Selon la situation du patient" : "");
+    const icone = /urgence/i.test(verdict) ? "🚑" : /alarme/i.test(verdict) ? "🚨" : { ok: "✅", warn: "🕒", stop: "⛔", info: "ℹ️" }[n.niveau] || "✅";
+    const chemin = c ? esc(CATEGORIES[vue.ci].nom) + " › " + esc(titre) : esc(titre);
+    const listeEtapes = l => `<ol class="etapes">${l.map(a => `<li>${esc(a)}</li>`).join("")}</ol>`;
+    app.innerHTML = `<div class="card result v2 ${n.niveau}">
+        <div class="step">${chemin}</div>
+        <div class="banniere"><span class="b-ico">${icone}</span><div><div class="b-verdict">${esc(verdict)}</div>${sous ? `<div class="b-sous">${esc(sous)}</div>` : ""}</div></div>
         ${facts ? `<div class="facts">${facts}</div>` : ""}
-        ${n.fenetres ? `<p class="fen-intro">Selon la situation du patient :</p><div class="fenetres">${n.fenetres.map(f => `<div class="fen${/téléphone/.test(f.titre) ? " tel" : ""}"><h3>${/téléphone/.test(f.titre) ? "📞 " : "🧍 "}${esc(f.titre)}</h3><ul class="actions">${f.actions.map(a => `<li>${esc(a)}</li>`).join("")}</ul></div>`).join("")}</div>`
-          : `<ul class="actions">${(c && !n.sansEmpego && !n.actions.some(a => a.includes("Empego")) ? ["Mettre à jour le dossier", "Envoyer le formulaire Empego au patient s'il est d'accord", ...n.actions] : n.actions).map(a => `<li>${esc(a)}</li>`).join("")}</ul>`}
-        ${recap ? `<div class="recap"><h4>Résumé des réponses</h4><ol>${recap}</ol></div>` : ""}
+        ${n.fenetres ? `<div class="sits" role="tablist">${n.fenetres.map((f, k) => `<button type="button" class="sit${k ? "" : " actif"}" data-sit="${k}">${/téléphone/.test(f.titre) ? "📞 " : "🧍 "}${esc(f.titre)}</button>`).join("")}</div>
+          ${n.fenetres.map((f, k) => `<div class="sit-panneau" data-panneau="${k}"${k ? " hidden" : ""}>${listeEtapes(f.actions)}</div>`).join("")}`
+          : listeEtapes(etapes)}
+        ${recap ? `<details class="recap"><summary>Résumé des réponses (${vue.historique.length})</summary><ol>${recap}</ol></details>` : ""}
         ${vue.onglet === "prolong" ? `<div class="doc prol-notes"><h3>📝 Notes</h3>
           <textarea id="prolNotes" rows="4" placeholder="Ajouter des notes (facultatif) : elles seront incluses dans « Copier le résumé »."></textarea></div>` : ""}
-        ${nav}
+        <div class="barre-actions">${nav}</div>
       </div>`;
+    app.querySelectorAll("[data-sit]").forEach(b => b.onclick = () => {
+      app.querySelectorAll("[data-sit]").forEach(x => x.classList.toggle("actif", x === b));
+      app.querySelectorAll("[data-panneau]").forEach(x => x.hidden = x.dataset.panneau !== b.dataset.sit);
+    });
   }
   const btnRetour = document.getElementById("retour");
   if (btnRetour) btnRetour.onclick = () => {
@@ -1194,7 +1234,7 @@ function texteResume(titre, n){
 }
 function copierResume(bouton, titre, n){
   const texte = texteResume(titre, n);
-  const ok = () => { bouton.textContent = "✓ Copié !"; setTimeout(() => { bouton.textContent = "📋 Copier le résumé"; }, 2000); };
+  const ok = () => { bouton.textContent = "✓ Copié !"; setTimeout(() => { bouton.textContent = "📋 Copier"; }, 2000); };
   const secours = () => {
     const t = document.createElement("textarea"); t.value = texte; document.body.appendChild(t); t.select();
     try { document.execCommand("copy"); ok(); } catch (e) { bouton.textContent = "Copie impossible"; }
@@ -1244,9 +1284,9 @@ try { document.getElementById("qdnPoint").hidden = localStorage.getItem("version
   let cache = false;
   // Caché par défaut : on l'affiche seulement si quelqu'un a appuyé sur le bouton
   cache = true;
-  try { cache = localStorage.getItem("hotdogCache") !== "0"; } catch (e) {}
+  // Toujours cachés à l'ouverture du site : visibles seulement après un clic sur le bouton
   const maj = () => { hd.classList.toggle("cache", cache); btn.textContent = cache ? "🌭🐪 Afficher le hot-dog et Bobby" : "🌭🐪 Cacher le hot-dog et Bobby"; };
-  btn.onclick = () => { cache = !cache; try { localStorage.setItem("hotdogCache", cache ? "1" : "0"); } catch (e) {} maj(); };
+  btn.onclick = () => { cache = !cache; maj(); };
   maj();
 })();
 document.getElementById("homeBtn").onclick = accueil;
