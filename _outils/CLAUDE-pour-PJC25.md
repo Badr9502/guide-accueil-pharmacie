@@ -132,6 +132,15 @@ Pour chacune : chercher le code correspondant dans le guide d'origine, l'adapter
 - **Code QR dans une fenêtre** (`fenetreQR(html)` dans `dictee.js`, `#modalQR`) : se ferme toute seule
   au « hello » du téléphone (pastille verte), ✕ ou clic sur le fond = `fermerTelephone()`.
 
+- **Conditions en cartes** (page catégorie + résultats de recherche, classe `.options.cartes`) :
+  2–3 colonnes sur ordinateur (`main:has(.cat-page){max-width:1120px}`), carte blanche avec bande gauche
+  couleur de la priorité, ou couleur de la catégorie (`--c` via `styleCat`) s'il n'y en a pas ; plus de « — » gris.
+  Résumé sous le nom par `resumeCond(c)` : « P1 · Sur place » / « P2 · Retour 1 à 2 jours », « 💉 RDV infirmière »,
+  « ⏳ délai ». **Pas** de nombre de questions (refusé par l'utilisateur). Les pastilles « Fréquentes » sans priorité n'ont plus de « — ».
+- **Animations douces** : `#app>.card` glisse (entree .28s), `.banniere` pop, cartes qui montent en cascade ;
+  désactivées si `prefers-reduced-motion`.
+- « Conditions non listées » retiré des pages de catégorie (reste en tuile d'accueil et si la recherche ne trouve rien).
+
 ### 3.9 Service worker (important)
 - Ne **jamais** intercepter d'autres domaines (sinon le flux du relais ntfy est mis en cache) :
   `if (new URL(e.request.url).origin !== location.origin) return;`
