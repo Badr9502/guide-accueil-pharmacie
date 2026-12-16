@@ -270,6 +270,46 @@
   .hiero.droite{right:0;border-left-width:4px}
   main{position:relative;z-index:1}
   main.large{max-width:1240px}
+
+  /* Cartes de condition (catégorie + recherche) */
+  main:has(.cat-page){max-width:1120px}
+  .cat-page .options.cartes{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+  .cartes .opt[data-c]{flex-direction:column;align-items:stretch;gap:10px;padding:16px 18px 14px;background:#fff;border:1px solid #dfe5ea;border-left:8px solid var(--c,#0b6e4f);border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);transition:transform .15s,box-shadow .15s}
+  .cat-page .cartes .opt[data-c]{min-height:110px}
+  .cartes .opt[data-c]:hover,.cartes .opt[data-c]:focus-visible{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.10);background:#fff}
+  .cartes .opt[data-c]::after{position:absolute;right:14px;top:12px;color:#9aa5b1}
+  .cartes .opt.prio-P1{border-left-color:var(--p1)}.cartes .opt.prio-P2{border-left-color:var(--p2)}.cartes .opt.prio-P3{border-left-color:var(--p3)}
+  .cartes .opt[data-c] .lbl{font-size:18px;color:var(--text);padding-right:20px}
+  .carte-bas{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+  .carte-bas:empty{display:none}
+  .puce{font-size:13px;font-weight:600;border-radius:999px;padding:4px 10px;background:#f1f4f6;color:#46525e;white-space:nowrap}
+  .puce.P1{background:#fde8e6;color:var(--p1)}.puce.P2{background:#fff1df;color:var(--p2)}.puce.P3{background:#e5eefb;color:var(--p3)}
+  .puce.inf{background:#e1f5fe;color:#01579b}.puce.place{background:#e6f3ee;color:#0b6e4f}
+  @media(max-width:600px){.cat-page .cartes .opt[data-c]{min-height:0}}
+  /* Animations douces */
+  @keyframes entree{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+  @keyframes pop{0%{transform:scale(.92);opacity:0}60%{transform:scale(1.02);opacity:1}100%{transform:scale(1)}}
+  @keyframes monte{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  #app>.card{animation:entree .28s ease-out}
+  .banniere{animation:pop .45s ease-out}
+  .cat-page .cartes .opt{animation:monte .3s ease-out both}
+  .cat-page .cartes .opt:nth-child(1){animation-delay:0ms}
+  .cat-page .cartes .opt:nth-child(2){animation-delay:35ms}
+  .cat-page .cartes .opt:nth-child(3){animation-delay:70ms}
+  .cat-page .cartes .opt:nth-child(4){animation-delay:105ms}
+  .cat-page .cartes .opt:nth-child(5){animation-delay:140ms}
+  .cat-page .cartes .opt:nth-child(6){animation-delay:175ms}
+  .cat-page .cartes .opt:nth-child(7){animation-delay:210ms}
+  .cat-page .cartes .opt:nth-child(8){animation-delay:245ms}
+  .cat-page .cartes .opt:nth-child(9){animation-delay:280ms}
+  .cat-page .cartes .opt:nth-child(10){animation-delay:315ms}
+  .cat-page .cartes .opt:nth-child(11){animation-delay:350ms}
+  .cat-page .cartes .opt:nth-child(12){animation-delay:385ms}
+  .cat-page .cartes .opt:nth-child(13){animation-delay:420ms}
+  .cat-page .cartes .opt:nth-child(14){animation-delay:455ms}
+  .cat-page .cartes .opt:nth-child(15){animation-delay:490ms}
+  .cat-page .cartes .opt:nth-child(16){animation-delay:525ms}
+  @media (prefers-reduced-motion:reduce){#app>.card,.banniere,.cat-page .cartes .opt{animation:none}}
   @media (max-width:860px){.hiero{width:14px;font-size:11px;opacity:.6}}
   .hd-corps{animation:hd-rebond .5s ease-in-out infinite;transform-origin:60px 80px}
   .hd-jambe{transform-box:fill-box;transform-origin:50% 0;animation:hd-pas .5s ease-in-out infinite alternate}
@@ -449,6 +489,9 @@ const VERSION = "16 décembre 2026";
 /* QUOI DE NEUF ? — ajouter les changements en haut de la liste à chaque mise à jour */
 const NOUVEAUTES = [
   { date: "16 décembre 2026", items: [
+    "Conditions en cartes (2 ou 3 colonnes sur l'ordinateur) avec un résumé sous le nom : priorité et retour, sur place, RDV infirmière, délai.",
+    "La bande de gauche prend la couleur de la priorité (ou de la catégorie s'il n'y en a pas) ; le petit « — » gris a disparu.",
+    "Petites animations douces entre les écrans.",
     "Retour du pharmacien (ITSS, cytoprotection, contraception, etc.) : les deux onglets « Patient sur place » et « Patient au téléphone » apparaissent maintenant partout.",
     "Questions : gros boutons Oui / Non côte à côte et indicateur « Question 1 sur 3 ».",
     "Raccourcis clavier : / = recherche, Entrée = ouvre le 1er résultat, O / N = Oui / Non, Échap = retour à l'accueil.",
@@ -932,7 +975,17 @@ const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 function boutonCond(ci, i){
   const c = CATEGORIES[ci].conds[i];
-  return `<button class="opt prio-${c[1] || "NA"}" data-c="${ci}:${i}"><span class="lbl">${esc(c[0])}</span>${pb(c[1])}</button>`;
+  return `<button class="opt prio-${c[1] || "NA"}" data-c="${ci}:${i}" style="--c:${styleCat(CATEGORIES[ci].nom)[1]}"><span class="lbl">${esc(c[0])}</span><span class="carte-bas">${resumeCond(c)}</span></button>`;
+}
+// Petit résumé sous le nom : priorité + ce qui se passe (sans inventer : tiré des données)
+const RETOURS = { P1: "Retour 24 h", P2: "Retour 1 à 2 jours", P3: "Retour 3 à 5 jours" };
+function resumeCond(c){
+  const o = c[3] || {}, puces = [];
+  if (c[1]) puces.push(`<span class="puce ${c[1]}">${c[1]} · ${c[2] === "O" ? "Sur place" : RETOURS[c[1]]}</span>`);
+  else if (c[2] === "O") puces.push(`<span class="puce place">🧍 Sur place</span>`);
+  if (o.inf) puces.push(`<span class="puce inf">💉 RDV infirmière</span>`);
+  if (o.delai) puces.push(`<span class="puce">⏳ ${esc(o.delai.replace("semaines", "sem.").replace(" min.", " min"))}</span>`);
+  return puces.join("");
 }
 function brancher(){
   app.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
@@ -1101,7 +1154,7 @@ function accueil(){
       <div id="resultats"></div>
       <h3 class="section">⭐ Fréquentes</h3>
       <div class="chips">${frequentes().map(([ci, i]) => { const c = CATEGORIES[ci].conds[i];
-        return `<button type="button" class="chip" data-c="${ci}:${i}">${pb(c[1])}<span>${esc(nomCourt(c[0]))}</span></button>`; }).join("")}</div>
+        return `<button type="button" class="chip" data-c="${ci}:${i}">${c[1] ? pb(c[1]) : ""}<span>${esc(nomCourt(c[0]))}</span></button>`; }).join("")}</div>
       <h3 class="section">Catégories</h3>
       <div class="grille">${CATEGORIES.map((c, i) => { const [ico, coul, fond] = styleCat(c.nom);
         return `<button type="button" class="tuile" data-cat="${i}" style="--c:${coul}"><span class="ico" style="background:${fond}">${ico}</span>
@@ -1131,7 +1184,7 @@ function accueil(){
     let h = "";
     if (max === mots.length || (max > 0 && max >= mots.length - 1 && mots.length > 2))
       h = items.filter(x => x.score === max).map(x => x.html).join("");
-    r.innerHTML = h ? `<div class="options" style="margin-top:10px">${h}</div>`
+    r.innerHTML = h ? `<div class="options cartes" style="margin-top:10px">${h}</div>`
       : `<p class="empty">Aucune condition trouvée. <button class="btn" id="nonListee">Conditions non listées</button></p>`;
     brancher();
     r.querySelectorAll("[data-c],[data-npec]").forEach(b => b.addEventListener("click", () => noterRecherche(q.value), true));
@@ -1160,7 +1213,7 @@ function categorie(ci){
       <div class="step"><button type="button" class="lien-cat" id="lienAccueil">Accueil</button> › Catégorie</div>
       <div class="cat-tete"><span class="ico" style="background:${fond}">${ico}</span><h2>${esc(cat.nom)}</h2></div>
       ${cat.note ? `<div class="note">${cat.panier ? panierSVG(cat.panier) : '<span class="note-ico">⚠️</span>'}<div><div class="note-t">IMPORTANT</div>${esc(cat.note)}</div></div>` : ""}
-      <div class="options">${cat.conds.map((_, i) => boutonCond(ci, i)).join("")}</div>
+      <div class="options cartes">${cat.conds.map((_, i) => boutonCond(ci, i)).join("")}</div>
       <div class="nav"><button class="btn" id="retour">← Catégories</button></div>
     </div>`;
   brancher();
