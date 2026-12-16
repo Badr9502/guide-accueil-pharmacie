@@ -139,6 +139,7 @@ Pour chacune : chercher le code correspondant dans le guide d'origine, l'adapter
   « ⏳ délai ». **Pas** de nombre de questions (refusé par l'utilisateur). Les pastilles « Fréquentes » sans priorité n'ont plus de « — ».
 - **Animations douces** : `#app>.card` glisse (entree .28s), `.banniere` pop, cartes qui montent en cascade ;
   désactivées si `prefers-reduced-motion`.
+- RDV infirmière (`rdvInf`) : aussi 2 onglets sur place / téléphone par défaut (mêmes étapes).
 - « Conditions non listées » retiré des pages de catégorie (reste en tuile d'accueil et si la recherche ne trouve rien).
 
 ### 3.9 Service worker (important)

@@ -492,6 +492,7 @@ const NOUVEAUTES = [
     "Conditions en cartes (2 ou 3 colonnes sur l'ordinateur) avec un résumé sous le nom : priorité et retour, sur place, RDV infirmière, délai.",
     "La bande de gauche prend la couleur de la priorité (ou de la catégorie s'il n'y en a pas) ; le petit « — » gris a disparu.",
     "Petites animations douces entre les écrans.",
+    "Rendez-vous avec l'infirmière (streptocoque, voyage, etc.) : onglets « Patient sur place » et « Patient au téléphone » aussi.",
     "Retour du pharmacien (ITSS, cytoprotection, contraception, etc.) : les deux onglets « Patient sur place » et « Patient au téléphone » apparaissent maintenant partout.",
     "Questions : gros boutons Oui / Non côte à côte et indicateur « Question 1 sur 3 ».",
     "Raccourcis clavier : / = recherche, Entrée = ouvre le 1er résultat, O / N = Oui / Non, Échap = retour à l'accueil.",
@@ -867,9 +868,15 @@ function construireArbre(cat, c){
         { titre: "Patient au téléphone", actions: L(MAJ, EMPEGO, "Retour du pharmacien " + delaiRetour, PANIER) } ] })
     : fin("r_retour", { niveau: "warn", titre: "", priorite: true, delaiAffiche: delaiRetour, sansEmpego: sansEmp,
         actions: L(MAJ, EMPEGO, "Aviser le patient que le pharmacien lui fera un retour " + delaiRetour, PANIER) });
-  const rdvInf = () => fin("r_inf", { niveau: "warn", sansEmpego: sansEmp,
-    titre: o.titreInf || "Prendre un rendez-vous avec l'infirmière", priorite: true,
-    actions: L(MAJ, EMPEGO, (o.rdvTexte || "Donner un rendez-vous avec l'infirmière") + (o.delai ? " — idéalement " + o.delai : ""), o.extra) });
+  // RDV infirmière : 2 fenêtres (sur place / au téléphone), mêmes étapes
+  const rdvInf = () => {
+    const etapes = L(MAJ, EMPEGO, (o.rdvTexte || "Donner un rendez-vous avec l'infirmière") + (o.delai ? " — idéalement " + o.delai : ""), o.extra);
+    return fin("r_inf", { niveau: "warn", sansEmpego: sansEmp,
+      titre: o.titreInf || "Prendre un rendez-vous avec l'infirmière", priorite: true,
+      ...(o.deuxFen !== false
+        ? { fenetres: [ { titre: "Patient sur place", actions: etapes }, { titre: "Patient au téléphone", actions: etapes } ] }
+        : { actions: etapes }) });
+  };
 
   // Résultat « non sur place » : infirmière ou pharmacien
   const pasSurPlace = () => o.inf === "oui" ? rdvInf() : rdvPharm();
