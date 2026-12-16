@@ -139,7 +139,7 @@ Pour chacune : chercher le code correspondant dans le guide d'origine, l'adapter
   « ⏳ délai ». **Pas** de nombre de questions (refusé par l'utilisateur). Les pastilles « Fréquentes » sans priorité n'ont plus de « — ».
 - **Animations douces** : `#app>.card` glisse (entree .28s), `.banniere` pop, cartes qui montent en cascade ;
   désactivées si `prefers-reduced-motion`.
-- RDV infirmière (`rdvInf`) : aussi 2 onglets sur place / téléphone par défaut (mêmes étapes).
+- **Tous les résultats** (sauf refus/urgence, niveau "stop") ont 2 onglets sur place / téléphone : la fonction `fin()` de `construireArbre` convertit `actions` en `fenetres` (mêmes étapes) sauf si `deuxFen: false`. Couvre RDV infirmière, Ajout Rx (MDF / GAP), Ajustement Rx.
 - « Conditions non listées » retiré des pages de catégorie (reste en tuile d'accueil et si la recherche ne trouve rien).
 
 ### 3.9 Service worker (important)

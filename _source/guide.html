@@ -492,7 +492,7 @@ const NOUVEAUTES = [
     "Conditions en cartes (2 ou 3 colonnes sur l'ordinateur) avec un résumé sous le nom : priorité et retour, sur place, RDV infirmière, délai.",
     "La bande de gauche prend la couleur de la priorité (ou de la catégorie s'il n'y en a pas) ; le petit « — » gris a disparu.",
     "Petites animations douces entre les écrans.",
-    "Rendez-vous avec l'infirmière (streptocoque, voyage, etc.) : onglets « Patient sur place » et « Patient au téléphone » aussi.",
+    "Rendez-vous avec l'infirmière (streptocoque, voyage, etc.), Ajout Rx et Ajustement Rx : onglets « Patient sur place » et « Patient au téléphone » aussi.",
     "Retour du pharmacien (ITSS, cytoprotection, contraception, etc.) : les deux onglets « Patient sur place » et « Patient au téléphone » apparaissent maintenant partout.",
     "Questions : gros boutons Oui / Non côte à côte et indicateur « Question 1 sur 3 ».",
     "Raccourcis clavier : / = recherche, Entrée = ouvre le 1er résultat, O / N = Oui / Non, Échap = retour à l'accueil.",
@@ -839,7 +839,14 @@ function construireArbre(cat, c){
   const [nom, p, sp, o = {}] = c;
   if (o.arbre) return ARBRES[o.arbre];
   const n = {};
-  const fin = (cle, res) => { n[cle] = { type: "resultat", ...res }; return cle; };
+  // Tout résultat (sauf refus/urgence) s'affiche en 2 onglets : sur place / au téléphone
+  const fin = (cle, res) => {
+    if (!res.fenetres && res.actions && res.niveau !== "stop" && o.deuxFen !== false) {
+      const { actions, ...reste } = res;
+      res = { ...reste, fenetres: [{ titre: "Patient sur place", actions }, { titre: "Patient au téléphone", actions }] };
+    }
+    n[cle] = { type: "resultat", ...res }; return cle;
+  };
 
   const MAJ = o.maj || "Mettre à jour le dossier";
   // empego: false -> ne s'applique pas ; texte -> formulation propre à la condition
