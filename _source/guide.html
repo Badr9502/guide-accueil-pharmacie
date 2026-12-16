@@ -139,6 +139,64 @@
   .barre-actions{position:sticky;bottom:0;margin:14px -18px 0;padding:10px 14px;background:#fbfcfd;border-top:1px solid var(--border);border-radius:0 0 14px 14px;z-index:3}
   .barre-actions .nav{margin:0;flex-wrap:nowrap}
   .barre-actions .btn{flex:1;padding:12px 8px;font-size:15px;border-radius:11px}
+  /* Questions : indicateur d'étape, Oui / Non côte à côte */
+  .etape{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;margin:2px 0 8px}
+  .points{display:flex;gap:6px}
+  .pt{width:10px;height:10px;border-radius:50%;background:#d5dbe1}
+  .pt.fait{background:var(--brand)}
+  .pt.ici{background:#fff;box-shadow:0 0 0 3px var(--brand)}
+  .options.duo{grid-template-columns:1fr 1fr}
+  .options.duo .opt{justify-content:center;font-size:22px;padding:22px 14px;position:relative}
+  .options.duo .opt::after{content:none}
+  .opt.oui{background:var(--brand);color:#fff}
+  .opt.oui:hover,.opt.oui:focus-visible{background:#095c42}
+  .opt.non{color:var(--text);border-color:#9aa5b1;background:#eef1f4;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+  .opt.non:hover,.opt.non:focus-visible{background:#5b6775;color:#fff}
+  .opt{position:relative}
+  .opt kbd{position:absolute;right:12px;bottom:8px;font:600 11px system-ui,sans-serif;opacity:.6;border:1px solid currentColor;border-radius:4px;padding:0 4px}
+  @media (pointer: coarse){.opt kbd{display:none}}
+  /* Chemin cliquable */
+  .lien-cat{border:none;background:none;padding:0;font:inherit;color:var(--brand);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+  /* Catégorie assortie à sa tuile ; bande de priorité */
+  .cat-tete{display:flex;align-items:center;gap:14px;margin:4px 0 14px}
+  .cat-tete h2{margin:0}
+  .cat-tete .ico{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:30px;flex:none}
+  .cat-page{border-top:6px solid var(--c)}
+  .opt.prio-P1{border-left:8px solid var(--p1)}.opt.prio-P2{border-left:8px solid var(--p2)}.opt.prio-P3{border-left:8px solid var(--p3)}
+  /* Prise de notes : deux colonnes */
+  .notes-page{max-width:none}
+  .notes-grille{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
+  @media (max-width:860px){.notes-grille{grid-template-columns:1fr}}
+  .notes-col{background:#f6f8fa;border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .col-tete{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .col-tete h3{margin:0;font-size:18px}
+  .notes-col textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:2px solid #9aa5b1;border-radius:10px;resize:vertical;background:#fff;min-height:260px}
+  .notes-col textarea:focus{outline:none;border-color:var(--info)}
+  .notes-col .nav{margin-top:4px}
+  .pastille-tel{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;padding:5px 11px;border-radius:999px;background:#eceff1;color:var(--muted)}
+  .pastille-tel .point{width:10px;height:10px;border-radius:50%;background:#9aa5b1}
+  .pastille-tel.on{background:#e6f3ee;color:var(--ok)}
+  .pastille-tel.on .point{background:#16a34a;box-shadow:0 0 0 0 rgba(22,163,74,.6);animation:pulse 1.6s infinite}
+  .pastille-tel.attente{background:#fff3e0;color:var(--warn)}.pastille-tel.attente .point{background:#e08a1e}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.55)}70%{box-shadow:0 0 0 9px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+  .sections{display:flex;flex-direction:column;gap:8px;min-height:260px}
+  .sections-vide{color:var(--muted);text-align:center;margin:auto;padding:30px 10px}
+  .sec{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:8px 10px;transition:border-color .1s,background .1s}
+  .sec.vide{padding:5px 10px;opacity:.75}.sec.vide .sec-titre{margin:0}
+  .sec.cible{border-color:var(--brand);background:var(--brand-2)}
+  .sec-titre{font-size:12.5px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
+  .phrase{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;margin:4px 0;border-radius:8px;background:#f3f7f5;border:1px solid #dfe9e4;cursor:grab;font-size:16px}
+  .phrase span{flex:1}
+  .phrase.choisie{outline:2px solid var(--warn);background:#fff3c4}
+  .phrase.glisse{opacity:.4}
+  .phrase .suppr{border:none;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0 2px}
+  .phrase .suppr:hover{color:var(--stop)}
+  /* Fenêtre du code QR */
+  .modal-fond{position:fixed;inset:0;background:rgba(17,24,39,.55);display:grid;place-items:center;z-index:50;padding:16px}
+  .modal{position:relative;background:#fff;border-radius:18px;padding:22px 24px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+  .modal h3{margin:0 0 10px}
+  .modal .tel-qr svg{width:240px;height:240px}
+  .modal-x{position:absolute;top:10px;right:12px;border:none;background:#eef1f4;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer}
   .fen-intro{margin:14px 0 0;font-weight:700;color:var(--muted);font-size:16px}
   .fen h3{margin:0 0 4px;font-size:18px;color:var(--ok)}
   .fen .sous{font-size:15px;color:var(--muted);font-weight:600}
@@ -211,6 +269,7 @@
   .hiero.gauche{left:0;border-right-width:4px}
   .hiero.droite{right:0;border-left-width:4px}
   main{position:relative;z-index:1}
+  main.large{max-width:1240px}
   @media (max-width:860px){.hiero{width:14px;font-size:11px;opacity:.6}}
   .hd-corps{animation:hd-rebond .5s ease-in-out infinite;transform-origin:60px 80px}
   .hd-jambe{transform-box:fill-box;transform-origin:50% 0;animation:hd-pas .5s ease-in-out infinite alternate}
@@ -385,10 +444,19 @@
        arbre : questions sur mesure (ex. infection urinaire)
    ===================================================================== */
 // Date de la version : à changer à chaque mise à jour du guide
-const VERSION = "15 décembre 2026";
+const VERSION = "16 décembre 2026";
 
 /* QUOI DE NEUF ? — ajouter les changements en haut de la liste à chaque mise à jour */
 const NOUVEAUTES = [
+  { date: "16 décembre 2026", items: [
+    "Retour du pharmacien (ITSS, cytoprotection, contraception, etc.) : les deux onglets « Patient sur place » et « Patient au téléphone » apparaissent maintenant partout.",
+    "Questions : gros boutons Oui / Non côte à côte et indicateur « Question 1 sur 3 ».",
+    "Raccourcis clavier : / = recherche, Entrée = ouvre le 1er résultat, O / N = Oui / Non, Échap = retour à l'accueil.",
+    "Page de catégorie aux couleurs de sa tuile, avec une bande P1 / P2 / P3 à gauche de chaque condition.",
+    "Le chemin en haut (ex. « Génital › ITSS ») est cliquable pour revenir à la catégorie.",
+    "Onglet Pharmacien : texte dicté à gauche, notes rangées à droite en direct ; on peut glisser une phrase vers une autre section.",
+    "Le code QR s'ouvre dans une fenêtre qui se ferme toute seule quand le téléphone est connecté (pastille verte)."
+  ]},
   { date: "15 décembre 2026", items: [
     "Nouvel écran de résultat : grande bannière colorée (vert = prise en charge, orange = retour, rouge = référer), étapes numérotées, onglets « sur place / au téléphone » et boutons toujours en bas.",
     "Le hot-dog et Bobby sont toujours cachés à l'ouverture : on les affiche avec le bouton en bas de page.",
@@ -750,7 +818,7 @@ function construireArbre(cat, c){
         actions: L(MAJ, EMPEGO, "Retour du pharmacien d'ici 24 heures") }
     ] });
   const PANIER = p === "P3" || p === "P2" ? "Mettre dans le panier bleu pâle dans la chute pour le lendemain" : null;
-  const rdvPharm = () => o.deuxFen
+  const rdvPharm = () => o.deuxFen !== false
     ? fin("r_retour", { niveau: "warn", badge: "Prise en charge par le pharmacien", titre: "", priorite: true, delaiAffiche: delaiRetour, fenetres: [
         { titre: "Patient sur place", actions: L(MAJ, EMPEGO, "Si le patient ne peut pas attendre : l'aviser que le pharmacien lui fera un retour " + delaiRetour, PANIER) },
         { titre: "Patient au téléphone", actions: L(MAJ, EMPEGO, "Retour du pharmacien " + delaiRetour, PANIER) } ] })
@@ -864,7 +932,7 @@ const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 function boutonCond(ci, i){
   const c = CATEGORIES[ci].conds[i];
-  return `<button class="opt" data-c="${ci}:${i}"><span class="lbl">${esc(c[0])}</span>${pb(c[1])}</button>`;
+  return `<button class="opt prio-${c[1] || "NA"}" data-c="${ci}:${i}"><span class="lbl">${esc(c[0])}</span>${pb(c[1])}</button>`;
 }
 function brancher(){
   app.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
@@ -879,6 +947,7 @@ function choisirOnglet(nom){
   document.getElementById("ongletPL").classList.toggle("actif", nom === "pl");
   document.getElementById("ongletProlong").classList.toggle("actif", nom === "prolong");
   document.getElementById("ongletPharm").classList.toggle("actif", nom === "pharm");
+  document.querySelector("main").classList.toggle("large", nom === "pharm");
   arreterDictee();
   fermerTelephone();
   document.getElementById("legende").style.display = nom === "pl" ? "" : "none";
@@ -907,57 +976,86 @@ function pharmacien(){
 
 function priseDeNotes(){
   vue = { ecran: "pharmacien", titre: "Prise de notes par téléphone" };
-  app.innerHTML = `<div class="card">
+  app.innerHTML = `<div class="card notes-page">
       <div class="step">Pharmacien</div>
       <h2>📱 Prise de notes par téléphone</h2>
-      <p class="help">Appuyez sur « 📱 Dicter avec mon téléphone », scannez le code QR et parlez :
-      le texte s'écrit ici. Copiez-le ensuite dans le dossier patient.</p>
-
-      <div class="doc">
-        <h3>📝 Notes</h3>
-        <textarea id="docTexte" rows="9" placeholder="Les notes dictées avec le téléphone s'écrivent ici. On peut aussi écrire au clavier."></textarea>
-        <div id="docInterim" class="doc-interim"></div>
-        <div id="telZone" class="tel-zone" hidden></div>
-        <div class="nav">
-          <button class="btn" id="docTel">📱 Dicter avec mon téléphone</button>
-          <button class="btn" id="docOrganiser">🧩 Réorganiser</button>
-          <button class="btn" id="docOriginal" hidden>↩ Texte original</button>
-          <button class="btn primary" id="docCopier">📋 Copier les notes</button>
-          <button class="btn" id="docEffacer">🗑 Effacer</button>
-        </div>
-        <details class="astuces"><summary>🧩 Réorganiser : comment ça marche</summary>
-          <p class="help">« Réorganiser » range chaque phrase dans une section : Motif, Symptômes, Antécédents et allergies,
-          Médicaments, Évaluation, Conseils donnés, Plan et suivi (ou Autres). On peut corriger le résultat avant de copier.</p>
-          <p class="help">Pour choisir la section en parlant, dites par exemple <b>« section conseils »</b> : tout ce qui suit va dans
-          Conseils, jusqu'à la prochaine commande. Commandes : section motif, symptômes, antécédents (ou allergies),
-          médicaments, évaluation, conseils, plan (ou suivi), autres.</p>
-        </details>
-        <p class="help" id="docInfo">Les notes ne sont pas enregistrées dans le guide : elles s'effacent en quittant la page. Pensez à les copier.</p>
+      <div class="notes-grille">
+        <section class="notes-col">
+          <div class="col-tete"><h3>📝 Texte dicté</h3><span id="telPastille" class="pastille-tel off"></span></div>
+          <textarea id="docTexte" rows="14" placeholder="Appuyez sur « 📱 Dicter avec mon téléphone », scannez le code QR et parlez : le texte s'écrit ici. On peut aussi écrire au clavier."></textarea>
+          <div id="docInterim" class="doc-interim"></div>
+          <div class="nav">
+            <button class="btn primary" id="docTel">📱 Dicter avec mon téléphone</button>
+            <button class="btn" id="docEffacer">🗑 Effacer</button>
+          </div>
+        </section>
+        <section class="notes-col">
+          <div class="col-tete"><h3>🧩 Notes organisées</h3></div>
+          <div id="sections" class="sections"></div>
+          <p class="help">Glissez une phrase vers une autre section, ou touchez-la puis touchez la section. ✕ retire une phrase.</p>
+          <div class="nav">
+            <button class="btn primary" id="docCopier">📋 Copier les notes organisées</button>
+            <button class="btn" id="docCopierBrut">Copier le texte dicté</button>
+          </div>
+        </section>
       </div>
+      <details class="astuces"><summary>🧩 Comment les phrases sont rangées</summary>
+        <p class="help">Chaque phrase dictée est rangée automatiquement dans une section : Motif, Symptômes, Antécédents et allergies,
+        Médicaments, Évaluation, Conseils donnés, Plan et suivi (ou Autres).</p>
+        <p class="help">Pour choisir la section en parlant, dites par exemple <b>« section conseils »</b> : tout ce qui suit va dans
+        Conseils, jusqu'à la prochaine commande. Commandes : section motif, symptômes, antécédents (ou allergies),
+        médicaments, évaluation, conseils, plan (ou suivi), autres.</p>
+      </details>
+      <p class="help" id="docInfo">Les notes ne sont pas enregistrées dans le guide : elles s'effacent en quittant la page. Pensez à les copier.</p>
     </div>`;
-  const zone = document.getElementById("docTexte");
+  const zone = document.getElementById("docTexte"), boite = document.getElementById("sections");
+  majPastilleTel(telPartenaire ? "on" : "off");
   document.getElementById("docTel").onclick = demarrerTelephone;
-  document.getElementById("docEffacer").onclick = () => { zone.value = ""; texteOriginal = null; document.getElementById("docOriginal").hidden = true; zone.focus(); };
-  // Réorganiser en sections (local, sans IA) ; « Texte original » revient au texte d'avant
-  let texteOriginal = null;
-  document.getElementById("docOrganiser").onclick = () => {
-    if (!zone.value.trim()) { zone.focus(); return; }
-    if (texteOriginal === null) texteOriginal = zone.value;
-    zone.value = reorganiserNotes(zone.value);
-    document.getElementById("docOriginal").hidden = false;
+  // Déplacements faits à la main : « texte de la phrase » → section (ou « suppr »). Ils restent appliqués quand du texte arrive.
+  const choix = new Map();
+  let groupes = [], selection = null;
+  const calculer = () => {
+    groupes = organiserNotes(zone.value).map(g => ({ ...g, items: [] }));
+    const parCle = new Map(groupes.map(g => [g.cle, g]));
+    for (const g of organiserNotes(zone.value)) for (const t of g.items) {
+      const dest = choix.get(t) || g.cle;
+      if (dest !== "suppr") parCle.get(dest).items.push(t);
+    }
+    afficherSections();
   };
-  document.getElementById("docOriginal").onclick = () => {
-    if (texteOriginal !== null) zone.value = texteOriginal;
-    texteOriginal = null; document.getElementById("docOriginal").hidden = true;
+  const afficherSections = () => {
+    const vide = !zone.value.trim();
+    boite.innerHTML = vide ? `<p class="sections-vide">Les phrases dictées apparaîtront ici, rangées par section.</p>`
+      : groupes.map(g => `<div class="sec${g.items.length ? "" : " vide"}" data-sec="${g.cle}">
+          <div class="sec-titre">${esc(g.titre)}</div>
+          ${g.items.map(t => `<div class="phrase${selection === t ? " choisie" : ""}" draggable="true" data-t="${esc(t)}"><span>${esc(t)}</span><button type="button" class="suppr" aria-label="Retirer">✕</button></div>`).join("")}
+        </div>`).join("");
+    boite.querySelectorAll(".phrase").forEach(el => {
+      const t = el.dataset.t;
+      el.addEventListener("dragstart", e => { e.dataTransfer.setData("text/plain", t); el.classList.add("glisse"); });
+      el.addEventListener("dragend", () => el.classList.remove("glisse"));
+      el.onclick = e => { if (e.target.closest(".suppr")) return; e.stopPropagation(); selection = selection === t ? null : t; afficherSections(); };
+      el.querySelector(".suppr").onclick = e => { e.stopPropagation(); choix.set(t, "suppr"); selection = null; calculer(); };
+    });
+    boite.querySelectorAll(".sec").forEach(sec => {
+      sec.addEventListener("dragover", e => { e.preventDefault(); sec.classList.add("cible"); });
+      sec.addEventListener("dragleave", () => sec.classList.remove("cible"));
+      sec.addEventListener("drop", e => { e.preventDefault(); const t = e.dataTransfer.getData("text/plain"); if (t) { choix.set(t, sec.dataset.sec); calculer(); } });
+      sec.onclick = () => { if (selection) { choix.set(selection, sec.dataset.sec); selection = null; calculer(); } };
+    });
   };
-  document.getElementById("docCopier").onclick = () => {
-    const bouton = document.getElementById("docCopier");
-    const texte = zone.value.trim();
+  zone.addEventListener("input", calculer);
+  document.getElementById("docEffacer").onclick = () => { zone.value = ""; choix.clear(); selection = null; calculer(); zone.focus(); };
+  const copier = (bouton, texte, libelle) => {
     if (!texte) { zone.focus(); return; }
-    const ok = () => { bouton.textContent = "✓ Copié !"; setTimeout(() => { bouton.textContent = "📋 Copier les notes"; }, 2000); };
-    const secours = () => { zone.select(); try { document.execCommand("copy"); ok(); } catch (e) { bouton.textContent = "Copie impossible"; } };
+    const ok = () => { bouton.textContent = "✓ Copié !"; setTimeout(() => { bouton.textContent = libelle; }, 2000); };
+    const secours = () => { const t = document.createElement("textarea"); t.value = texte; document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); ok(); } catch (e) { bouton.textContent = "Copie impossible"; } t.remove(); };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texte).then(ok, secours); else secours();
   };
+  document.getElementById("docCopier").onclick = e => copier(e.currentTarget, texteDesSections(groupes), "📋 Copier les notes organisées");
+  document.getElementById("docCopierBrut").onclick = e => copier(e.currentTarget, zone.value.trim(), "Copier le texte dicté");
+  calculer();
   window.scrollTo(0, 0);
 }
 
@@ -1015,6 +1113,7 @@ function accueil(){
       </div>
     </div>`;
   document.getElementById("tuileNpec").onclick = listeNonPec;
+  if (window.matchMedia && matchMedia("(pointer: fine)").matches) setTimeout(() => { const q = document.getElementById("q"); if (q) q.focus({ preventScroll: true }); }, 0);
   app.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { const q = document.getElementById("q"); q.value = b.dataset.r; q.oninput(); q.focus(); });
   brancher();
   const q = document.getElementById("q"), r = document.getElementById("resultats");
@@ -1056,9 +1155,10 @@ function listeNonPec(){
 function categorie(ci){
   vue = { ecran: "categorie", ci };
   const cat = CATEGORIES[ci];
-  app.innerHTML = `<div class="card">
-      <div class="step">Catégorie</div>
-      <h2>${esc(cat.nom)}</h2>
+  const [ico, coul, fond] = styleCat(cat.nom);
+  app.innerHTML = `<div class="card cat-page" style="--c:${coul}">
+      <div class="step"><button type="button" class="lien-cat" id="lienAccueil">Accueil</button> › Catégorie</div>
+      <div class="cat-tete"><span class="ico" style="background:${fond}">${ico}</span><h2>${esc(cat.nom)}</h2></div>
       ${cat.note ? `<div class="note">${cat.panier ? panierSVG(cat.panier) : '<span class="note-ico">⚠️</span>'}<div><div class="note-t">IMPORTANT</div>${esc(cat.note)}</div></div>` : ""}
       <div class="options">${cat.conds.map((_, i) => boutonCond(ci, i)).join("")}
         <button class="opt grey" id="nonListee"><span class="lbl">Conditions non listées</span></button></div>
@@ -1066,6 +1166,7 @@ function categorie(ci){
     </div>`;
   brancher();
   document.getElementById("retour").onclick = accueil;
+  document.getElementById("lienAccueil").onclick = accueil;
 }
 
 // Conditions fréquentes : liste de départ, puis selon l'utilisation sur ce poste
@@ -1120,14 +1221,23 @@ function afficher(){
     </div>`;
 
   if (n.type === "question") {
+    // Nombre de questions restantes (au plus / au moins), pour l'indicateur d'étape
+    const restantes = (k, d = 0) => { const x = vue.arbre.noeuds[k]; if (!x || x.type !== "question" || d > 12) return [0, 0];
+      const r = x.options.map(o => restantes(o.suivant, d + 1)); return [1 + Math.min(...r.map(v => v[0])), 1 + Math.max(...r.map(v => v[1]))]; };
+    const [mini, maxi] = restantes(vue.courant), num = vue.historique.length + 1, total = num - 1 + maxi;
+    const points = Array.from({ length: total }, (_, k) => `<span class="pt${k < num - 1 ? " fait" : k === num - 1 ? " ici" : ""}"></span>`).join("");
+    const etape = mini === maxi ? `Question ${num} sur ${total}` : `Question ${num} · encore ${maxi - 1} au plus`;
+    const cheminQ = c ? `<button type="button" class="lien-cat" data-cat="${vue.ci}">${esc(CATEGORIES[vue.ci].nom)}</button> › ${esc(titre)}` : esc(titre);
+    const duo = n.options.length === 2 && n.options.every(o => o.texte.length <= 22);
     app.innerHTML = `<div class="card">
-        <div class="step">${esc(titre)} · Question ${vue.historique.length + 1}</div>
+        <div class="step">${cheminQ}</div>
+        <div class="etape"><span class="points">${points}</span><span>${etape}</span></div>
         <h2>${esc(n.titre)}</h2>
         ${n.liste ? (n.cases
           ? `<div class="cases">${n.liste.map(l => `<label><input type="checkbox"> <span>${esc(l)}</span></label>`).join("")}</div>`
           : `<ul class="list">${n.liste.map(l => `<li>${esc(l)}</li>`).join("")}</ul>`) : ""}
         ${n.aide ? `<p class="help">${esc(n.aide)}</p>` : ""}
-        <div class="options">${n.options.map((o, k) => `<button class="opt" data-k="${k}"><span class="lbl">${esc(o.texte)}</span></button>`).join("")}</div>
+        <div class="options${duo ? " duo" : ""}">${n.options.map((o, k) => `<button class="opt${/^oui/i.test(o.texte) ? " oui" : /^non/i.test(o.texte) ? " non" : ""}" data-k="${k}"><span class="lbl">${esc(o.texte)}</span><kbd>${/^oui/i.test(o.texte) ? "O" : /^non/i.test(o.texte) ? "N" : k + 1}</kbd></button>`).join("")}</div>
         <div id="zoneDate" class="zone-date" hidden></div>
         ${nav}
       </div>`;
@@ -1180,7 +1290,7 @@ function afficher(){
     const verdict = n.titre || n.badge || (/l'infirmière lui fera un retour/.test(toutes) ? "L'infirmière fera un retour" : "Le pharmacien fera un retour");
     const sous = n.delaiAffiche ? "Retour " + n.delaiAffiche : (n.fenetres ? "Selon la situation du patient" : "");
     const icone = /urgence/i.test(verdict) ? "🚑" : /alarme/i.test(verdict) ? "🚨" : { ok: "✅", warn: "🕒", stop: "⛔", info: "ℹ️" }[n.niveau] || "✅";
-    const chemin = c ? esc(CATEGORIES[vue.ci].nom) + " › " + esc(titre) : esc(titre);
+    const chemin = c ? `<button type="button" class="lien-cat" data-cat="${vue.ci}">${esc(CATEGORIES[vue.ci].nom)}</button> › ${esc(titre)}` : esc(titre);
     const listeEtapes = l => `<ol class="etapes">${l.map(a => `<li>${esc(a)}</li>`).join("")}</ol>`;
     app.innerHTML = `<div class="card result v2 ${n.niveau}">
         <div class="step">${chemin}</div>
@@ -1199,6 +1309,7 @@ function afficher(){
       app.querySelectorAll("[data-panneau]").forEach(x => x.hidden = x.dataset.panneau !== b.dataset.sit);
     });
   }
+  app.querySelectorAll(".lien-cat").forEach(b => b.onclick = () => categorie(+b.dataset.cat));
   const btnRetour = document.getElementById("retour");
   if (btnRetour) btnRetour.onclick = () => {
     if (vue.historique.length) { vue.courant = vue.historique.pop().noeud; afficher(); }
@@ -1290,6 +1401,24 @@ try { document.getElementById("qdnPoint").hidden = localStorage.getItem("version
   maj();
 })();
 document.getElementById("homeBtn").onclick = accueil;
+// Raccourcis clavier (ordinateur) : O / N répondent Oui / Non, 1-9 choisissent une réponse,
+// Entrée dans la recherche ouvre le 1er résultat, Échap revient à l'accueil, « / » va à la recherche
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || document.getElementById("modalQR")) return;
+  const champ = e.target.closest && e.target.closest("input, textarea");
+  if (e.key === "Escape") { if (vue.ecran !== "telephone") { e.preventDefault(); accueil(); } return; }
+  if (champ) {
+    if (e.key === "Enter" && champ.id === "q") { const r = document.querySelector("#resultats .opt"); if (r) { e.preventDefault(); r.click(); } }
+    return;
+  }
+  if (e.key === "/") { const q = document.getElementById("q"); if (q) { e.preventDefault(); q.focus(); } return; }
+  const opts = [...document.querySelectorAll(".options [data-k]")]; if (!opts.length) return;
+  const k = e.key.toLowerCase();
+  const cible = k === "o" ? opts.find(b => /^oui/i.test(b.textContent.trim()))
+    : k === "n" ? opts.find(b => /^non/i.test(b.textContent.trim()))
+    : /^[1-9]$/.test(k) ? opts[+k - 1] : null;
+  if (cible) { e.preventDefault(); cible.click(); }
+});
 const TEL_ID = new URLSearchParams(location.search).get("tel");
 document.getElementById("ongletPL").onclick = accueil;
 document.getElementById("ongletProlong").onclick = prolongation;

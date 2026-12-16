@@ -224,23 +224,43 @@ async function ouvrirCanal(sujet, cleB64, surMessage, surEtat){
 
 let telCanal = null, telPartenaire = null;
 
+// Témoin de connexion du téléphone (point vert qui pulse quand il est connecté)
+function majPastilleTel(etat){
+  const p = document.getElementById("telPastille"); if (!p) return;
+  const txt = { on: "Téléphone connecté", attente: "En attente du téléphone…", off: "Téléphone non connecté" }[etat];
+  p.className = "pastille-tel " + etat; p.innerHTML = `<span class="point"></span>${txt}`;
+}
+// Fenêtre du code QR (au centre de l'écran)
+function fenetreQR(html){
+  let m = document.getElementById("modalQR");
+  if (!html) { if (m) m.remove(); return; }
+  if (!m) {
+    m = document.createElement("div"); m.id = "modalQR"; m.className = "modal-fond";
+    m.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><button type="button" class="modal-x" aria-label="Fermer">✕</button><div class="modal-corps"></div></div>`;
+    document.body.appendChild(m);
+    m.querySelector(".modal-x").onclick = () => fermerTelephone();
+    m.onclick = e => { if (e.target === m) fermerTelephone(); };
+  }
+  m.querySelector(".modal-corps").innerHTML = html;
+}
+
 function fermerTelephone(){
   if (telCanal) { telCanal.envoyer({ s: "pc", t: "bye" }).catch(() => {}); telCanal.fermer(); telCanal = null; }
   telPartenaire = null;
-  const z = document.getElementById("telZone"); if (z) { z.hidden = true; z.innerHTML = ""; }
+  fenetreQR(null); majPastilleTel("off");
   const b = document.getElementById("docTel"); if (b) b.textContent = "📱 Dicter avec mon téléphone";
 }
 
 async function demarrerTelephone(){
-  const zone = document.getElementById("telZone"), bouton = document.getElementById("docTel");
+  const bouton = document.getElementById("docTel");
   if (telCanal) { fermerTelephone(); return; }
-  zone.hidden = false; zone.innerHTML = "<p>Préparation du code QR…</p>";
+  fenetreQR("<p>Préparation du code QR…</p>"); majPastilleTel("attente");
   bouton.textContent = "✖ Arrêter le téléphone";
   try { await chargerScript("lib/qrcode-generator-2.0.4.js"); }
-  catch (e) { zone.innerHTML = "<p>Impossible de préparer le code QR. Vérifiez internet et réessayez.</p>"; return; }
+  catch (e) { fenetreQR("<p>Impossible de préparer le code QR. Vérifiez internet et réessayez.</p>"); return; }
   const sujet = "gac-" + idAleatoire(24);
   const cle = b64(crypto.getRandomValues(new Uint8Array(32)));
-  const statut = html => { if (telCanal === canal) zone.innerHTML = html; };
+  const statut = html => { if (telCanal === canal) fenetreQR(html); };
   let qrAffiche = false;
   const canal = await ouvrirCanal(sujet, cle, msg => {
     if (!msg || msg.s !== "tel") return;
@@ -248,10 +268,12 @@ async function demarrerTelephone(){
       if (telPartenaire && telPartenaire !== msg.id) { canal.envoyer({ s: "pc", t: "refus", a: msg.id }); return; } // un seul téléphone
       telPartenaire = msg.id;
       canal.envoyer({ s: "pc", t: "ok", a: msg.id });
-      statut(`<p class="tel-ok">📱 Téléphone connecté : parlez dans le téléphone.</p>`);
+      // la fenêtre du code QR se ferme toute seule ; le témoin passe au vert
+      fenetreQR(null); majPastilleTel("on");
     } else if (msg.id === telPartenaire) {
-      if (msg.t === "bye") { telPartenaire = null;
-        statut(`<p>📱 Téléphone déconnecté. Appuyez sur « ✖ Arrêter le téléphone », puis recommencez pour un nouveau code.</p>`); }
+      if (msg.t === "bye") { telPartenaire = null; majPastilleTel("off");
+        const b = document.getElementById("docTel"); if (b) b.textContent = "📱 Dicter avec mon téléphone";
+        if (telCanal) { telCanal.fermer(); telCanal = null; } }
       else recevoirTexte(msg);
     }
   }, etat => {
@@ -259,9 +281,9 @@ async function demarrerTelephone(){
       qrAffiche = true;
       const url = location.origin + location.pathname.replace(/[^/]*$/, "") + "telephone.html?tel=" + sujet + "#" + cle;
       const qr = qrcode(0, "M"); qr.addData(url); qr.make();
-      statut(`<div class="tel-qr">${qr.createSvgTag({ cellSize: 4, margin: 2 })}</div>
-        <p><b>Scannez ce code avec l'appareil photo du téléphone</b>, puis parlez dans le téléphone :
-        le texte s'ajoutera ici, dans les notes.</p>
+      statut(`<h3>📱 Dicter avec mon téléphone</h3>
+        <div class="tel-qr">${qr.createSvgTag({ cellSize: 5, margin: 2 })}</div>
+        <p><b>Scannez ce code avec l'appareil photo du téléphone.</b><br>Cette fenêtre se fermera toute seule quand le téléphone sera connecté.</p>
         <p class="help">Code à usage unique. Texte chiffré, rien n'est sauvegardé.</p>`);
     } else if (etat === "erreur" && !qrAffiche) {
       statut(`<p>Connexion au relais impossible. Vérifiez internet, puis réessayez.</p>`);
@@ -276,12 +298,14 @@ function recevoirTexte(msg){
   if (msg.t === "remplacer" && typeof msg.ancien === "string") {
     const k = doc.value.lastIndexOf(msg.ancien);
     if (k >= 0) doc.value = doc.value.slice(0, k) + msg.x + doc.value.slice(k + msg.ancien.length);
+    doc.dispatchEvent(new Event("input"));
     return;
   }
   if (msg.t === "final" && msg.x.trim()) {
     const v = doc.value;
     doc.value = v + (v && !/\n$/.test(v) ? "\n" : "") + msg.x.trim();
     if (interim) interim.textContent = "";
+    doc.dispatchEvent(new Event("input"));
   }
 }
 
@@ -522,7 +546,12 @@ function decouperIdees(phrase){
   if (cur.length) idees.push(cur.join(" "));
   return idees;
 }
-function reorganiserNotes(texte){
+function reorganiserNotes(texte){ return texteDesSections(organiserNotes(texte)); }
+function texteDesSections(groupes){
+  return groupes.filter(g => g.items.length).map(g => g.titre + " :\n" + g.items.map(p => "- " + p).join("\n")).join("\n\n");
+}
+// Renvoie toutes les sections, dans l'ordre : [{ cle, titre, items: [...] }]
+function organiserNotes(texte){
   const groupes = new Map(SECTIONS_NOTES.map(s => [s.cle, []]));
   let courante = null; // section imposée par une commande vocale ou un titre
   const titres = new Map(SECTIONS_NOTES.map(s => [sansAccents(s.titre.toLowerCase()), s]));
@@ -554,6 +583,5 @@ function reorganiserNotes(texte){
       else ajouter("section " + parts[k] + " " + parts[k + 1], courante);
     }
   }
-  return SECTIONS_NOTES.filter(s => groupes.get(s.cle).length)
-    .map(s => s.titre + " :\n" + groupes.get(s.cle).map(p => "- " + p).join("\n")).join("\n\n");
+  return SECTIONS_NOTES.map(s => ({ cle: s.cle, titre: s.titre, items: groupes.get(s.cle) }));
 }

@@ -111,6 +111,27 @@ Pour chacune : chercher le code correspondant dans le guide d'origine, l'adapter
   Bobby = chameau dessiné (SVG) en sarrau, sans pouce levé. Demander si PJC25 veut les mascottes.
 - Page **« Quoi de neuf ? »** : ajouter une ligne pour chaque nouveauté portée + mettre à jour `VERSION`.
 
+### 3.8b Nouveautés du 16 décembre 2026 (ergonomie)
+- **Retour du pharmacien = deux onglets partout** : dans `construireArbre`, `rdvPharm` affiche les
+  fenêtres « 🧍 Patient sur place / 📞 Patient au téléphone » par défaut (`o.deuxFen !== false`).
+  Avant, seules certaines conditions les avaient (ex. l'ITSS ne les montrait pas).
+- **Questions** : boutons Oui / Non côte à côte (`.options.duo`, classes `.opt.oui` / `.opt.non`,
+  `<kbd>O</kbd>`/`<kbd>N</kbd>`) quand il y a 2 réponses courtes ; indicateur d'étape (points +
+  « Question X sur Y » ou « encore N au plus », calculé par `restantes()` min/max du reste de l'arbre).
+- **Raccourcis clavier** (écouteur `keydown` global, ignoré si `#modalQR` ouvert ou touche Ctrl/Alt/Meta) :
+  `/` = focus recherche, Entrée dans `#q` = 1er résultat, O/N et 1–9 = réponses, Échap = accueil.
+  Recherche en autofocus seulement si `matchMedia("(pointer:fine)")`.
+- **Page catégorie** : `.cat-page` avec bordure haute à la couleur de la tuile (`--c`), en-tête icône + titre,
+  fil « Accueil › Catégorie » ; chaque condition a une bande gauche `prio-P1/P2/P3/NA`.
+- **Fil d'Ariane cliquable** : `.lien-cat` (dans questions et résultats) → `categorie()`.
+- **Onglet Pharmacien en 2 colonnes** (`main.large`, max 1240px) : à gauche le texte dicté `#docTexte`
+  + pastille `#telPastille` (attente/on/off, point qui pulse) ; à droite les sections en cartes, recalculées
+  à chaque `input` (`organiserNotes` / `texteDesSections` dans `dictee.js`), glisser-déposer ou toucher
+  la phrase puis la section, ✕ pour retirer ; boutons « Copier les notes organisées » et « Copier le texte dicté ».
+  `recevoirTexte` déclenche un événement `input` sur la zone.
+- **Code QR dans une fenêtre** (`fenetreQR(html)` dans `dictee.js`, `#modalQR`) : se ferme toute seule
+  au « hello » du téléphone (pastille verte), ✕ ou clic sur le fond = `fermerTelephone()`.
+
 ### 3.9 Service worker (important)
 - Ne **jamais** intercepter d'autres domaines (sinon le flux du relais ntfy est mis en cache) :
   `if (new URL(e.request.url).origin !== location.origin) return;`
