@@ -1160,8 +1160,7 @@ function categorie(ci){
       <div class="step"><button type="button" class="lien-cat" id="lienAccueil">Accueil</button> › Catégorie</div>
       <div class="cat-tete"><span class="ico" style="background:${fond}">${ico}</span><h2>${esc(cat.nom)}</h2></div>
       ${cat.note ? `<div class="note">${cat.panier ? panierSVG(cat.panier) : '<span class="note-ico">⚠️</span>'}<div><div class="note-t">IMPORTANT</div>${esc(cat.note)}</div></div>` : ""}
-      <div class="options">${cat.conds.map((_, i) => boutonCond(ci, i)).join("")}
-        <button class="opt grey" id="nonListee"><span class="lbl">Conditions non listées</span></button></div>
+      <div class="options">${cat.conds.map((_, i) => boutonCond(ci, i)).join("")}</div>
       <div class="nav"><button class="btn" id="retour">← Catégories</button></div>
     </div>`;
   brancher();
