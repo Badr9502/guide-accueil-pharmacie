@@ -185,6 +185,7 @@ function corrigerMedicaments(texte){
    seulement dans le code QR (après le #), jamais envoyée au relais.
    Le relais ne garde rien (cache=no). Rien n'est stocké dans le guide. */
 const RELAIS = "https://ntfy.sh/";
+const RELAIS2 = "https://ppng.io/"; // 2e relais (Piping Server) : sans quota, rien n'est gardé
 const libs = {};
 function chargerScript(src){
   return libs[src] || (libs[src] = new Promise((ok, ko) => {
@@ -197,28 +198,68 @@ const idAleatoire = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const deb64 = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
 
-// Canal chiffré sur un sujet du relais
-async function ouvrirCanal(sujet, cleB64, surMessage, surEtat){
+// Canal chiffré entre l'ordinateur ("pc") et le téléphone ("tel").
+// Deux relais en même temps (ntfy.sh et ppng.io) : si l'un est bloqué ou saturé, l'autre passe.
+// Chaque message porte un numéro unique : reçu deux fois, il n'est traité qu'une fois.
+async function ouvrirCanal(sujet, cleB64, surMessage, surEtat, moi){
   const cle = await crypto.subtle.importKey("raw", deb64(cleB64), "AES-GCM", false, ["encrypt", "decrypt"]);
-  const src = new EventSource(RELAIS + sujet + "/sse");
-  src.onopen = () => surEtat("ouvert");
-  src.onerror = () => surEtat("erreur");
-  src.onmessage = async ev => {
+  const autre = moi === "pc" ? "tel" : "pc";
+  const vus = new Set();
+  let ferme = false, ouvert = false, echecs = { ntfy: false, pipe: 0 };
+  const etat = e => {
+    if (ferme) return;
+    if (e === "ouvert") { if (!ouvert) { ouvert = true; surEtat("ouvert"); } }
+    else if (!ouvert && echecs.ntfy && echecs.pipe >= 2) surEtat("erreur");
+  };
+  const lire = async texte => {
     try {
-      const m = JSON.parse(ev.data); if (m.event !== "message") return;
-      const brut = deb64(m.message);
+      const brut = deb64(texte.trim());
       const clair = await crypto.subtle.decrypt({ name: "AES-GCM", iv: brut.slice(0, 12) }, cle, brut.slice(12));
-      surMessage(JSON.parse(new TextDecoder().decode(clair)));
+      const obj = JSON.parse(new TextDecoder().decode(clair));
+      if (obj.n) { if (vus.has(obj.n)) return; vus.add(obj.n); }
+      surMessage(obj);
     } catch (e) { /* message illisible : ignoré */ }
   };
+  // Relais 1 : ntfy.sh (flux d'événements)
+  const src = new EventSource(RELAIS + sujet + "/sse");
+  src.onopen = () => etat("ouvert");
+  src.onerror = () => { echecs.ntfy = true; etat("erreur"); };
+  src.onmessage = ev => { try { const m = JSON.parse(ev.data); if (m.event === "message") lire(m.message); } catch (e) {} };
+  // Relais 2 : ppng.io (on attend un message, on le lit, on recommence)
+  const stop = new AbortController();
+  (async () => {
+    setTimeout(() => { if (echecs.pipe < 2) etat("ouvert"); }, 1500);
+    while (!ferme) {
+      try {
+        const r = await fetch(RELAIS2 + sujet + "-" + moi, { signal: stop.signal, cache: "no-store" });
+        if (r.ok) { echecs.pipe = 0; const t = await r.text(); if (t) lire(t); }
+        else { echecs.pipe++; await new Promise(ok => setTimeout(ok, 1500)); }
+      } catch (e) {
+        if (ferme) break;
+        echecs.pipe++; etat("erreur"); await new Promise(ok => setTimeout(ok, echecs.pipe > 3 ? 4000 : 1000));
+      }
+    }
+  })();
+  // Envois vers ppng.io : un à la fois (le relais n'accepte qu'un envoi à la fois par chemin)
+  let file = Promise.resolve();
+  const envoiPipe = corps => (file = file.catch(() => {}).then(async () => {
+    const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 25000);
+    try { const r = await fetch(RELAIS2 + sujet + "-" + autre, { method: "POST", body: corps, signal: ac.signal, headers: { "Content-Type": "text/plain" } });
+          if (!r.ok) throw new Error("ppng " + r.status); }
+    finally { clearTimeout(t); }
+  }));
   return {
     async envoyer(obj){
+      obj = { ...obj, n: idAleatoire(10) };
       const iv = crypto.getRandomValues(new Uint8Array(12));
       const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, cle, new TextEncoder().encode(JSON.stringify(obj)));
       const tout = new Uint8Array(12 + ct.byteLength); tout.set(iv); tout.set(new Uint8Array(ct), 12);
-      return fetch(RELAIS + sujet + "?cache=no&firebase=no", { method: "POST", body: b64(tout) });
+      const corps = b64(tout);
+      const viaNtfy = fetch(RELAIS + sujet + "?cache=no&firebase=no", { method: "POST", body: corps })
+        .then(r => { if (!r.ok) throw new Error("ntfy " + r.status); });
+      return Promise.any([viaNtfy, envoiPipe(corps)]);
     },
-    fermer(){ src.close(); }
+    fermer(){ ferme = true; src.close(); stop.abort(); }
   };
 }
 
@@ -288,7 +329,7 @@ async function demarrerTelephone(){
     } else if (etat === "erreur" && !qrAffiche) {
       statut(`<p>Connexion au relais impossible. Vérifiez internet, puis réessayez.</p>`);
     }
-  });
+  }, "pc");
   telCanal = canal;
 }
 
@@ -353,12 +394,13 @@ async function modeTelephone(sujet, cle){
       if (etat === "ouvert" && !minuterie && !connecte) {
         // on se présente à l'ordinateur (quelques essais)
         const bonjour = () => { if (connecte) return;
-          if (++essais > 6) { clearInterval(minuterie);
+          if (++essais > 8) { clearInterval(minuterie);
             st("L'ordinateur ne répond pas. Affichez un nouveau code QR sur l'ordinateur, puis rescannez."); return; }
+          if (essais > 1) st("Recherche de l'ordinateur… (essai " + essais + " sur 8)");
           canal.envoyer({ s: "tel", t: "hello", id: moi }).catch(() => {}); };
         setTimeout(bonjour, 300); minuterie = setInterval(bonjour, 4000);
       } else if (etat === "erreur" && !connecte) st("Connexion au relais impossible. Vérifiez internet (Wi-Fi ou données cellulaires).");
-    });
+    }, "tel");
   } catch (e) { st("Code QR invalide. Affichez un nouveau code sur l'ordinateur."); return; }
   const envoyer = (t, x) => connecte && canal.envoyer({ s: "tel", t, x, id: moi }).catch(() => st("Envoi impossible. Vérifiez internet."));
   window.addEventListener("pagehide", () => { if (connecte) canal.envoyer({ s: "tel", t: "bye", id: moi }); });

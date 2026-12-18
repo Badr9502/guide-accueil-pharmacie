@@ -71,8 +71,13 @@ Pour chacune : chercher le code correspondant dans le guide d'origine, l'adapter
 
 ### 3.4 Dictée par téléphone (code QR)
 - L'ordinateur affiche un **code QR** ; le téléphone ouvre `telephone.html?tel=<sujet>#<clé>` **sans mot de passe**.
-- Le texte passe par le relais **ntfy.sh**, **chiffré de bout en bout** (AES-GCM, clé seulement après le `#`),
-  `?cache=no&firebase=no` : rien n'est stocké. Un seul téléphone par code (les autres reçoivent « refus »).
+- Le texte passe par **deux relais en même temps**, **chiffré de bout en bout** (AES-GCM, clé seulement après le `#`) :
+  **ntfy.sh** (`?cache=no&firebase=no`, flux SSE) **et ppng.io** (Piping Server : le PC attend en GET sur
+  `<sujet>-pc`, le téléphone sur `<sujet>-tel` ; envois en POST, un à la fois, délai max 25 s). Chaque message a un
+  numéro `n` : reçu deux fois, traité une fois. **Pourquoi** : ntfy.sh a un quota quotidien par adresse IP
+  (erreur 429 « daily message quota reached ») → le téléphone restait bloqué sur « Connexion à l'ordinateur… ».
+  `ouvrirCanal(sujet, cle, surMessage, surEtat, moi)` avec `moi` = "pc" ou "tel". Rien n'est stocké.
+  Un seul téléphone par code (les autres reçoivent « refus »).
 - « Envoyer à l'ordinateur » arrête aussi l'enregistrement. Chaque phrase dictée arrive **sur sa propre ligne**.
 - Bibliothèque `lib/qrcode-generator-2.0.4.js` (MIT) à copier. **Ne pas** utiliser PeerJS (connexion directe
   bloquée sur les réseaux de pharmacie).
