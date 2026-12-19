@@ -104,6 +104,16 @@ Pour chacune : chercher le code correspondant dans le guide d'origine, l'adapter
   `decouperIdees` coupe avant « et elle/il/je/on », jamais après « car/parce/quand » ; l'apostrophe est bien gérée
   (« d'insomnie » → insomnie). Une suite « mais…/et… » de la même section reste dans la même puce.
 
+### 3.6b Rangement par IA (bouton « ✨ Ranger avec l'IA », onglet Pharmacien)
+- Appel **direct du navigateur** à `https://api.anthropic.com/v1/messages` (en-têtes `x-api-key`, `anthropic-version: 2026-10-21`,
+  `anthropic-beta: server-side-fallback-2026-07-01`, `anthropic-dangerous-direct-browser-access: true`), modèle `claude-opus-5-5`,
+  `output_config: {effort: "low", format: {type: "json_schema", schema}}` (8 tableaux : motif … autres), `fallbacks: "default"`.
+- **La clé n'est jamais dans le site** : collée une fois via « 🔑 Clé IA », gardée dans `localStorage["cleIA"]` de ce poste.
+  Chaque pharmacie utilise **sa propre clé** (compte console.anthropic.com, crédits prépayés, limite de dépense).
+- Masquage avant envoi (`masquer`) : RAMQ, courriels, téléphones. Consigne : ne jamais dicter le nom du patient.
+- Résultat gardé tant que le texte ne change pas (`ia = {texte, groupes}`) ; si le texte change, retour au rangement local.
+- Fonction `rangerAvecIA(texte, cle)` + `IA_CONSIGNES` dans `_source/guide.html`, juste avant `priseDeNotes()`.
+
 ### 3.7 Protection par mot de passe (seulement si la personne le demande pour PJC25)
 - Le vrai guide va dans `_source/guide.html` (dossier non publié par GitHub Pages/Jekyll car il commence par `_`).
 - `index.html` publié = écran « Mot de passe » + guide **chiffré** (PBKDF2-SHA256 600 000 + AES-256-GCM),

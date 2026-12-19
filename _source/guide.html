@@ -270,6 +270,14 @@
   .hiero.droite{right:0;border-left-width:4px}
   main{position:relative;z-index:1}
   main.large{max-width:1240px}
+  .ia-barre{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 10px}
+  .btn.ia{background:linear-gradient(135deg,#6a3fd1,#3b6fe0);color:#fff;border-color:transparent}
+  .btn.ia:disabled{opacity:.7;cursor:wait}
+  .lien-cle{background:none;border:0;color:var(--muted,#5b6775);text-decoration:underline;cursor:pointer;font-size:14px}
+  .ia-etat{font-size:14px;color:#46525e}
+  .ia-panneau{border:1px solid #d6dbe1;border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#f7f8fb}
+  .ia-panneau[hidden]{display:none}
+  .ia-panneau input{width:100%;padding:10px;font-size:16px;border:1px solid #b8c0c9;border-radius:8px;box-sizing:border-box}
 
   /* Cartes de condition (catégorie + recherche) */
   main:has(.cat-page){max-width:1120px}
@@ -489,6 +497,7 @@ const VERSION = "19 décembre 2026";
 /* QUOI DE NEUF ? — ajouter les changements en haut de la liste à chaque mise à jour */
 const NOUVEAUTES = [
   { date: "19 décembre 2026", items: [
+    "Onglet Pharmacien : nouveau bouton « ✨ Ranger avec l'IA ». La clé IA se colle une fois (🔑 Clé IA) et reste seulement sur cet ordinateur. Ne jamais dicter le nom du patient.",
     "Notes organisées plus justes : le motif (« patiente téléphone pour… »), les maladies connues (MPOC, asthme, HTA…) dans Antécédents, plus de symptômes reconnus (expectorations, essoufflement…), et les phrases « … mais … » ou « … et elle … » mieux coupées."
   ]},
   { date: "18 décembre 2026", items: [
@@ -1047,6 +1056,59 @@ function pharmacien(){
   priseDeNotes();
 }
 
+/* RANGEMENT PAR IA (Claude, Anthropic) -----------------------------------
+   Appel direct depuis le navigateur avec la clé enregistrée sur ce poste (jamais dans le site).
+   Avant l'envoi : masquage des numéros RAMQ, téléphones et courriels. Rien n'est gardé par le guide. */
+const IA_MODELE = "claude-opus-5-5";
+const IA_SECTIONS = ["motif", "symptomes", "antecedents", "medicaments", "evaluation", "conseils", "plan", "autres"];
+const IA_CONSIGNES = `Tu ranges les notes cliniques d'un pharmacien communautaire au Québec, dictées à voix haute.
+Range chaque idée dans UNE seule section :
+- motif : pourquoi le patient consulte ou appelle
+- symptomes : ce que le patient ressent ou présente
+- antecedents : maladies connues, allergies, intolérances, grossesse, historique
+- medicaments : médicaments pris, doses, façon de les prendre, arrêts ou reprises
+- evaluation : jugement clinique du pharmacien
+- conseils : conseils donnés au patient
+- plan : ce que le pharmacien fait ou prévoit (ajustement, service, suivi, référence)
+- autres : ce qui ne va nulle part ailleurs
+Règles : garde les mots du pharmacien ; n'ajoute, ne déduis et ne résume rien. Corrige seulement la ponctuation, les majuscules et les noms de médicaments mal transcrits par la dictée. Une idée par élément, en phrase courte et complète. Chaque information du texte doit se retrouver une fois. Une section sans contenu reçoit une liste vide.`;
+const masquer = t => t
+  .replace(/\b[A-Za-z]{4}\s?\d{4}\s?\d{4}\b/g, "[RAMQ]")
+  .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[courriel]")
+  .replace(/(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g, "[téléphone]");
+async function rangerAvecIA(texte, cle){
+  const schema = { type: "object", additionalProperties: false, required: IA_SECTIONS,
+    properties: Object.fromEntries(IA_SECTIONS.map(k => [k, { type: "array", items: { type: "string" } }])) };
+  let r;
+  try {
+    r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": cle, "anthropic-version": "2026-10-21",
+        "anthropic-beta": "server-side-fallback-2026-07-01", "anthropic-dangerous-direct-browser-access": "true" },
+      body: JSON.stringify({
+        model: IA_MODELE, max_tokens: 16000, fallbacks: "default",
+        output_config: { effort: "low", format: { type: "json_schema", schema } },
+        system: IA_CONSIGNES,
+        messages: [{ role: "user", content: "Notes dictées :\n\n" + masquer(texte) }]
+      })
+    });
+  } catch (e) { throw new Error("Pas de connexion à l'IA. Vérifiez internet."); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const m = (d.error && d.error.message) || "";
+    if (r.status === 401) throw new Error("Clé IA invalide. Cliquez sur 🔑 Clé IA pour la remplacer.");
+    if (/credit balance/i.test(m)) throw new Error("Crédits IA épuisés : ajoutez des crédits sur console.anthropic.com.");
+    if (r.status === 429 || r.status === 529 || r.status >= 500) throw new Error("L'IA est occupée. Réessayez dans un instant.");
+    throw new Error("Erreur de l'IA (" + r.status + "). " + m.slice(0, 120));
+  }
+  if (d.stop_reason === "refusal") throw new Error("L'IA a refusé ce texte. Utilisez le rangement automatique.");
+  if (d.stop_reason === "max_tokens") throw new Error("Note trop longue pour l'IA. Essayez en deux parties.");
+  const bloc = (d.content || []).find(b => b.type === "text");
+  let res; try { res = JSON.parse(bloc.text); } catch (e) { throw new Error("Réponse de l'IA illisible. Réessayez."); }
+  return SECTIONS_NOTES.map(s => ({ cle: s.cle, titre: s.titre,
+    items: (Array.isArray(res[s.cle]) ? res[s.cle] : []).map(x => String(x).trim()).filter(Boolean) }));
+}
+
 function priseDeNotes(){
   vue = { ecran: "pharmacien", titre: "Prise de notes par téléphone" };
   app.innerHTML = `<div class="card notes-page">
@@ -1064,6 +1126,18 @@ function priseDeNotes(){
         </section>
         <section class="notes-col">
           <div class="col-tete"><h3>🧩 Notes organisées</h3></div>
+          <div class="ia-barre">
+            <button class="btn ia" id="iaRanger">✨ Ranger avec l'IA</button>
+            <button type="button" class="lien-cle" id="iaCle">🔑 Clé IA</button>
+            <span id="iaEtat" class="ia-etat" role="status"></span>
+          </div>
+          <div id="iaPanneau" class="ia-panneau" hidden>
+            <p><b>Clé IA (Anthropic)</b> — à coller une seule fois. Elle reste enregistrée <b>seulement sur cet ordinateur</b>, jamais dans le site.</p>
+            <input type="password" id="iaCleChamp" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
+            <div class="nav"><button class="btn primary" id="iaCleOk">Enregistrer sur cet ordinateur</button>
+              <button class="btn" id="iaCleRetirer">Retirer la clé</button></div>
+            <p class="help">La clé se crée sur console.anthropic.com (API Keys). Ne dictez jamais le nom du patient : le texte est envoyé à l'IA.</p>
+          </div>
           <div id="sections" class="sections"></div>
           <p class="help">Glissez une phrase vers une autre section, ou touchez-la puis touchez la section. ✕ retire une phrase.</p>
           <div class="nav">
@@ -1086,11 +1160,15 @@ function priseDeNotes(){
   document.getElementById("docTel").onclick = demarrerTelephone;
   // Déplacements faits à la main : « texte de la phrase » → section (ou « suppr »). Ils restent appliqués quand du texte arrive.
   const choix = new Map();
-  let groupes = [], selection = null;
+  let groupes = [], selection = null, ia = null; // ia = { texte, groupes } : rangement fait par l'IA pour ce texte
+  const etatIA = document.getElementById("iaEtat");
   const calculer = () => {
-    groupes = organiserNotes(zone.value).map(g => ({ ...g, items: [] }));
+    const parIA = ia && ia.texte === zone.value;
+    if (ia && !parIA) { ia = null; etatIA.textContent = zone.value.trim() ? "Le texte a changé : ✨ pour reranger avec l'IA" : ""; }
+    const base = parIA ? ia.groupes : organiserNotes(zone.value);
+    groupes = base.map(g => ({ ...g, items: [] }));
     const parCle = new Map(groupes.map(g => [g.cle, g]));
-    for (const g of organiserNotes(zone.value)) for (const t of g.items) {
+    for (const g of base) for (const t of g.items) {
       const dest = choix.get(t) || g.cle;
       if (dest !== "suppr") parCle.get(dest).items.push(t);
     }
@@ -1119,6 +1197,30 @@ function priseDeNotes(){
   };
   zone.addEventListener("input", calculer);
   document.getElementById("docEffacer").onclick = () => { zone.value = ""; choix.clear(); selection = null; calculer(); zone.focus(); };
+  // IA : clé enregistrée sur ce poste seulement
+  const panneau = document.getElementById("iaPanneau"), champ = document.getElementById("iaCleChamp");
+  const cleIA = () => { try { return localStorage.getItem("cleIA") || ""; } catch (e) { return ""; } };
+  document.getElementById("iaCle").onclick = () => { panneau.hidden = !panneau.hidden; if (!panneau.hidden) champ.focus(); };
+  document.getElementById("iaCleOk").onclick = () => {
+    const v = champ.value.trim(); if (!v) { champ.focus(); return; }
+    try { localStorage.setItem("cleIA", v); } catch (e) {}
+    champ.value = ""; panneau.hidden = true; etatIA.textContent = "✓ Clé enregistrée sur cet ordinateur.";
+  };
+  document.getElementById("iaCleRetirer").onclick = () => { try { localStorage.removeItem("cleIA"); } catch (e) {} champ.value = ""; etatIA.textContent = "Clé retirée."; };
+  const boutonIA = document.getElementById("iaRanger");
+  boutonIA.onclick = async () => {
+    const texte = zone.value;
+    if (!texte.trim()) { zone.focus(); return; }
+    if (!cleIA()) { panneau.hidden = false; champ.focus(); etatIA.textContent = "Collez d'abord la clé IA."; return; }
+    boutonIA.disabled = true; boutonIA.textContent = "⏳ L'IA range…"; etatIA.textContent = "";
+    try {
+      const r = await rangerAvecIA(texte, cleIA());
+      if (zone.value !== texte) { etatIA.textContent = "Le texte a changé pendant le rangement : ✨ pour recommencer."; return; }
+      ia = { texte, groupes: r }; choix.clear(); selection = null; calculer();
+      etatIA.textContent = "✨ Rangé par l'IA. Relisez avant de copier.";
+    } catch (e) { etatIA.textContent = "⚠️ " + e.message; }
+    finally { boutonIA.disabled = false; boutonIA.textContent = "✨ Ranger avec l'IA"; }
+  };
   const copier = (bouton, texte, libelle) => {
     if (!texte) { zone.focus(); return; }
     const ok = () => { bouton.textContent = "✓ Copié !"; setTimeout(() => { bouton.textContent = libelle; }, 2000); };
