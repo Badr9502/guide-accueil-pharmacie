@@ -97,6 +97,13 @@ Pour chacune : chercher le code correspondant dans le guide d'origine, l'adapter
 - Découpe des longues phrases sans ponctuation en idées (`decouperIdees`, `DEBUTS_IDEE`, `PAS_DE_COUPE_APRES`) ;
   une idée sans mot-clé complète la précédente. Relancer sur un texte réorganisé donne le même résultat.
 
+- **Mise à jour 19 déc.** : `classerPhrase` donne des **points** à chaque section (mot-clé `!` = 2, `~` = 0,5,
+  nom de médicament reconnu = +2) et prend la plus forte (égalité : motif, antécédents, conseils, plan, évaluation,
+  médicaments, symptômes). Nouveaux mots : motif (« téléphone pour », « appelle »), antécédents (MPOC, asthme, HTA,
+  « souffre de »), symptômes (expectorations, essoufflée, « que d'habitude »), plan (« j'ai fait », « je sers »).
+  `decouperIdees` coupe avant « et elle/il/je/on », jamais après « car/parce/quand » ; l'apostrophe est bien gérée
+  (« d'insomnie » → insomnie). Une suite « mais…/et… » de la même section reste dans la même puce.
+
 ### 3.7 Protection par mot de passe (seulement si la personne le demande pour PJC25)
 - Le vrai guide va dans `_source/guide.html` (dossier non publié par GitHub Pages/Jekyll car il commence par `_`).
 - `index.html` publié = écran « Mot de passe » + guide **chiffré** (PBKDF2-SHA256 600 000 + AES-256-GCM),

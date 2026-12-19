@@ -533,23 +533,30 @@ function arreterDictee(){
    1) commande vocale « section conseils » (tout ce qui suit va dans Conseils) ;
    2) sinon, mots-clés de la phrase ; 3) sinon « Autres ».
    Relancer sur un texte déjà réorganisé garde les sections (les titres sont relus). */
+// Mots-clés : « ! » devant = compte double (indice fort), « ~ » devant = compte moitié (indice faible)
 const SECTIONS_NOTES = [
   { cle: "motif", titre: "MOTIF", commandes: ["motif", "raison"],
-    mots: ["motif", "consulte pour", "vient pour", "se presente", "appelle pour", "demande pour", "veut", "raison"] },
+    mots: ["motif", "!consulte pour", "!vient pour", "!se presente", "!appelle pour", "!appelle", "!telephone pour", "!pour expliquer",
+      "!pour demander", "!vient chercher", "demande pour", "veut", "raison", "renouvellement"] },
   { cle: "symptomes", titre: "SYMPTÔMES", commandes: ["symptome", "symptomes"],
-    mots: ["douleur", "mal ", "mal a", "fievre", "toux", "nausee", "vomi", "diarrhee", "brulure", "demangeaison", "rougeur", "depuis", "symptome", "saign", "etourdi", "fatigue", "enfl", "ecoulement", "urine", "pique", "plaque", "bouton", "constipation", "crampe"] },
+    mots: ["douleur", "mal ", "mal a", "maux", "fievre", "toux", "tousse", "nausee", "vomi", "diarrhee", "brulure", "demangeaison", "rougeur", "~depuis",
+      "symptome", "saign", "etourdi", "vertige", "fatigue", "enfl", "gonfl", "ecoulement", "urine", "pique", "plaque", "bouton", "constipation", "crampe",
+      "!expector", "!crach", "!essouffl", "dyspn", "respir", "congestion", "congestionne", " nez ", "gorge", "siffl", "mucus", "secretion", " vert",
+      "jaune", "frisson", "oppression", "insomnie", "se plaint", "eruption", "ampoule", "irrit", "picot", "!plus que d habitude", "que d habitude"] },
   { cle: "antecedents", titre: "ANTÉCÉDENTS ET ALLERGIES", commandes: ["antecedent", "antecedents", "allergie", "allergies", "historique"],
-    mots: ["allerg", "antecedent", "atcd", "intoleran", "chirurgie", "connu pour", "historique", "deja eu", "diabetique", "enceinte", "grossesse", "allaite"] },
+    mots: ["!allerg", "antecedent", "atcd", "intoleran", "chirurgie", "connu pour", " connu ", " connue ", "historique", "!deja eu", "diabet", "enceinte", "grossesse", "allaite",
+      "!souffre de", "!atteint", "mpoc", "asthm", " hta ", "hypertension", "insuffisance", "cancer", "epilep", "hypothyro", "cholesterol", "apnee"] },
   { cle: "medicaments", titre: "MÉDICAMENTS", commandes: ["medicament", "medicaments", "medication", "traitement", "traitements"],
-    mots: [" mg", "mg ", "comprime", "posologie", "prescription", "inhalateur", "creme", "gouttes", "pompe", "capsule", "sirop", "onguent", "injection", "dose"] },
+    mots: ["! mg", "!mg ", "comprime", "posologie", "prescription", "inhalateur", "inhalation", "creme", "gouttes", "!pompe", "capsule", "sirop", "onguent",
+      "injection", "dose", "cesse", "repris", "reprend", "~ prend ", "~ prenait"] },
   { cle: "evaluation", titre: "ÉVALUATION", commandes: ["evaluation", "analyse", "impression"],
     mots: ["evalu", "impression", "probable", "compatible", "critere", "admissible", "semble", "diagnostic", "condition remplie", "pas de signe",
-      "tolere", "toleree", "tolerance", "reponse", "efficac", "amelior", "effet", "stable", "controle"] },
+      "tolere", "toleree", "tolerance", "reponse", "efficac", "amelior", "effet", "!stable", "!controle"] },
   { cle: "conseils", titre: "CONSEILS DONNÉS", commandes: ["conseil", "conseils", "recommandation", "recommandations"],
-    mots: ["conseil", "boire", "eviter", "recommand", "explique", "informe", "avise", "hydrat", "repos", "appliquer", "prendre avec", "ne pas"] },
+    mots: ["!conseil", "boire", "eviter", "recommand", "~explique", "informe", "!avise", "hydrat", "repos", "appliquer", "prendre avec", "ne pas"] },
   { cle: "plan", titre: "PLAN ET SUIVI", commandes: ["plan", "suivi", "suivis"],
     mots: ["suivi", "rappel", "revoir", "retour", "rendez-vous", "rdv", "referer", "refere", "consulter", "urgence", "prochain", "prescrit", "cesser", "arreter", "continuer",
-      "augment", "diminu", "ajust", "on fera", "on va", "a revoir", "renouvel"] },
+      "augment", "diminu", "!ajust", "on fera", "on va", "a revoir", "renouvel", "!j ai fait", "!je sers", "!on sert", "!servi le", "dispens", "on renouvelle"] },
   { cle: "autres", titre: "AUTRES", commandes: ["autre", "autres", "note", "notes"], mots: [] }
 ];
 const normNote = t => sansAccents(" " + t.toLowerCase() + " ").replace(/['’]/g, " ");
@@ -560,29 +567,40 @@ function sectionPourCommande(mot){
 function contientMedicament(phrase){
   return phrase.split(/[\s,.;:!?()]+/).some(m => m.length >= 4 && DICO.some(d => d.cle === cleSon(m)));
 }
+// Chaque section reçoit des points selon les mots trouvés ; la plus forte gagne
+// (à égalité : motif, antécédents, conseils, plan, évaluation, médicaments, symptômes).
 function classerPhrase(phrase){
   const n = normNote(phrase);
   const ordre = ["motif", "antecedents", "conseils", "plan", "evaluation", "medicaments", "symptomes"];
+  let meilleure = null, max = 0;
   for (const cle of ordre) {
     const sec = SECTIONS_NOTES.find(x => x.cle === cle);
-    if (sec.mots.some(k => n.includes(k))) return sec;
-    if (cle === "medicaments" && contientMedicament(phrase)) return sec;
+    let pts = 0;
+    for (const k of sec.mots) {
+      const poids = k[0] === "!" ? 2 : k[0] === "~" ? 0.5 : 1, mot = poids === 1 ? k : k.slice(1);
+      if (n.includes(mot)) pts += poids;
+    }
+    if (cle === "medicaments" && contientMedicament(phrase)) pts += 2;
+    if (pts > max) { max = pts; meilleure = sec; }
   }
-  return SECTIONS_NOTES.find(x => x.cle === "autres");
+  return meilleure || SECTIONS_NOTES.find(x => x.cle === "autres");
 }
 // Découpe une longue phrase dictée sans ponctuation en idées, avant les mots qui commencent souvent une idée
 const DEBUTS_IDEE = new Set(["on", "il", "ils", "elle", "elles", "je", "nous", "aucun", "aucune", "pas", "mais", "puis",
   "ensuite", "donc", "jusqu", "conseille", "conseillee", "recommande", "prochain", "prochaine", "rappel", "rappeler", "suivi", "allergie", "allergique"]);
 // ...mais jamais juste après un petit mot de liaison (« si pas d'amélioration » reste ensemble)
 const PAS_DE_COUPE_APRES = new Set(["si", "ne", "n", "et", "ou", "de", "d", "a", "au", "aux", "la", "le", "les", "l", "un", "une",
-  "des", "du", "que", "qu", "en", "pour", "avec", "sans", "par", "est", "sont", "y"]);
+  "des", "du", "que", "qu", "en", "pour", "avec", "sans", "par", "est", "sont", "y", "car", "parce", "comme", "quand", "lorsqu", "lorsque"]);
+const PRONOMS = new Set(["il", "ils", "elle", "elles", "je", "on", "nous"]);
 function decouperIdees(phrase){
   const mots = phrase.split(/\s+/).filter(Boolean), idees = [];
   let cur = [];
   const normal = m => sansAccents(m.toLowerCase()).replace(/['’].*$/, "").replace(/[^a-z]/g, "");
   for (const m of mots) {
-    const n = normal(m), avant = cur.length ? normal(cur[cur.length - 1]) : "";
-    if (cur.length >= 3 && DEBUTS_IDEE.has(n) && !PAS_DE_COUPE_APRES.has(avant)) { idees.push(cur.join(" ")); cur = []; }
+    // mot courant : partie AVANT l'apostrophe (« qu'elle » → qu) ; mot d'avant : partie APRÈS (« d'insomnie » → insomnie)
+    const n = normal(m), avant = cur.length ? normal(cur[cur.length - 1].replace(/^[^'’]*['’](?=.)/, "")) : "";
+    if (cur.length >= 4 && avant === "et" && PRONOMS.has(n)) { const et = cur.pop(); idees.push(cur.join(" ")); cur = [et]; }
+    else if (cur.length >= 3 && DEBUTS_IDEE.has(n) && !PAS_DE_COUPE_APRES.has(avant)) { idees.push(cur.join(" ")); cur = []; }
     cur.push(m);
   }
   if (cur.length) idees.push(cur.join(" "));
@@ -613,9 +631,10 @@ function organiserNotes(texte){
       let derniere = null; // [clé de section, index de la puce]
       for (const idee of decouperIdees(txt)) {
         const s = classerPhrase(idee);
-        if (s.cle === "autres" && derniere) { const l = groupes.get(derniere[0]); l[derniere[1]] += " " + idee; continue; }
+        const suite = /^(et|mais|puis|car|qu|que|donc)\b/i.test(sansAccents(idee.toLowerCase()));
+        if (derniere && (s.cle === "autres" || (suite && s.cle === derniere[0]))) { const l = groupes.get(derniere[0]); l[derniere[1]] += " " + idee; continue; }
         const l = groupes.get(s.cle);
-        l.push(maj(idee)); derniere = [s.cle, l.length - 1];
+        l.push(maj(idee.replace(/^(et|mais|puis|donc)\s+/i, ""))); derniere = [s.cle, l.length - 1];
       }
     };
     ajouter(parts[0], courante);
