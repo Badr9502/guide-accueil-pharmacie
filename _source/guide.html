@@ -81,7 +81,6 @@
   .tel-micro:disabled{background:#9aa5b1}
   .tel-micro.enregistre{background:var(--stop)}
   .tel-page .actions{text-align:left}
-  .tel-page a.tel-claude{text-decoration:none;display:block;text-align:center}
   .tel-page .mot{font:inherit;background:none;border:none;padding:1px 2px;margin:0;border-radius:5px;cursor:pointer;color:inherit;text-decoration:underline dotted #9aa5b1}
   .tel-page .mot.choisi{background:#fff3c4;outline:2px solid var(--warn);text-decoration:none}
   .panneau-corr{border:2px solid var(--warn);background:var(--warn-bg);border-radius:12px;padding:12px;margin:6px 0 10px;text-align:left;list-style:none}
@@ -494,12 +493,11 @@
        arbre : questions sur mesure (ex. infection urinaire)
    ===================================================================== */
 // Date de la version : à changer à chaque mise à jour du guide
-const VERSION = "20 décembre 2026";
+const VERSION = "19 décembre 2026";
 
 /* QUOI DE NEUF ? — ajouter les changements en haut de la liste à chaque mise à jour */
 const NOUVEAUTES = [
-  { date: "20 décembre 2026", items: [
-    "Ranger avec Claude depuis le téléphone (si le réseau de la pharmacie bloque claude.ai) : en bas de la page du téléphone, « ✨ Copier la note et ouvrir Claude », puis renvoyer les notes rangées à l'ordinateur.",
+  { date: "19 décembre 2026", items: [
     "Onglet Pharmacien : bouton « ✨ Ranger avec Claude (mon compte) ». Il copie le texte dicté et ouvre une page Claude : on colle (Ctrl + V) et Claude range la note avec votre compte, sans frais en plus. Ne jamais dicter le nom du patient.",
     "Notes organisées plus justes : le motif (« patiente téléphone pour… »), les maladies connues (MPOC, asthme, HTA…) dans Antécédents, plus de symptômes reconnus (expectorations, essoufflement…), et les phrases « … mais … » ou « … et elle … » mieux coupées."
   ]},
@@ -1063,6 +1061,8 @@ function pharmacien(){
    Appel direct depuis le navigateur avec la clé enregistrée sur ce poste (jamais dans le site).
    Avant l'envoi : masquage des numéros RAMQ, téléphones et courriels. Rien n'est gardé par le guide. */
 const IA_MODELE = "claude-opus-5-5";
+// Page claude.ai qui range la note avec le compte Claude de la personne (sans clé, sans frais en plus)
+const RANGEUR_CLAUDE = "https://claude.ai/artifact/Pt3wWHukzdmWzv5upz8GPj";
 const IA_SECTIONS = ["motif", "symptomes", "antecedents", "medicaments", "evaluation", "conseils", "plan", "autres"];
 const IA_CONSIGNES = `Tu ranges les notes cliniques d'un pharmacien communautaire au Québec, dictées à voix haute.
 Range chaque idée dans UNE seule section :
@@ -1143,7 +1143,6 @@ function priseDeNotes(){
             <p class="help">La clé se crée sur console.anthropic.com (API Keys). Ne dictez jamais le nom du patient : le texte est envoyé à l'IA.</p>
           </div>
           <div id="sections" class="sections"></div>
-          <p class="help" id="iaAideTel">Réseau de la pharmacie bloque claude.ai ? Faites-le sur le téléphone connecté : bouton « ✨ Ranger avec Claude » en bas de la page du téléphone.</p>
           <p class="help">Glissez une phrase vers une autre section, ou touchez-la puis touchez la section. ✕ retire une phrase.</p>
           <div class="nav">
             <button class="btn primary" id="docCopier">📋 Copier les notes organisées</button>
@@ -1201,12 +1200,6 @@ function priseDeNotes(){
     });
   };
   zone.addEventListener("input", calculer);
-  zone.addEventListener("input", texteVersTelephone);
-  // Notes rangées par Claude sur le téléphone, renvoyées ici
-  window.recevoirRanges = txt => {
-    ia = { texte: zone.value, groupes: organiserNotes(txt) }; choix.clear(); selection = null; calculer();
-    etatIA.textContent = "✨ Rangé par Claude (depuis le téléphone). Relisez avant de copier.";
-  };
   document.getElementById("docEffacer").onclick = () => { zone.value = ""; choix.clear(); selection = null; calculer(); zone.focus(); };
   // IA : clé enregistrée sur ce poste seulement
   const panneau = document.getElementById("iaPanneau"), champ = document.getElementById("iaCleChamp");
