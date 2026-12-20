@@ -494,7 +494,7 @@ const VERSION = "20 décembre 2026";
 /* QUOI DE NEUF ? — ajouter les changements en haut de la liste à chaque mise à jour */
 const NOUVEAUTES = [
   { date: "20 décembre 2026", items: [
-    "Onglet Pharmacien : encadré « 💡 Évaluation possible ». Selon les mots de la note (ex. « brûlures d'estomac »), il suggère la condition PL 67 à évaluer (ex. Dyspepsie).",
+    "Onglet Pharmacien : encadré « 💡 Évaluation RAMQ possible ». Selon les mots de la note (ex. « brûlures d'estomac »), il suggère la condition PL 67 à évaluer (ex. Dyspepsie).",
     "Les boutons de rangement par IA sont retirés : les notes sont rangées par mots-clés, directement dans le guide, comme avant."
   ]},
   { date: "19 décembre 2026", items: [
@@ -1140,7 +1140,7 @@ function priseDeNotes(){
   const afficherEvaluations = () => {
     const l = evaluationsPossibles(zone.value);
     boiteEval.hidden = !l.length;
-    boiteEval.innerHTML = l.length ? `<div class="eval-titre">💡 Évaluation possible <span>selon les mots de la note</span></div>
+    boiteEval.innerHTML = l.length ? `<div class="eval-titre">💡 Évaluation RAMQ possible <span>selon les mots de la note</span></div>
       <ul>${l.map(x => `<li>${pb(x.c[1])} <b>${esc(x.c[0])}</b></li>`).join("")}</ul>
       <p class="help">Suggestion seulement : le pharmacien décide de l'évaluation à faire.</p>` : "";
   };

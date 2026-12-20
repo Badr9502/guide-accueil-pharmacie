@@ -104,7 +104,7 @@ Pour chacune : chercher le code correspondant dans le guide d'origine, l'adapter
   `decouperIdees` coupe avant « et elle/il/je/on », jamais après « car/parce/quand » ; l'apostrophe est bien gérée
   (« d'insomnie » → insomnie). Une suite « mais…/et… » de la même section reste dans la même puce.
 
-### 3.6c Encadré « 💡 Évaluation possible » (onglet Pharmacien)
+### 3.6c Encadré « 💡 Évaluation RAMQ possible » (onglet Pharmacien)
 - `evaluationsPossibles(texte)` : pour chaque condition de `CATEGORIES`, les mots = son nom court + les mots-clés de
   `MOTS_CLES` (les mêmes que la recherche). Recherche par mot entier (pluriel s/x accepté), sans accents.
   Mot trop général (`MOTS_GENERAUX` : mal, douleur, peau, toux, fièvre…) = 0,5 point ; affiché si ≥ 1 point, 3 au plus.
