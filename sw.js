@@ -1,6 +1,6 @@
 // Fonctionnement hors ligne : on essaie d'abord le réseau (pour avoir la
 // dernière version), sinon on utilise la copie gardée en mémoire.
-const CACHE = "guide-accueil-v8";
+const CACHE = "guide-accueil-v12";
 const FICHIERS = ["./", "./index.html", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
