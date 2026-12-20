@@ -109,6 +109,11 @@ Pour chacune : chercher le code correspondant dans le guide d'origine, l'adapter
   dicté puis ouvre une page claude.ai (artifact « Rangeur de notes du pharmacien », capacité `sample`) qui range la note avec
   le compte Claude de la personne connectée. Pour PJC25 : la page appartient au compte du propriétaire ; elle doit être
   partagée aux collègues (ou recréée sur leur compte) — sinon le lien ne s'ouvre pas pour eux.
+- **Par le téléphone** (quand le réseau de la pharmacie bloque claude.ai) : le PC envoie son texte complet au téléphone
+  (`texteVersTelephone`, message `t:"texte"`, 2 s après chaque modification et à la connexion). Sur la page du téléphone,
+  « ✨ Copier la note et ouvrir Claude » copie ce texte et ouvre `RANGEUR_CLAUDE` (constante dans `dictee.js`) ; on recolle
+  les notes rangées puis « Envoyer les notes rangées à l'ordinateur » (message `t:"ranges"`) → `window.recevoirRanges` sur
+  le PC relit le format « TITRE :\n- phrase » avec `organiserNotes`.
 - **Option payante (cachée tant qu'aucune clé)** : « 🔑 Option clé API (payante) », détaillée ci-dessous.
 - Appel **direct du navigateur** à `https://api.anthropic.com/v1/messages` (en-têtes `x-api-key`, `anthropic-version: 2026-10-21`,
   `anthropic-beta: server-side-fallback-2026-07-01`, `anthropic-dangerous-direct-browser-access: true`), modèle `claude-opus-5-5`,

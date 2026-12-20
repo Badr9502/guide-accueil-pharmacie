@@ -185,6 +185,8 @@ function corrigerMedicaments(texte){
    seulement dans le code QR (après le #), jamais envoyée au relais.
    Le relais ne garde rien (cache=no). Rien n'est stocké dans le guide. */
 const RELAIS = "https://ntfy.sh/";
+// Page claude.ai qui range la note avec le compte Claude de la personne (sans clé, sans frais en plus)
+const RANGEUR_CLAUDE = "https://claude.ai/artifact/Pt3wWHukzdmWzv5upz8GPj";
 const RELAIS2 = "https://ppng.io/"; // 2e relais (Piping Server) : sans quota, rien n'est gardé
 const libs = {};
 function chargerScript(src){
@@ -308,7 +310,7 @@ async function demarrerTelephone(){
     if (msg.t === "hello") {
       if (telPartenaire && telPartenaire !== msg.id) { canal.envoyer({ s: "pc", t: "refus", a: msg.id }); return; } // un seul téléphone
       telPartenaire = msg.id;
-      canal.envoyer({ s: "pc", t: "ok", a: msg.id });
+      canal.envoyer({ s: "pc", t: "ok", a: msg.id }).then(() => texteVersTelephone(true)).catch(() => {});
       // la fenêtre du code QR se ferme toute seule ; le témoin passe au vert
       fenetreQR(null); majPastilleTel("on");
     } else if (msg.id === telPartenaire) {
@@ -333,9 +335,22 @@ async function demarrerTelephone(){
   telCanal = canal;
 }
 
+// L'ordinateur tient le téléphone au courant du texte complet (pour « Ranger avec Claude » sur le téléphone)
+let minuterieTexteTel = null, dernierTexteTel = null;
+function texteVersTelephone(tout_de_suite){
+  clearTimeout(minuterieTexteTel);
+  const envoyer = () => {
+    const doc = document.getElementById("docTexte");
+    if (!telCanal || !telPartenaire || !doc || doc.value === dernierTexteTel) return;
+    dernierTexteTel = doc.value;
+    telCanal.envoyer({ s: "pc", t: "texte", x: doc.value }).catch(() => { dernierTexteTel = null; });
+  };
+  if (tout_de_suite === true) envoyer(); else minuterieTexteTel = setTimeout(envoyer, 2000);
+}
 function recevoirTexte(msg){
   const doc = document.getElementById("docTexte"), interim = document.getElementById("docInterim");
   if (!doc || !msg || typeof msg.x !== "string") return;
+  if (msg.t === "ranges") { if (msg.x.trim() && window.recevoirRanges) window.recevoirRanges(msg.x); return; }
   if (msg.t === "remplacer" && typeof msg.ancien === "string") {
     const k = doc.value.lastIndexOf(msg.ancien);
     if (k >= 0) doc.value = doc.value.slice(0, k) + msg.x + doc.value.slice(k + msg.ancien.length);
@@ -368,6 +383,13 @@ async function modeTelephone(sujet, cle){
       <p class="help" id="telAideCorr" hidden>Un nom mal reconnu ? Touchez le mot (ou les mots) pour le corriger : le téléphone s'en souviendra.</p>
       <ul id="telEnvoyes" class="actions"></ul>
       <div id="panneauCorr" class="panneau-corr" hidden></div>
+      <h3 class="section">✨ Ranger avec Claude</h3>
+      <p class="help">1. Touchez le bouton : la note de l'ordinateur est copiée et Claude s'ouvre. Collez-la dans Claude (appui long → Coller).</p>
+      <a class="btn primary tel-claude" id="telClaude" href="${RANGEUR_CLAUDE}" target="_blank" rel="noopener">✨ Copier la note et ouvrir Claude</a>
+      <p class="help">2. Dans Claude, touchez « Copier les notes organisées », revenez ici et collez-les :</p>
+      <textarea id="telRanges" rows="5" placeholder="Collez ici les notes rangées par Claude"></textarea>
+      <button class="btn primary" id="telEnvoyerRanges" disabled>Envoyer les notes rangées à l'ordinateur</button>
+      <p class="help" id="telEtatRanges" role="status"></p>
       <details class="appris"><summary>🧠 Mots appris sur ce téléphone (<span id="nbAppris">0</span>)</summary>
         <ul id="listeAppris" class="actions"></ul>
         <button class="btn" id="partagerAppris">📤 Envoyer mes mots appris à l'équipe</button>
@@ -379,7 +401,9 @@ async function modeTelephone(sujet, cle){
   const activer = on => {
     const m = document.getElementById("telMicro"); if (m) m.disabled = !on;
     document.getElementById("telEnvoyer").disabled = !on;
+    document.getElementById("telEnvoyerRanges").disabled = !on;
   };
+  let textePC = ""; // texte complet de l'ordinateur, envoyé par lui
   let canal;
   try {
     canal = await ouvrirCanal(sujet, cle, msg => {
@@ -388,6 +412,7 @@ async function modeTelephone(sujet, cle){
         st("✅ Connecté à l'ordinateur. Le texte apparaîtra dans les notes de l'ordinateur."); activer(true); }
       else if (msg.t === "refus" && msg.a === moi) { clearInterval(minuterie);
         st("Un autre téléphone est déjà connecté à cet ordinateur."); }
+      else if (msg.t === "texte" && typeof msg.x === "string") textePC = msg.x;
       else if (msg.t === "bye") { connecte = false; activer(false); arreterDictee();
         st("Déconnecté. Pour recommencer, scannez un nouveau code QR sur l'ordinateur."); }
     }, etat => {
@@ -403,6 +428,24 @@ async function modeTelephone(sujet, cle){
     }, "tel");
   } catch (e) { st("Code QR invalide. Affichez un nouveau code sur l'ordinateur."); return; }
   const envoyer = (t, x) => connecte && canal.envoyer({ s: "tel", t, x, id: moi }).catch(() => st("Envoi impossible. Vérifiez internet."));
+  // « Ranger avec Claude » : copie la note, ouvre Claude, puis renvoie les notes rangées à l'ordinateur
+  const etatR = t => { document.getElementById("telEtatRanges").textContent = t; };
+  document.getElementById("telClaude").addEventListener("click", e => {
+    const envoyes = [...document.querySelectorAll("#telEnvoyes > li")].map(li => li.dataset.texte).filter(Boolean).reverse().join("\n");
+    const t = (textePC || envoyes).trim();
+    if (!t) { e.preventDefault(); etatR("Rien à ranger pour l'instant : dictez d'abord la note."); return; }
+    const copie = () => { const x = document.createElement("textarea"); x.value = t; document.body.appendChild(x); x.select();
+      try { document.execCommand("copy"); } catch (er) {} x.remove(); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).catch(copie); else copie();
+    etatR("📋 Note copiée. Dans Claude : appui long → Coller.");
+  });
+  document.getElementById("telEnvoyerRanges").onclick = () => {
+    const zoneR = document.getElementById("telRanges"), t = zoneR.value.trim();
+    if (!t) { zoneR.focus(); return; }
+    canal.envoyer({ s: "tel", t: "ranges", x: t, id: moi })
+      .then(() => { etatR("✅ Notes rangées envoyées à l'ordinateur."); zoneR.value = ""; })
+      .catch(() => etatR("Envoi impossible. Vérifiez internet."));
+  };
   window.addEventListener("pagehide", () => { if (connecte) canal.envoyer({ s: "tel", t: "bye", id: moi }); });
   // Envoi d'un texte final : correction des noms de médicaments, puis envoi et trace à l'écran
   // Affiche une phrase envoyée : chaque mot peut être touché pour le corriger
