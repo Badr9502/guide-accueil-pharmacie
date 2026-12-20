@@ -104,6 +104,12 @@ Pour chacune : chercher le code correspondant dans le guide d'origine, l'adapter
   `decouperIdees` coupe avant « et elle/il/je/on », jamais après « car/parce/quand » ; l'apostrophe est bien gérée
   (« d'insomnie » → insomnie). Une suite « mais…/et… » de la même section reste dans la même puce.
 
+### 3.6c Encadré « 💡 Évaluation possible » (onglet Pharmacien)
+- `evaluationsPossibles(texte)` : pour chaque condition de `CATEGORIES`, les mots = son nom court + les mots-clés de
+  `MOTS_CLES` (les mêmes que la recherche). Recherche par mot entier (pluriel s/x accepté), sans accents.
+  Mot trop général (`MOTS_GENERAUX` : mal, douleur, peau, toux, fièvre…) = 0,5 point ; affiché si ≥ 1 point, 3 au plus.
+- Affiche seulement le nom de la condition + sa priorité (pas de code RAMQ : à ajouter quand la liste sera fournie).
+
 ### 3.7 Protection par mot de passe (seulement si la personne le demande pour PJC25)
 - Le vrai guide va dans `_source/guide.html` (dossier non publié par GitHub Pages/Jekyll car il commence par `_`).
 - `index.html` publié = écran « Mot de passe » + guide **chiffré** (PBKDF2-SHA256 600 000 + AES-256-GCM),

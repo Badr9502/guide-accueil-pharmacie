@@ -270,6 +270,11 @@
   .hiero.droite{right:0;border-left-width:4px}
   main{position:relative;z-index:1}
   main.large{max-width:1240px}
+  .eval-possible{border:2px solid #f2c94c;background:#fff8e1;border-radius:12px;padding:10px 14px;margin:6px 0 12px;color:#3d3214}
+  .eval-possible[hidden]{display:none}
+  .eval-titre{font-weight:700}.eval-titre span{font-weight:400;font-size:13px;color:#6b5a1e}
+  .eval-possible ul{margin:6px 0 0;padding-left:18px}.eval-possible li{margin:4px 0}
+  .eval-mots{font-size:13px;color:#6b5a1e}
 
   /* Cartes de condition (catégorie + recherche) */
   main:has(.cat-page){max-width:1120px}
@@ -489,6 +494,7 @@ const VERSION = "20 décembre 2026";
 /* QUOI DE NEUF ? — ajouter les changements en haut de la liste à chaque mise à jour */
 const NOUVEAUTES = [
   { date: "20 décembre 2026", items: [
+    "Onglet Pharmacien : encadré « 💡 Évaluation possible ». Selon les mots de la note (ex. « brûlures d'estomac »), il suggère la condition PL 67 à évaluer (ex. Dyspepsie).",
     "Les boutons de rangement par IA sont retirés : les notes sont rangées par mots-clés, directement dans le guide, comme avant."
   ]},
   { date: "19 décembre 2026", items: [
@@ -1050,6 +1056,34 @@ function pharmacien(){
   priseDeNotes();
 }
 
+// Conditions PL 67 suggérées par les mots d'une note (mêmes mots-clés que la recherche)
+// Mots trop généraux : comptent pour moitié (il en faut deux, ou un mot plus précis)
+const MOTS_GENERAUX = new Set(["mal", "douleur", "peau", "virus", "enfant", "vacances", "cheveux", "levre", "oeil", "pied", "chat", "animal",
+  "sud", "os", "vitamine", "supplement", "rougeur", "enflure", "fesses", "plaques", "coeur", "poids", "pression", "tension", "stress",
+  "humeur", "sucre", "partenaire", "preparation", "timbre", "timbres", "anneau", "exposition", "aiguille", "insecte", "piqure", "morsure",
+  "ongle", "plis", "toux", "fievre", "boutons", "irritation", "congestion", "demangeaisons", "champignon", "allergie", "grossesse",
+  "enceinte", "pilule", "montagne", "dentiste", "sexuel", "infection de la peau", "mal de ventre", "mal de coeur", "mal de tete"]);
+let indexEvaluations = null;
+function evaluationsPossibles(texte){
+  if (!indexEvaluations) {
+    const echap = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    indexEvaluations = [];
+    CATEGORIES.forEach(cat => cat.conds.forEach(c => {
+      const mots = new Set([norm(nomCourt(c[0]))]);
+      MOTS_CLES.filter(([cle]) => norm(c[0]).includes(norm(cle)))
+        .forEach(([, m]) => m.split(",").map(x => norm(x.trim().replace(/['’]/g, " "))).filter(x => x.length >= 3).forEach(x => mots.add(x)));
+      indexEvaluations.push({ c, mots: [...mots].map(m => ({ m, re: new RegExp("(^|[^a-z0-9])" + echap(m).replace(/ /g, "\\s+") + "(s|x)?(?=[^a-z0-9]|$)") })) });
+    }));
+  }
+  const t = norm(texte).replace(/['’]/g, " ");
+  if (!t.trim()) return [];
+  return indexEvaluations.map(x => {
+    const trouves = x.mots.filter(k => k.re.test(t)).map(k => k.m);
+    const pts = trouves.reduce((n, m) => n + (MOTS_GENERAUX.has(m) ? 0.5 : 1), 0);
+    return { c: x.c, mots: trouves, pts };
+  }).filter(x => x.pts >= 1).sort((a, b) => b.pts - a.pts).slice(0, 3);
+}
+
 function priseDeNotes(){
   vue = { ecran: "pharmacien", titre: "Prise de notes par téléphone" };
   app.innerHTML = `<div class="card notes-page">
@@ -1069,6 +1103,7 @@ function priseDeNotes(){
           <div class="col-tete"><h3>🧩 Notes organisées</h3></div>
           <div id="sections" class="sections"></div>
           <p class="help">Glissez une phrase vers une autre section, ou touchez-la puis touchez la section. ✕ retire une phrase.</p>
+          <div id="evalPossible" class="eval-possible" hidden></div>
           <div class="nav">
             <button class="btn primary" id="docCopier">📋 Copier les notes organisées</button>
             <button class="btn" id="docCopierBrut">Copier le texte dicté</button>
@@ -1098,6 +1133,16 @@ function priseDeNotes(){
       if (dest !== "suppr") parCle.get(dest).items.push(t);
     }
     afficherSections();
+    afficherEvaluations();
+  };
+  // Évaluation possible : conditions PL 67 dont les mots-clés (ceux de la recherche) se trouvent dans la note
+  const boiteEval = document.getElementById("evalPossible");
+  const afficherEvaluations = () => {
+    const l = evaluationsPossibles(zone.value);
+    boiteEval.hidden = !l.length;
+    boiteEval.innerHTML = l.length ? `<div class="eval-titre">💡 Évaluation possible <span>selon les mots de la note</span></div>
+      <ul>${l.map(x => `<li>${pb(x.c[1])} <b>${esc(x.c[0])}</b></li>`).join("")}</ul>
+      <p class="help">Suggestion seulement : le pharmacien décide de l'évaluation à faire.</p>` : "";
   };
   const afficherSections = () => {
     const vide = !zone.value.trim();
