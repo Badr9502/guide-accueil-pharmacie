@@ -104,12 +104,7 @@ Pour chacune : chercher le code correspondant dans le guide d'origine, l'adapter
   `decouperIdees` coupe avant « et elle/il/je/on », jamais après « car/parce/quand » ; l'apostrophe est bien gérée
   (« d'insomnie » → insomnie). Une suite « mais…/et… » de la même section reste dans la même puce.
 
-### 3.6b Rangement par IA (onglet Pharmacien)
-- **Option gratuite (par défaut)** : bouton-lien « ✨ Ranger avec Claude (mon compte) » (`RANGEUR_CLAUDE`) : copie le texte
-  dicté puis ouvre une page claude.ai (artifact « Rangeur de notes du pharmacien », capacité `sample`) qui range la note avec
-  le compte Claude de la personne connectée. Pour PJC25 : la page appartient au compte du propriétaire ; elle doit être
-  partagée aux collègues (ou recréée sur leur compte) — sinon le lien ne s'ouvre pas pour eux.
-- **Option payante (cachée tant qu'aucune clé)** : « 🔑 Option clé API (payante) », détaillée ci-dessous.
+### 3.6b Rangement par IA (bouton « ✨ Ranger avec l'IA », onglet Pharmacien)
 - Appel **direct du navigateur** à `https://api.anthropic.com/v1/messages` (en-têtes `x-api-key`, `anthropic-version: 2026-10-21`,
   `anthropic-beta: server-side-fallback-2026-07-01`, `anthropic-dangerous-direct-browser-access: true`), modèle `claude-opus-5-5`,
   `output_config: {effort: "low", format: {type: "json_schema", schema}}` (8 tableaux : motif … autres), `fallbacks: "default"`.

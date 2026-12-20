@@ -271,8 +271,7 @@
   main{position:relative;z-index:1}
   main.large{max-width:1240px}
   .ia-barre{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 10px}
-  .btn.ia{background:linear-gradient(135deg,#6a3fd1,#3b6fe0);color:#fff;border-color:transparent;text-decoration:none;display:inline-flex;align-items:center}
-  .btn[hidden]{display:none}
+  .btn.ia{background:linear-gradient(135deg,#6a3fd1,#3b6fe0);color:#fff;border-color:transparent}
   .btn.ia:disabled{opacity:.7;cursor:wait}
   .lien-cle{background:none;border:0;color:var(--muted,#5b6775);text-decoration:underline;cursor:pointer;font-size:14px}
   .ia-etat{font-size:14px;color:#46525e}
@@ -498,7 +497,7 @@ const VERSION = "19 décembre 2026";
 /* QUOI DE NEUF ? — ajouter les changements en haut de la liste à chaque mise à jour */
 const NOUVEAUTES = [
   { date: "19 décembre 2026", items: [
-    "Onglet Pharmacien : bouton « ✨ Ranger avec Claude (mon compte) ». Il copie le texte dicté et ouvre une page Claude : on colle (Ctrl + V) et Claude range la note avec votre compte, sans frais en plus. Ne jamais dicter le nom du patient.",
+    "Onglet Pharmacien : nouveau bouton « ✨ Ranger avec l'IA ». La clé IA se colle une fois (🔑 Clé IA) et reste seulement sur cet ordinateur. Ne jamais dicter le nom du patient.",
     "Notes organisées plus justes : le motif (« patiente téléphone pour… »), les maladies connues (MPOC, asthme, HTA…) dans Antécédents, plus de symptômes reconnus (expectorations, essoufflement…), et les phrases « … mais … » ou « … et elle … » mieux coupées."
   ]},
   { date: "18 décembre 2026", items: [
@@ -1061,8 +1060,6 @@ function pharmacien(){
    Appel direct depuis le navigateur avec la clé enregistrée sur ce poste (jamais dans le site).
    Avant l'envoi : masquage des numéros RAMQ, téléphones et courriels. Rien n'est gardé par le guide. */
 const IA_MODELE = "claude-opus-5-5";
-// Page claude.ai qui range la note avec le compte Claude de la personne (sans clé, sans frais en plus)
-const RANGEUR_CLAUDE = "https://claude.ai/artifact/Pt3wWHukzdmWzv5upz8GPj";
 const IA_SECTIONS = ["motif", "symptomes", "antecedents", "medicaments", "evaluation", "conseils", "plan", "autres"];
 const IA_CONSIGNES = `Tu ranges les notes cliniques d'un pharmacien communautaire au Québec, dictées à voix haute.
 Range chaque idée dans UNE seule section :
@@ -1130,13 +1127,12 @@ function priseDeNotes(){
         <section class="notes-col">
           <div class="col-tete"><h3>🧩 Notes organisées</h3></div>
           <div class="ia-barre">
-            <a class="btn ia" id="iaCompte" href="${RANGEUR_CLAUDE}" target="_blank" rel="noopener">✨ Ranger avec Claude (mon compte)</a>
-            <button class="btn" id="iaRanger" hidden>✨ Ranger avec la clé API</button>
-            <button type="button" class="lien-cle" id="iaCle">🔑 Option clé API (payante)</button>
+            <button class="btn ia" id="iaRanger">✨ Ranger avec l'IA</button>
+            <button type="button" class="lien-cle" id="iaCle">🔑 Clé IA</button>
             <span id="iaEtat" class="ia-etat" role="status"></span>
           </div>
           <div id="iaPanneau" class="ia-panneau" hidden>
-            <p><b>Option payante : clé API Anthropic</b> (le rangement se fait directement dans le guide, environ 2 ¢ par note). À coller une seule fois. Elle reste enregistrée <b>seulement sur cet ordinateur</b>, jamais dans le site.</p>
+            <p><b>Clé IA (Anthropic)</b> — à coller une seule fois. Elle reste enregistrée <b>seulement sur cet ordinateur</b>, jamais dans le site.</p>
             <input type="password" id="iaCleChamp" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
             <div class="nav"><button class="btn primary" id="iaCleOk">Enregistrer sur cet ordinateur</button>
               <button class="btn" id="iaCleRetirer">Retirer la clé</button></div>
@@ -1204,23 +1200,13 @@ function priseDeNotes(){
   // IA : clé enregistrée sur ce poste seulement
   const panneau = document.getElementById("iaPanneau"), champ = document.getElementById("iaCleChamp");
   const cleIA = () => { try { return localStorage.getItem("cleIA") || ""; } catch (e) { return ""; } };
-  const majBoutonCle = () => { document.getElementById("iaRanger").hidden = !cleIA(); };
-  majBoutonCle();
-  // Bouton « mon compte Claude » : copie le texte dicté, puis la page claude.ai s'ouvre (on y colle avec Ctrl+V)
-  document.getElementById("iaCompte").addEventListener("click", e => {
-    const t = zone.value.trim();
-    if (!t) { e.preventDefault(); zone.focus(); etatIA.textContent = "Dictez ou écrivez d'abord la note."; return; }
-    const fini = () => { etatIA.textContent = "📋 Texte copié. Dans la page Claude qui s'ouvre, faites Ctrl + V : le rangement démarre tout seul."; };
-    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(fini, fini);
-    else { const x = document.createElement("textarea"); x.value = t; document.body.appendChild(x); x.select(); try { document.execCommand("copy"); } catch (er) {} x.remove(); fini(); }
-  });
   document.getElementById("iaCle").onclick = () => { panneau.hidden = !panneau.hidden; if (!panneau.hidden) champ.focus(); };
   document.getElementById("iaCleOk").onclick = () => {
     const v = champ.value.trim(); if (!v) { champ.focus(); return; }
     try { localStorage.setItem("cleIA", v); } catch (e) {}
-    champ.value = ""; panneau.hidden = true; majBoutonCle(); etatIA.textContent = "✓ Clé enregistrée sur cet ordinateur.";
+    champ.value = ""; panneau.hidden = true; etatIA.textContent = "✓ Clé enregistrée sur cet ordinateur.";
   };
-  document.getElementById("iaCleRetirer").onclick = () => { try { localStorage.removeItem("cleIA"); } catch (e) {} champ.value = ""; majBoutonCle(); etatIA.textContent = "Clé retirée."; };
+  document.getElementById("iaCleRetirer").onclick = () => { try { localStorage.removeItem("cleIA"); } catch (e) {} champ.value = ""; etatIA.textContent = "Clé retirée."; };
   const boutonIA = document.getElementById("iaRanger");
   boutonIA.onclick = async () => {
     const texte = zone.value;
@@ -1233,7 +1219,7 @@ function priseDeNotes(){
       ia = { texte, groupes: r }; choix.clear(); selection = null; calculer();
       etatIA.textContent = "✨ Rangé par l'IA. Relisez avant de copier.";
     } catch (e) { etatIA.textContent = "⚠️ " + e.message; }
-    finally { boutonIA.disabled = false; boutonIA.textContent = "✨ Ranger avec la clé API"; }
+    finally { boutonIA.disabled = false; boutonIA.textContent = "✨ Ranger avec l'IA"; }
   };
   const copier = (bouton, texte, libelle) => {
     if (!texte) { zone.focus(); return; }
