@@ -503,19 +503,35 @@ async function modeTelephone(sujet, cle){
   const micro = document.getElementById("telMicro");
   if (micro) micro.onclick = () => {
     if (dictee) { arreterDictee(); micro.classList.remove("enregistre"); micro.innerHTML = "🎤<span>Appuyer pour parler</span>"; return; }
-    const rec = new SR(); rec.lang = "fr-CA"; rec.continuous = true; rec.interimResults = true; dictee = rec;
+    // iPhone (Safari) : pas de mode continu fiable, et le dernier morceau arrive parfois sans « final ».
+    // On écoute phrase par phrase, on envoie ce qui reste à la fin de chaque écoute, puis on relance.
+    const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const rec = new SR(); rec.lang = "fr-CA"; rec.continuous = !IOS; rec.interimResults = true; dictee = rec;
     micro.classList.add("enregistre"); micro.innerHTML = "⏹<span>Arrêter</span>";
+    let enAttente = "", envoyes = 0; // texte provisoire pas encore envoyé ; nombre de résultats finaux déjà envoyés
+    const vider = () => { if (enAttente.trim()) envoyerFinal(enAttente); enAttente = ""; document.getElementById("telInterim").textContent = ""; };
     rec.onresult = e => {
       let prov = "";
       for (let k = e.resultIndex; k < e.results.length; k++) {
         const x = e.results[k][0].transcript;
-        if (e.results[k].isFinal) { if (x.trim()) envoyerFinal(x); } else prov += x;
+        if (e.results[k].isFinal) { if (k >= envoyes && x.trim()) { envoyerFinal(x); envoyes = k + 1; } }
+        else prov += x;
       }
+      enAttente = prov;
       document.getElementById("telInterim").textContent = prov ? "🎤 " + prov : "";
     };
-    rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") st("Le micro est bloqué : autorisez le micro pour ce site, puis réessayez."); };
-    rec.onend = () => { if (dictee === rec) { try { rec.start(); } catch (err) { dictee = null; } } };
-    try { rec.start(); } catch (err) { dictee = null; }
+    rec.onerror = e => {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+        dictee = null; arreterMicro();
+        st(IOS ? "Micro non disponible : sur iPhone, activez Réglages › Général › Clavier › Dictée (et Siri), autorisez le micro pour ce site, ou utilisez le micro du clavier ci-dessous."
+               : "Le micro est bloqué : autorisez le micro pour ce site, puis réessayez.");
+      }
+    };
+    rec.onend = () => {
+      vider(); envoyes = 0;
+      if (dictee === rec) { try { rec.start(); } catch (err) { dictee = null; arreterMicro(); } }
+    };
+    try { rec.start(); } catch (err) { dictee = null; arreterMicro(); st("Impossible de démarrer le micro. Utilisez le micro du clavier ci-dessous."); }
   };
 }
 
@@ -616,7 +632,7 @@ function organiserNotes(texte){
   let courante = null; // section imposée par une commande vocale ou un titre
   const titres = new Map(SECTIONS_NOTES.map(s => [sansAccents(s.titre.toLowerCase()), s]));
   // découpe en lignes puis en phrases
-  const morceaux = texte.split(/\n+/).flatMap(l => l.split(/(?<=[.!?])\s+/));
+  const morceaux = texte.split(/\n+/).flatMap(l => l.replace(/([.!?])\s+/g, "$1\n").split("\n"));
   for (let m of morceaux) {
     m = m.replace(/^\s*[-•]\s*/, "").trim(); if (!m) continue;
     const t = sansAccents(m.toLowerCase()).replace(/\s*:\s*$/, "");

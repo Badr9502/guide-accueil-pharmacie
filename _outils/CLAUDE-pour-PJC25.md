@@ -78,6 +78,9 @@ Pour chacune : chercher le code correspondant dans le guide d'origine, l'adapter
   (erreur 429 « daily message quota reached ») → le téléphone restait bloqué sur « Connexion à l'ordinateur… ».
   `ouvrirCanal(sujet, cle, surMessage, surEtat, moi)` avec `moi` = "pc" ou "tel". Rien n'est stocké.
   Un seul téléphone par code (les autres reçoivent « refus »).
+- **iPhone** : pas de lookbehind `(?<=…)` dans les regex (casse tout le script avant iOS 16.4). Micro : sur iOS
+  `continuous = false`, le texte provisoire (`enAttente`) est envoyé à chaque `onend` puis l'écoute relance ;
+  message clair si `service-not-allowed` (Dictée/Siri désactivés).
 - « Envoyer à l'ordinateur » arrête aussi l'enregistrement. Chaque phrase dictée arrive **sur sa propre ligne**.
 - Bibliothèque `lib/qrcode-generator-2.0.4.js` (MIT) à copier. **Ne pas** utiliser PeerJS (connexion directe
   bloquée sur les réseaux de pharmacie).
