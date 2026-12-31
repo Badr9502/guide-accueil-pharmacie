@@ -163,6 +163,13 @@ Pour chacune : chercher le code correspondant dans le guide d'origine, l'adapter
 - **Tous les résultats** (sauf refus/urgence, niveau "stop") ont 2 onglets sur place / téléphone : la fonction `fin()` de `construireArbre` convertit `actions` en `fenetres` (mêmes étapes) sauf si `deuxFen: false`. Couvre RDV infirmière, Ajout Rx (MDF / GAP), Ajustement Rx.
 - « Conditions non listées » retiré des pages de catégorie (reste en tuile d'accueil et si la recherche ne trouve rien).
 
+### 3.8c En-tête, accueil large, retour court (31 déc.)
+- `nav.onglets` et `#legende` sont **dans `<header>`** (avant `#homeBtn`) : onglets en pilules (`.onglet.actif` blanc),
+  légende P1/P2/P3 en blanc, `#homeBtn` = « 🏠<span class="long"> Accueil</span> ». `.long` caché sous 700px
+  (« Conditions PL 67 » → « Conditions »). Sous 900px la légende passe sur sa propre ligne.
+- `main:has(.accueil){max-width:1240px}` + grille `minmax(180px,1fr)` (6 catégories par ligne sur ordinateur).
+- Bouton retour d'une condition : « ← Retour » au lieu de « ← <nom de la catégorie> ».
+
 ### 3.9 Service worker (important)
 - Ne **jamais** intercepter d'autres domaines (sinon le flux du relais ntfy est mis en cache) :
   `if (new URL(e.request.url).origin !== location.origin) return;`

@@ -23,16 +23,31 @@
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:18px;line-height:1.45}
-  header{z-index:6 !important;background:var(--brand);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+  header{z-index:6 !important;background:var(--brand);color:#fff;padding:12px 20px;display:flex;align-items:center;flex-wrap:wrap;gap:12px;row-gap:10px;position:sticky;top:0;z-index:5}
   header .pl{display:inline-block;background:#fff;color:var(--brand);font-weight:800;font-size:15px;letter-spacing:.03em;
     padding:3px 9px;border-radius:7px;margin-right:6px;vertical-align:middle}
-  .onglets{display:flex;gap:6px;padding:8px 14px 0;background:#e7efeb;border-bottom:2px solid var(--brand);position:relative;z-index:5}
-  .onglet{flex:1;max-width:260px;padding:10px 14px;font-size:17px;font-weight:700;color:var(--brand);background:#fff;
-    border:2px solid var(--brand);border-bottom:none;border-radius:10px 10px 0 0;cursor:pointer;opacity:.75}
-  .onglet.actif{background:var(--brand);color:#fff;opacity:1}
-  header h1{font-size:20px;margin:0;flex:1}
+  /* Onglets en pilules et légende P1/P2/P3 dans le bandeau vert */
+  .onglets{flex:1 1 auto;display:flex;flex-wrap:wrap;gap:6px}
+  .onglet{flex:0 0 auto;padding:7px 16px;font-size:15px;font-weight:700;color:#fff;background:rgba(255,255,255,.1);
+    border:1px solid rgba(255,255,255,.35);border-radius:999px;cursor:pointer}
+  .onglet:hover{background:rgba(255,255,255,.2)}
+  .onglet.actif{background:#fff;color:var(--brand);border-color:#fff}
+  .onglet:focus-visible,header #homeBtn:focus-visible{outline:3px solid #ffd54f;outline-offset:2px}
+  header h1{font-size:19px;margin:0 10px 0 0;flex:0 0 auto}
   header button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:8px 14px;font-size:16px;cursor:pointer}
-  .legend{background:#fff;border-bottom:1px solid var(--border);padding:8px 20px;font-size:14px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  header #homeBtn{border-radius:999px;padding:7px 14px;font-size:15px}
+  .legend{color:#e3f1ea;font-size:13px;display:flex;gap:10px;flex-wrap:nowrap;align-items:center;white-space:nowrap}
+  .legend .pbadge{box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
+  @media(max-width:900px){.legend{order:5;flex-basis:100%}}
+  @media(max-width:700px){
+    header{padding:10px 14px;row-gap:8px}
+    header h1{flex:1 1 0;font-size:17px;margin:0}
+    header #homeBtn{order:1;padding:6px 11px}
+    header .long{display:none}
+    .onglets{order:2;flex-basis:100%;flex-wrap:nowrap;gap:5px}
+    .onglet{flex:1 1 0;padding:7px 4px;font-size:14px;text-align:center}
+    .legend{order:3;justify-content:space-between;gap:6px;font-size:12px}
+  }
   main{max-width:760px;margin:20px auto;padding:0 14px}
   .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:16px}
   .step{color:var(--muted);font-size:15px;margin-bottom:6px}
@@ -270,6 +285,9 @@
   .hiero.droite{right:0;border-left-width:4px}
   main{position:relative;z-index:1}
   main.large{max-width:1240px}
+  main:has(.accueil){max-width:1240px}
+  .accueil .grille{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+  .accueil .recherche{max-width:760px}
   .eval-possible{border:2px solid #f2c94c;background:#fff8e1;border-radius:12px;padding:10px 14px;margin:6px 0 12px;color:#3d3214}
   .eval-possible[hidden]{display:none}
   .eval-titre{font-weight:700}.eval-titre span{font-weight:400;font-size:13px;color:#6b5a1e}
@@ -342,18 +360,18 @@
 <body>
 <header>
   <h1><span class="pl">PL 67</span> Guide d'accueil – Techniciens</h1>
-  <button id="homeBtn" type="button">Accueil</button>
+  <nav class="onglets">
+    <button type="button" id="ongletPL" class="onglet actif">Conditions<span class="long"> PL 67</span></button>
+    <button type="button" id="ongletProlong" class="onglet">Prolongation</button>
+    <button type="button" id="ongletPharm" class="onglet">Pharmacien</button>
+  </nav>
+  <div class="legend" id="legende">
+    <span><span class="pbadge P1">P1</span> Le jour même</span>
+    <span><span class="pbadge P2">P2</span> 1 à 2 jours</span>
+    <span><span class="pbadge P3">P3</span> 3 à 5 jours</span>
+  </div>
+  <button id="homeBtn" type="button" aria-label="Accueil">🏠<span class="long"> Accueil</span></button>
 </header>
-<nav class="onglets">
-  <button type="button" id="ongletPL" class="onglet actif">Conditions PL 67</button>
-  <button type="button" id="ongletProlong" class="onglet">Prolongation</button>
-  <button type="button" id="ongletPharm" class="onglet">Pharmacien</button>
-</nav>
-<div class="legend" id="legende">
-  <span><span class="pbadge P1">P1</span> Le jour même</span>
-  <span><span class="pbadge P2">P2</span> 1 à 2 jours</span>
-  <span><span class="pbadge P3">P3</span> 3 à 5 jours</span>
-</div>
 <div class="hiero gauche" aria-hidden="true"></div>
 <div class="hiero droite" aria-hidden="true"></div>
 <main id="app"></main>
@@ -489,10 +507,15 @@
        arbre : questions sur mesure (ex. infection urinaire)
    ===================================================================== */
 // Date de la version : à changer à chaque mise à jour du guide
-const VERSION = "30 décembre 2026";
+const VERSION = "31 décembre 2026";
 
 /* QUOI DE NEUF ? — ajouter les changements en haut de la liste à chaque mise à jour */
 const NOUVEAUTES = [
+  { date: "31 décembre 2026", items: [
+    "Nouvel en-tête : onglets en pilules, légende P1/P2/P3 et bouton 🏠 Accueil dans le bandeau vert.",
+    "Accueil plus large sur l'ordinateur : 6 catégories par ligne.",
+    "Bouton « ← Retour » court sur les pages de condition (le nom de la catégorie reste cliquable en haut)."
+  ]},
   { date: "30 décembre 2026", items: [
     "Dictée par téléphone : correction pour iPhone (la page pouvait rester bloquée sur les anciens iPhone, et le texte dicté avec le micro pouvait ne pas arriver à l'ordinateur)."
   ]},
@@ -1336,7 +1359,7 @@ function afficher(){
   const c = vue.ci !== undefined ? CATEGORIES[vue.ci].conds[vue.i] : null;
   const titre = c ? c[0] : vue.titre;
   const n = vue.arbre.noeuds[vue.courant];
-  const retourTxt = vue.historique.length ? (n.type === "resultat" ? "← Retour" : "← Question précédente") : vue.onglet === "prolong" ? "" : (vue.retourAccueil ? "← Accueil" : "← " + CATEGORIES[vue.ci].nom);
+  const retourTxt = vue.historique.length ? (n.type === "resultat" ? "← Retour" : "← Question précédente") : vue.onglet === "prolong" ? "" : (vue.retourAccueil ? "← Accueil" : "← Retour");
   const nav = `<div class="nav">
       ${retourTxt ? `<button class="btn" id="retour">${esc(retourTxt)}</button>` : ""}
       ${n.type === "resultat" ? '<button class="btn" id="copier">📋 Copier</button>' : ""}
